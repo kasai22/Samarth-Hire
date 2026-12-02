@@ -2,7 +2,9 @@
   "name": "samarth",
   "private": true,
   "packageManager": "pnpm@12.25.1",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev:portal": "pnpm --filter @samarth/portal dev",
     "dev:employee": "pnpm --filter @samarth/employee start",
@@ -21,6 +23,7 @@
   },
   "devDependencies": {
     "prettier": "^3.6.0",
+    "supabase": "^3.5.0",
     "typescript": "~6.0.3"
   }
 }

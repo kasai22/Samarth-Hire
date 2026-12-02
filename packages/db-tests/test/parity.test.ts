@@ -1,0 +1,127 @@
+// The TypeScript domain package and the database must agree on every enum, state machine and
+// permission. The UI uses the TS copies to decide what to show; the database enforces them.
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import type { PGlite } from '@electric-sql/pglite';
+import {
+  ACCOUNT_STATUSES,
+  ACTOR_KINDS,
+  ADMIN_ROLES,
+  APPLICATION_STATUSES,
+  CONSENT_PURPOSES,
+  FULFILMENT_STATUSES,
+  JOB_STATUSES,
+  JOB_TRANSITIONS,
+  LANGUAGES,
+  ORDER_EXCEPTIONS,
+  ORDER_STATUSES,
+  ORDER_TRANSITIONS,
+  PACKAGE_KINDS,
+  PERMISSIONS,
+  REPORT_STATUSES,
+  REPORT_TARGETS,
+  ROLE_PERMISSIONS,
+  SALARY_PERIODS,
+  TAX_MODES,
+  TAXONOMY_KINDS,
+  USER_ROLES,
+  VERIFICATION_STATES,
+  isStandardApplicationTransition,
+} from '@samarth/shared';
+import { bootDatabase } from '../src/harness';
+
+let db: PGlite;
+beforeAll(async () => {
+  db = await bootDatabase({ seed: false });
+});
+afterAll(async () => {
+  await db?.close();
+});
+
+async function enumValues(name: string): Promise<string[]> {
+  const r = await db.query<{ v: string }>(
+    `select e.enumlabel v from pg_enum e join pg_type t on t.oid = e.enumtypid
+     join pg_namespace n on n.oid = t.typnamespace
+     where n.nspname = 'public' and t.typname = $1 order by e.enumsortorder`,
+    [name],
+  );
+  return r.rows.map((x) => x.v);
+}
+
+const pairs = (rows: { f: string; t: string }[]) => rows.map((r) => `${r.f}>${r.t}`).sort();
+
+describe('enum parity (packages/shared ↔ Postgres)', () => {
+  const map: Record<string, readonly string[]> = {
+    user_role: USER_ROLES,
+    account_status: ACCOUNT_STATUSES,
+    app_language: LANGUAGES,
+    admin_role: ADMIN_ROLES,
+    job_status: JOB_STATUSES,
+    application_status: APPLICATION_STATUSES,
+    order_status: ORDER_STATUSES,
+    fulfilment_status: FULFILMENT_STATUSES,
+    order_exception: ORDER_EXCEPTIONS,
+    package_kind: PACKAGE_KINDS,
+    tax_mode: TAX_MODES,
+    salary_period: SALARY_PERIODS,
+    verification_state: VERIFICATION_STATES,
+    report_target: REPORT_TARGETS,
+    report_status: REPORT_STATUSES,
+    actor_kind: ACTOR_KINDS,
+    taxonomy_kind: TAXONOMY_KINDS,
+    consent_purpose: CONSENT_PURPOSES,
+  };
+  for (const [sqlName, tsValues] of Object.entries(map)) {
+    it(sqlName, async () => {
+      expect(await enumValues(sqlName)).toEqual([...tsValues]);
+    });
+  }
+});
+
+describe('state machine parity', () => {
+  it('job transitions (including who may trigger them)', async () => {
+    const r = await db.query<{ f: string; t: string; a: string }>(
+      `select from_status::text f, to_status::text t, actor::text a from app.job_transitions`,
+    );
+    const sql = r.rows.map((x) => `${x.f}>${x.t}@${x.a}`).sort();
+    const ts = JOB_TRANSITIONS.flatMap((t) => t.actors.map((a) => `${t.from}>${t.to}@${a}`)).sort();
+    expect(sql).toEqual(ts);
+  });
+
+  it('application transitions', async () => {
+    const r = await db.query<{ f: string; t: string }>(
+      `select from_status::text f, to_status::text t from app.application_transitions`,
+    );
+    const ts = APPLICATION_STATUSES.flatMap((f) =>
+      APPLICATION_STATUSES.filter((t) => isStandardApplicationTransition(f, t)).map((t) => ({
+        f,
+        t,
+      })),
+    );
+    expect(pairs(r.rows)).toEqual(pairs(ts));
+  });
+
+  it('order transitions', async () => {
+    const r = await db.query<{ f: string; t: string }>(
+      `select from_status::text f, to_status::text t from app.order_transitions`,
+    );
+    const ts = Object.entries(ORDER_TRANSITIONS).flatMap(([f, tos]) => tos.map((t) => ({ f, t })));
+    expect(pairs(r.rows)).toEqual(pairs(ts));
+  });
+});
+
+describe('admin permission matrix parity', () => {
+  it('matches ROLE_PERMISSIONS exactly', async () => {
+    const r = await db.query<{ f: string; t: string }>(
+      `select admin_role::text f, permission t from public.admin_role_permissions`,
+    );
+    const ts = Object.entries(ROLE_PERMISSIONS).flatMap(([f, ps]) => ps.map((t) => ({ f, t })));
+    expect(pairs(r.rows)).toEqual(pairs(ts));
+  });
+
+  it('only uses known permission keys', async () => {
+    const r = await db.query<{ p: string }>(
+      `select distinct permission p from public.admin_role_permissions`,
+    );
+    for (const { p } of r.rows) expect(PERMISSIONS).toContain(p);
+  });
+});
