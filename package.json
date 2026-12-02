@@ -1,0 +1,26 @@
+{
+  "name": "samarth",
+  "private": true,
+  "packageManager": "pnpm@12.25.1",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev:portal": "pnpm --filter @samarth/portal dev",
+    "dev:employee": "pnpm --filter @samarth/employee start",
+    "build:portal": "pnpm --filter @samarth/portal build",
+    "typecheck": "pnpm -r --parallel typecheck",
+    "lint": "pnpm -r --parallel lint",
+    "test": "pnpm -r test",
+    "test:db": "pnpm --filter @samarth/db-tests test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "ds:sync": "node scripts/sync-design-system.mjs",
+    "ds:check": "node scripts/sync-design-system.mjs --check",
+    "i18n:check": "node scripts/i18n-check.mjs",
+    "secrets:check": "node scripts/check-client-secrets.mjs",
+    "check": "pnpm ds:check && pnpm i18n:check && pnpm secrets:check && pnpm typecheck && pnpm lint && pnpm test"
+  },
+  "devDependencies": {
+    "prettier": "^3.6.0",
+    "typescript": "~6.0.3"
+  }
+}

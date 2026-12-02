@@ -1,0 +1,109 @@
+/**
+ * Canonical domain enumerations. These values MUST match the Postgres enums in
+ * supabase/migrations (checked by packages/db-tests `enum-parity.test.ts`).
+ */
+
+export const USER_ROLES = ['candidate', 'employer', 'admin'] as const;
+export type UserRole = (typeof USER_ROLES)[number];
+
+export const ACCOUNT_STATUSES = ['active', 'suspended', 'deletion_requested', 'deleted'] as const;
+export type AccountStatus = (typeof ACCOUNT_STATUSES)[number];
+
+export const LANGUAGES = ['en', 'te'] as const;
+export type Language = (typeof LANGUAGES)[number];
+
+export const ADMIN_ROLES = ['super_admin', 'operations', 'finance', 'analyst'] as const;
+export type AdminRole = (typeof ADMIN_ROLES)[number];
+
+/** Job lifecycle (D-18). */
+export const JOB_STATUSES = [
+  'draft',
+  'payment_pending',
+  'active',
+  'paused',
+  'closed',
+  'expired',
+  'suspended',
+  'removed',
+] as const;
+export type JobStatus = (typeof JOB_STATUSES)[number];
+
+/** Six approved applicant statuses, in standard forward order (PRD §10.2). */
+export const APPLICATION_STATUSES = [
+  'applied',
+  'shortlisted',
+  'contacted',
+  'interview_scheduled',
+  'selected',
+  'rejected',
+] as const;
+export type ApplicationStatus = (typeof APPLICATION_STATUSES)[number];
+
+export const ORDER_STATUSES = [
+  'created',
+  'pending',
+  'paid',
+  'failed',
+  'cancelled',
+  'expired',
+  'refund_pending',
+  'refunded',
+  'partially_refunded',
+] as const;
+export type OrderStatus = (typeof ORDER_STATUSES)[number];
+
+export const FULFILMENT_STATUSES = ['not_required', 'pending', 'fulfilled', 'failed'] as const;
+export type FulfilmentStatus = (typeof FULFILMENT_STATUSES)[number];
+
+export const ORDER_EXCEPTIONS = [
+  'none',
+  'paid_unfulfilled',
+  'amount_mismatch',
+  'late_payment',
+  'duplicate_payment',
+] as const;
+export type OrderException = (typeof ORDER_EXCEPTIONS)[number];
+
+export const PACKAGE_KINDS = ['single_post', 'featured_addon', 'bundle', 'candidate_database'] as const;
+export type PackageKind = (typeof PACKAGE_KINDS)[number];
+
+export const TAX_MODES = ['exclusive', 'inclusive'] as const;
+export type TaxMode = (typeof TAX_MODES)[number];
+
+export const SALARY_PERIODS = ['month', 'week', 'day'] as const;
+export type SalaryPeriod = (typeof SALARY_PERIODS)[number];
+
+export const VERIFICATION_STATES = ['unverified', 'pending', 'verified', 'rejected'] as const;
+export type VerificationState = (typeof VERIFICATION_STATES)[number];
+
+export const REPORT_TARGETS = ['job', 'company', 'candidate'] as const;
+export type ReportTarget = (typeof REPORT_TARGETS)[number];
+
+export const REPORT_STATUSES = ['open', 'investigating', 'resolved', 'dismissed', 'escalated'] as const;
+export type ReportStatus = (typeof REPORT_STATUSES)[number];
+
+export const ACTOR_KINDS = ['candidate', 'employer', 'admin', 'system'] as const;
+export type ActorKind = (typeof ACTOR_KINDS)[number];
+
+export const TAXONOMY_KINDS = [
+  'education',
+  'experience_band',
+  'availability',
+  'shift',
+  'employment_type',
+  'benefit',
+  'skill',
+  'report_reason',
+  'job_close_reason',
+  'moderation_reason',
+] as const;
+export type TaxonomyKind = (typeof TAXONOMY_KINDS)[number];
+
+export const CONSENT_PURPOSES = [
+  'privacy_notice',
+  'terms',
+  'application_sharing_notice',
+  'employer_terms',
+  'future_database_discovery',
+] as const;
+export type ConsentPurpose = (typeof CONSENT_PURPOSES)[number];

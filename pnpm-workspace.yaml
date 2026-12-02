@@ -1,0 +1,41 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# Expo/React Native tooling is most reliable with a hoisted node_modules layout in pnpm monorepos.
+nodeLinker: hoisted
+autoInstallPeers: true
+minimumReleaseAgeExclude:
+  - "@expo/cli@58.1.23"
+  - "@expo/metro-config@58.0.25"
+  - "@expo/metro-file-map@58.0.8"
+  - "@expo/metro-runtime@58.0.18"
+  - "@expo/router-server@58.0.25"
+  - "@expo/ui@58.1.0"
+  - "@next/env@16.5.0"
+  - "@next/eslint-plugin-next@16.5.0"
+  - "@next/swc-darwin-arm64@16.5.0"
+  - "@next/swc-darwin-x64@16.5.0"
+  - "@next/swc-linux-arm64-gnu@16.5.0"
+  - "@next/swc-linux-arm64-musl@16.5.0"
+  - "@next/swc-linux-x64-gnu@16.5.0"
+  - "@next/swc-linux-x64-musl@16.5.0"
+  - "@next/swc-win32-arm64-msvc@16.5.0"
+  - "@next/swc-win32-x64-msvc@16.5.0"
+  - "@noxcturnal/noxcturnal-darwin-arm64@0.2.2"
+  - "@noxcturnal/noxcturnal-darwin-x64@0.2.2"
+  - "@noxcturnal/noxcturnal-linux-arm64-gnu@0.2.2"
+  - "@noxcturnal/noxcturnal-linux-arm64-musl@0.2.2"
+  - "@noxcturnal/noxcturnal-linux-x64-gnu@0.2.2"
+  - "@noxcturnal/noxcturnal-linux-x64-musl@0.2.2"
+  - "@noxcturnal/noxcturnal-win32-arm64-msvc@0.2.2"
+  - "@noxcturnal/noxcturnal-win32-x64-msvc@0.2.2"
+  - babel-preset-expo@58.0.28
+  - eslint-config-next@16.5.0
+  - expo-file-system@58.0.16
+  - expo-modules-core@58.2.1
+  - expo-router@58.0.34
+  - expo-server@58.1.1
+  - expo@58.1.1
+  - next@16.5.0
+  - noxcturnal@0.2.2

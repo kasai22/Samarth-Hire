@@ -1,4 +1,47 @@
+# dependencies
 node_modules/
+.pnpm-store/
+
+# env & secrets — only .env.example is committed
 .env
 .env.*
 !.env.example
+*.pem
+*.p8
+*.p12
+*.jks
+*.keystore
+google-services.json
+service-account*.json
+
+# build output
+.next/
+dist/
+build/
+out/
+coverage/
+*.tsbuildinfo
+.turbo/
+
+# expo / react native
+.expo/
+.expo-shared/
+apps/employee/android/
+apps/employee/ios/
+web-build/
+
+# supabase
+supabase/.temp/
+supabase/.branches/
+
+# testing
+playwright-report/
+test-results/
+.pglite/
+
+# os / editor
+.DS_Store
+Thumbs.db
+*.log
+.vscode/*
+!.vscode/extensions.json
