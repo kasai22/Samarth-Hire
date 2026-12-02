@@ -19,7 +19,12 @@ export interface OrderLine {
 }
 
 export interface PriceBreakdown {
-  lines: Array<{ packageCode: string; quantity: number; unitPricePaise: Paise; lineTotalPaise: Paise }>;
+  lines: Array<{
+    packageCode: string;
+    quantity: number;
+    unitPricePaise: Paise;
+    lineTotalPaise: Paise;
+  }>;
   subtotalPaise: Paise;
   taxPaise: Paise;
   totalPaise: Paise;
@@ -27,7 +32,8 @@ export interface PriceBreakdown {
 
 export class PricingError extends Error {
   constructor(
-    readonly code: 'unknown_package' | 'not_purchasable' | 'invalid_quantity' | 'mixed_tax' | 'empty_order',
+    readonly code:
+      'unknown_package' | 'not_purchasable' | 'invalid_quantity' | 'mixed_tax' | 'empty_order',
     message: string,
   ) {
     super(message);
@@ -46,7 +52,10 @@ function roundHalfUp(numerator: number, denominator: number): number {
  *  - exclusive: total = subtotal + round(subtotal * rate)
  *  - inclusive: tax   = round(subtotal * rate / (1 + rate)); total = subtotal
  */
-export function priceOrder(packages: readonly PricedPackage[], lines: readonly OrderLine[]): PriceBreakdown {
+export function priceOrder(
+  packages: readonly PricedPackage[],
+  lines: readonly OrderLine[],
+): PriceBreakdown {
   if (lines.length === 0) throw new PricingError('empty_order', 'Order has no items');
   const byCode = new Map(packages.map((p) => [p.code, p]));
   const resolved = lines.map((l) => {
@@ -62,7 +71,9 @@ export function priceOrder(packages: readonly PricedPackage[], lines: readonly O
     return { pkg, quantity: l.quantity };
   });
   const first = resolved[0]!.pkg;
-  if (resolved.some((r) => r.pkg.taxMode !== first.taxMode || r.pkg.taxRateBps !== first.taxRateBps)) {
+  if (
+    resolved.some((r) => r.pkg.taxMode !== first.taxMode || r.pkg.taxRateBps !== first.taxRateBps)
+  ) {
     throw new PricingError('mixed_tax', 'All items in one order must share a tax treatment');
   }
   const out = resolved.map((r) => ({
@@ -81,14 +92,19 @@ export function priceOrder(packages: readonly PricedPackage[], lines: readonly O
   return { lines: out, subtotalPaise: subtotal, taxPaise: tax, totalPaise: subtotal };
 }
 
-const inrFormatter = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2, minimumFractionDigits: 0 });
+const inrFormatter = new Intl.NumberFormat('en-IN', {
+  maximumFractionDigits: 2,
+  minimumFractionDigits: 0,
+});
 
 /** ₹ with Indian digit grouping; paise shown only when non-zero (₹1,20,000 · ₹471.82). Western digits in both languages. */
 export function formatInr(paise: Paise): string {
   const rupees = paise / 100;
   const hasPaise = paise % 100 !== 0;
   const text = hasPaise
-    ? new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(rupees)
+    ? new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(
+        rupees,
+      )
     : inrFormatter.format(rupees);
   return `₹${text}`;
 }

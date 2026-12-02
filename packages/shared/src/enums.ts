@@ -64,7 +64,12 @@ export const ORDER_EXCEPTIONS = [
 ] as const;
 export type OrderException = (typeof ORDER_EXCEPTIONS)[number];
 
-export const PACKAGE_KINDS = ['single_post', 'featured_addon', 'bundle', 'candidate_database'] as const;
+export const PACKAGE_KINDS = [
+  'single_post',
+  'featured_addon',
+  'bundle',
+  'candidate_database',
+] as const;
 export type PackageKind = (typeof PACKAGE_KINDS)[number];
 
 export const TAX_MODES = ['exclusive', 'inclusive'] as const;
@@ -79,7 +84,13 @@ export type VerificationState = (typeof VERIFICATION_STATES)[number];
 export const REPORT_TARGETS = ['job', 'company', 'candidate'] as const;
 export type ReportTarget = (typeof REPORT_TARGETS)[number];
 
-export const REPORT_STATUSES = ['open', 'investigating', 'resolved', 'dismissed', 'escalated'] as const;
+export const REPORT_STATUSES = [
+  'open',
+  'investigating',
+  'resolved',
+  'dismissed',
+  'escalated',
+] as const;
 export type ReportStatus = (typeof REPORT_STATUSES)[number];
 
 export const ACTOR_KINDS = ['candidate', 'employer', 'admin', 'system'] as const;

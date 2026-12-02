@@ -34,26 +34,36 @@ export const nonBlankText = (max: number, min = 1) =>
     .max(max, { error: msg.tooLong });
 
 export const uuid = z.uuid({ error: msg.invalidOption });
-export const code = z.string().trim().min(1, { error: msg.required }).max(64).regex(/^[a-z0-9_]+$/, { error: msg.invalidOption });
+export const code = z
+  .string()
+  .trim()
+  .min(1, { error: msg.required })
+  .max(64)
+  .regex(/^[a-z0-9_]+$/, { error: msg.invalidOption });
 
 /** Indian mobile: 10 digits starting 6–9, optional +91/91/0 prefix and spaces/dashes. Output: E.164 (+91XXXXXXXXXX). */
 export function normalizeIndianMobile(input: string): string | null {
-  const digits = input.replace(/[\s-]/g, '').replace(/^\+?91(?=\d{10}$)/, '').replace(/^0(?=\d{10}$)/, '');
+  const digits = input
+    .replace(/[\s-]/g, '')
+    .replace(/^\+?91(?=\d{10}$)/, '')
+    .replace(/^0(?=\d{10}$)/, '');
   return /^[6-9]\d{9}$/.test(digits) ? `+91${digits}` : null;
 }
 
-export const indianMobile = z
-  .string({ error: msg.required })
-  .transform((v, ctx) => {
-    const n = normalizeIndianMobile(v);
-    if (!n) {
-      ctx.addIssue({ code: 'custom', message: msg.invalidMobile });
-      return z.NEVER;
-    }
-    return n;
-  });
+export const indianMobile = z.string({ error: msg.required }).transform((v, ctx) => {
+  const n = normalizeIndianMobile(v);
+  if (!n) {
+    ctx.addIssue({ code: 'custom', message: msg.invalidMobile });
+    return z.NEVER;
+  }
+  return n;
+});
 
-export const email = z.string({ error: msg.required }).trim().toLowerCase().pipe(z.email({ error: msg.invalidEmail }).max(254));
+export const email = z
+  .string({ error: msg.required })
+  .trim()
+  .toLowerCase()
+  .pipe(z.email({ error: msg.invalidEmail }).max(254));
 
 /** Employer password policy (ARCHITECTURE §6): ≥10 chars, at least one letter and one digit. */
 export const password = z
@@ -62,7 +72,10 @@ export const password = z
   .max(128, { error: msg.tooLong })
   .refine((v) => /[A-Za-z]/.test(v) && /\d/.test(v), { error: msg.weakPassword });
 
-export const pincode = z.string().trim().regex(/^[1-9]\d{5}$/, { error: msg.pincode });
+export const pincode = z
+  .string()
+  .trim()
+  .regex(/^[1-9]\d{5}$/, { error: msg.pincode });
 
 /** YYYY-MM-DD calendar date. */
 export const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, { error: msg.invalidDate });

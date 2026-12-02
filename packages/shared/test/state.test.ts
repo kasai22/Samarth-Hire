@@ -53,15 +53,34 @@ describe('job state machine', () => {
   it('computes expiry as the earlier of validity and deadline (IST end of day)', () => {
     const published = new Date('2026-12-01T04:30:00Z'); // 10:00 IST
     expect(computeJobExpiry(published, 30, null).toISOString()).toBe('2026-12-31T04:30:00.000Z');
-    expect(computeJobExpiry(published, 30, '2026-12-10').toISOString()).toBe('2026-12-10T18:29:59.999Z');
-    expect(computeJobExpiry(published, 30, '2027-03-01').toISOString()).toBe('2026-12-31T04:30:00.000Z');
+    expect(computeJobExpiry(published, 30, '2026-12-10').toISOString()).toBe(
+      '2026-12-10T18:29:59.999Z',
+    );
+    expect(computeJobExpiry(published, 30, '2027-03-01').toISOString()).toBe(
+      '2026-12-31T04:30:00.000Z',
+    );
   });
 
   it('accepts applications only while active and before expiry', () => {
     const now = new Date('2026-12-05T00:00:00Z');
-    expect(jobAcceptsApplications({ status: 'active', expiresAt: new Date('2026-12-06T00:00:00Z') }, now)).toBe(true);
-    expect(jobAcceptsApplications({ status: 'active', expiresAt: new Date('2026-12-04T00:00:00Z') }, now)).toBe(false);
-    expect(jobAcceptsApplications({ status: 'paused', expiresAt: new Date('2026-12-06T00:00:00Z') }, now)).toBe(false);
+    expect(
+      jobAcceptsApplications(
+        { status: 'active', expiresAt: new Date('2026-12-06T00:00:00Z') },
+        now,
+      ),
+    ).toBe(true);
+    expect(
+      jobAcceptsApplications(
+        { status: 'active', expiresAt: new Date('2026-12-04T00:00:00Z') },
+        now,
+      ),
+    ).toBe(false);
+    expect(
+      jobAcceptsApplications(
+        { status: 'paused', expiresAt: new Date('2026-12-06T00:00:00Z') },
+        now,
+      ),
+    ).toBe(false);
   });
 });
 
@@ -87,7 +106,9 @@ describe('application state machine', () => {
   });
 
   it('lets interview details be updated', () => {
-    expect(isStandardApplicationTransition('interview_scheduled', 'interview_scheduled')).toBe(true);
+    expect(isStandardApplicationTransition('interview_scheduled', 'interview_scheduled')).toBe(
+      true,
+    );
   });
 
   it('lists allowed next statuses for the employer menu', () => {

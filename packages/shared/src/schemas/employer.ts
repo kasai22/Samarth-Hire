@@ -1,6 +1,17 @@
 import { z } from 'zod';
 import { SALARY_PERIODS } from '../enums';
-import { code, email, indianMobile, isoDate, msg, nonBlankText, password, pincode, todayIst, uuid } from './common';
+import {
+  code,
+  email,
+  indianMobile,
+  isoDate,
+  msg,
+  nonBlankText,
+  password,
+  pincode,
+  todayIst,
+  uuid,
+} from './common';
 
 export const employerRegistrationSchema = z.object({
   email,
@@ -46,7 +57,11 @@ const jobFields = {
   sectorId: uuid,
   categoryId: uuid,
   description: nonBlankText(4000, 30),
-  vacancies: z.number({ error: msg.positiveInteger }).int({ error: msg.positiveInteger }).min(1, { error: msg.positiveInteger }).max(500),
+  vacancies: z
+    .number({ error: msg.positiveInteger })
+    .int({ error: msg.positiveInteger })
+    .min(1, { error: msg.positiveInteger })
+    .max(500),
   employmentTypeCode: code,
   salaryDisclosed: z.boolean(),
   salaryNotDisclosedAck: z.boolean(),
@@ -71,29 +86,28 @@ const jobFields = {
 export const jobDraftSchema = z.object(jobFields).partial();
 
 /** Full validation before checkout (EMPLOYER-008). SQL `app.job_is_publishable()` re-checks server-side. */
-export const jobPublishableSchema = z
-  .object(jobFields)
-  .superRefine((v, ctx) => {
-    if (v.salaryDisclosed) {
-      if (v.salaryMin == null && v.salaryMax == null) {
-        ctx.addIssue({ code: 'custom', message: msg.salaryRequired, path: ['salaryMin'] });
-      }
-      if (v.salaryPeriod == null) ctx.addIssue({ code: 'custom', message: msg.required, path: ['salaryPeriod'] });
-      if (v.salaryMin != null && v.salaryMax != null && v.salaryMin > v.salaryMax) {
-        ctx.addIssue({ code: 'custom', message: msg.salaryRange, path: ['salaryMax'] });
-      }
-    } else if (!v.salaryNotDisclosedAck) {
-      // D-21: "Not disclosed" requires explicit acknowledgement.
-      ctx.addIssue({ code: 'custom', message: msg.salaryRequired, path: ['salaryNotDisclosedAck'] });
+export const jobPublishableSchema = z.object(jobFields).superRefine((v, ctx) => {
+  if (v.salaryDisclosed) {
+    if (v.salaryMin == null && v.salaryMax == null) {
+      ctx.addIssue({ code: 'custom', message: msg.salaryRequired, path: ['salaryMin'] });
     }
-    if (v.applicationDeadline < todayIst()) {
-      ctx.addIssue({ code: 'custom', message: msg.deadlinePast, path: ['applicationDeadline'] });
+    if (v.salaryPeriod == null)
+      ctx.addIssue({ code: 'custom', message: msg.required, path: ['salaryPeriod'] });
+    if (v.salaryMin != null && v.salaryMax != null && v.salaryMin > v.salaryMax) {
+      ctx.addIssue({ code: 'custom', message: msg.salaryRange, path: ['salaryMax'] });
     }
-    for (const field of ['title', 'description', 'benefitsOther'] as const) {
-      const value = v[field];
-      if (typeof value === 'string' && findProhibitedContent(value)) {
-        ctx.addIssue({ code: 'custom', message: msg.prohibitedContent, path: [field] });
-      }
+  } else if (!v.salaryNotDisclosedAck) {
+    // D-21: "Not disclosed" requires explicit acknowledgement.
+    ctx.addIssue({ code: 'custom', message: msg.salaryRequired, path: ['salaryNotDisclosedAck'] });
+  }
+  if (v.applicationDeadline < todayIst()) {
+    ctx.addIssue({ code: 'custom', message: msg.deadlinePast, path: ['applicationDeadline'] });
+  }
+  for (const field of ['title', 'description', 'benefitsOther'] as const) {
+    const value = v[field];
+    if (typeof value === 'string' && findProhibitedContent(value)) {
+      ctx.addIssue({ code: 'custom', message: msg.prohibitedContent, path: [field] });
     }
-  });
+  }
+});
 export type JobPublishable = z.output<typeof jobPublishableSchema>;

@@ -24,5 +24,10 @@ export function canTransitionOrder(from: OrderStatus, to: OrderStatus): boolean 
 
 /** Statuses after which no further payment attempt should be made against the order. */
 export function isOrderSettled(status: OrderStatus): boolean {
-  return status === 'paid' || status === 'refunded' || status === 'partially_refunded' || status === 'refund_pending';
+  return (
+    status === 'paid' ||
+    status === 'refunded' ||
+    status === 'partially_refunded' ||
+    status === 'refund_pending'
+  );
 }

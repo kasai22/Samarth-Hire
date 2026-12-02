@@ -17,10 +17,38 @@ import {
 } from '../src';
 
 const PACKAGES: PricedPackage[] = [
-  { code: 'standard_post', kind: 'single_post', pricePaise: 39900, taxMode: 'exclusive', taxRateBps: 1800, isPurchasable: true },
-  { code: 'featured_7d', kind: 'featured_addon', pricePaise: 19900, taxMode: 'exclusive', taxRateBps: 1800, isPurchasable: true },
-  { code: 'bundle_5', kind: 'bundle', pricePaise: 149900, taxMode: 'exclusive', taxRateBps: 1800, isPurchasable: true },
-  { code: 'candidate_db', kind: 'candidate_database', pricePaise: 0, taxMode: 'exclusive', taxRateBps: 1800, isPurchasable: false },
+  {
+    code: 'standard_post',
+    kind: 'single_post',
+    pricePaise: 39900,
+    taxMode: 'exclusive',
+    taxRateBps: 1800,
+    isPurchasable: true,
+  },
+  {
+    code: 'featured_7d',
+    kind: 'featured_addon',
+    pricePaise: 19900,
+    taxMode: 'exclusive',
+    taxRateBps: 1800,
+    isPurchasable: true,
+  },
+  {
+    code: 'bundle_5',
+    kind: 'bundle',
+    pricePaise: 149900,
+    taxMode: 'exclusive',
+    taxRateBps: 1800,
+    isPurchasable: true,
+  },
+  {
+    code: 'candidate_db',
+    kind: 'candidate_database',
+    pricePaise: 0,
+    taxMode: 'exclusive',
+    taxRateBps: 1800,
+    isPurchasable: false,
+  },
 ];
 
 describe('pricing', () => {
@@ -42,10 +70,14 @@ describe('pricing', () => {
   });
 
   it('refuses the candidate database package and unknown codes', () => {
-    expect(() => priceOrder(PACKAGES, [{ packageCode: 'candidate_db', quantity: 1 }])).toThrow(PricingError);
+    expect(() => priceOrder(PACKAGES, [{ packageCode: 'candidate_db', quantity: 1 }])).toThrow(
+      PricingError,
+    );
     expect(() => priceOrder(PACKAGES, [{ packageCode: 'nope', quantity: 1 }])).toThrow(/Unknown/);
     expect(() => priceOrder(PACKAGES, [])).toThrow(PricingError);
-    expect(() => priceOrder(PACKAGES, [{ packageCode: 'standard_post', quantity: 0 }])).toThrow(PricingError);
+    expect(() => priceOrder(PACKAGES, [{ packageCode: 'standard_post', quantity: 0 }])).toThrow(
+      PricingError,
+    );
   });
 
   it('formats rupees with Indian grouping', () => {
@@ -88,7 +120,11 @@ describe('candidate profile', () => {
   });
 
   it('rejects blank names and missing categories with i18n keys', () => {
-    const r = candidateProfileSchema.safeParse({ ...valid, fullName: '   ', preferredCategoryIds: [] });
+    const r = candidateProfileSchema.safeParse({
+      ...valid,
+      fullName: '   ',
+      preferredCategoryIds: [],
+    });
     expect(r.success).toBe(false);
     const messages = r.error!.issues.map((i) => i.message);
     expect(messages).toContain('validation.required');
@@ -121,10 +157,18 @@ describe('candidate profile', () => {
   });
 
   it('validates CV type and size', () => {
-    expect(validateCvFile({ name: 'cv.PDF', mimeType: 'application/pdf', sizeBytes: 1000 })).toEqual({ ok: true, extension: 'pdf' });
-    expect(validateCvFile({ name: 'cv.exe', mimeType: 'application/pdf', sizeBytes: 1000 })).toMatchObject({ ok: false, error: 'validation.fileType' });
-    expect(validateCvFile({ name: 'cv.pdf', mimeType: 'image/png', sizeBytes: 1000 })).toMatchObject({ ok: false });
-    expect(validateCvFile({ name: 'cv.pdf', mimeType: null, sizeBytes: 6 * 1024 * 1024 })).toMatchObject({ ok: false, error: 'validation.fileSize' });
+    expect(
+      validateCvFile({ name: 'cv.PDF', mimeType: 'application/pdf', sizeBytes: 1000 }),
+    ).toEqual({ ok: true, extension: 'pdf' });
+    expect(
+      validateCvFile({ name: 'cv.exe', mimeType: 'application/pdf', sizeBytes: 1000 }),
+    ).toMatchObject({ ok: false, error: 'validation.fileType' });
+    expect(
+      validateCvFile({ name: 'cv.pdf', mimeType: 'image/png', sizeBytes: 1000 }),
+    ).toMatchObject({ ok: false });
+    expect(
+      validateCvFile({ name: 'cv.pdf', mimeType: null, sizeBytes: 6 * 1024 * 1024 }),
+    ).toMatchObject({ ok: false, error: 'validation.fileSize' });
   });
 });
 
@@ -154,17 +198,35 @@ describe('job publishability', () => {
   });
 
   it('requires salary or an explicit not-disclosed acknowledgement (D-21)', () => {
-    const r = jobPublishableSchema.safeParse({ ...base, salaryDisclosed: false, salaryMin: null, salaryMax: null });
+    const r = jobPublishableSchema.safeParse({
+      ...base,
+      salaryDisclosed: false,
+      salaryMin: null,
+      salaryMax: null,
+    });
     expect(r.success).toBe(false);
     expect(
-      jobPublishableSchema.safeParse({ ...base, salaryDisclosed: false, salaryNotDisclosedAck: true, salaryMin: null, salaryMax: null }).success,
+      jobPublishableSchema.safeParse({
+        ...base,
+        salaryDisclosed: false,
+        salaryNotDisclosedAck: true,
+        salaryMin: null,
+        salaryMax: null,
+      }).success,
     ).toBe(true);
   });
 
   it('rejects inverted ranges, past deadlines and fee requests', () => {
-    expect(jobPublishableSchema.safeParse({ ...base, salaryMin: 20000, salaryMax: 10000 }).success).toBe(false);
-    expect(jobPublishableSchema.safeParse({ ...base, applicationDeadline: '2000-01-01' }).success).toBe(false);
-    const fee = jobPublishableSchema.safeParse({ ...base, description: `${base.description} Registration fee of Rs 500 required.` });
+    expect(
+      jobPublishableSchema.safeParse({ ...base, salaryMin: 20000, salaryMax: 10000 }).success,
+    ).toBe(false);
+    expect(
+      jobPublishableSchema.safeParse({ ...base, applicationDeadline: '2000-01-01' }).success,
+    ).toBe(false);
+    const fee = jobPublishableSchema.safeParse({
+      ...base,
+      description: `${base.description} Registration fee of Rs 500 required.`,
+    });
     expect(fee.success).toBe(false);
     expect(fee.error!.issues[0]!.message).toBe('validation.prohibitedContent');
     expect(findProhibitedContent('Free meals and transport provided')).toBe(false);

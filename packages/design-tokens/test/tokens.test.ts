@@ -5,7 +5,9 @@ import { ICON_BODIES, colors, shadows, size, space, typeStyleFor, typography } f
 describe('design tokens', () => {
   it('match the design system source exactly (drift check)', () => {
     expect(() =>
-      execFileSync(process.execPath, ['../../scripts/sync-design-system.mjs', '--check'], { stdio: 'pipe' }),
+      execFileSync(process.execPath, ['../../scripts/sync-design-system.mjs', '--check'], {
+        stdio: 'pipe',
+      }),
     ).not.toThrow();
   });
 
@@ -34,7 +36,16 @@ describe('design tokens', () => {
 
   it('ships all 49 icons including the status glyphs', () => {
     expect(Object.keys(ICON_BODIES)).toHaveLength(49);
-    for (const n of ['send', 'star', 'phone', 'calendar', 'check', 'minus-circle', 'shield-check', 'rupee'] as const) {
+    for (const n of [
+      'send',
+      'star',
+      'phone',
+      'calendar',
+      'check',
+      'minus-circle',
+      'shield-check',
+      'rupee',
+    ] as const) {
       expect(ICON_BODIES[n]).toBeTruthy();
     }
   });

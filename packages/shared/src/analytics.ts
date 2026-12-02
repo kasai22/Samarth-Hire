@@ -48,7 +48,8 @@ export function sanitizeEventProps<E extends AnalyticsEvent>(
   const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(props)) {
     if (!allowed.has(k) || FORBIDDEN.test(k)) continue;
-    if (v === null || ['string', 'number', 'boolean'].includes(typeof v) || Array.isArray(v)) out[k] = v;
+    if (v === null || ['string', 'number', 'boolean'].includes(typeof v) || Array.isArray(v))
+      out[k] = v;
   }
   return out as AnalyticsProps<E>;
 }

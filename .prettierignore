@@ -2,3 +2,7 @@ Design System/
 Docs/
 pnpm-lock.yaml
 supabase/migrations/
+
+# Generated from Design System/ by scripts/sync-design-system.mjs (checked by ds:check)
+packages/design-tokens/css/
+packages/design-tokens/src/generated/

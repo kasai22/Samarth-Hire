@@ -25,7 +25,12 @@ function fill(
     const key = path ? `${path}.${k}` : k;
     const o = over?.[k];
     if (v !== null && typeof v === 'object') {
-      out[k] = fill(v as Record<string, unknown>, o as Record<string, unknown> | undefined, key, onMissing);
+      out[k] = fill(
+        v as Record<string, unknown>,
+        o as Record<string, unknown> | undefined,
+        key,
+        onMissing,
+      );
     } else if (typeof o === 'string' && o.trim() !== '') {
       out[k] = o;
     } else {
@@ -42,7 +47,12 @@ function fill(
  */
 export function getMessages(locale: Locale, onMissing: (key: string) => void = () => {}): Messages {
   if (locale === 'en') return en;
-  return fill(en, te as TeMessages as unknown as Record<string, unknown>, '', onMissing) as Messages;
+  return fill(
+    en,
+    te as TeMessages as unknown as Record<string, unknown>,
+    '',
+    onMissing,
+  ) as Messages;
 }
 
 export { en as englishMessages };

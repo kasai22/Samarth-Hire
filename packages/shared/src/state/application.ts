@@ -22,7 +22,10 @@ export function isTerminal(status: ApplicationStatus): boolean {
   return TERMINAL_APPLICATION_STATUSES.includes(status);
 }
 
-export function isStandardApplicationTransition(from: ApplicationStatus, to: ApplicationStatus): boolean {
+export function isStandardApplicationTransition(
+  from: ApplicationStatus,
+  to: ApplicationStatus,
+): boolean {
   if (isTerminal(from)) return false;
   if (to === 'rejected') return true;
   if (from === 'interview_scheduled' && to === 'interview_scheduled') return true;
@@ -63,7 +66,11 @@ export function timelineSteps(
   for (const h of history) seen.set(h.toStatus, h.at);
   const current = last.toStatus;
   const currentIdx = FORWARD_ORDER.indexOf(current);
-  const steps: Array<{ status: ApplicationStatus; at: string; state: 'done' | 'current' | 'ended' }> = [];
+  const steps: Array<{
+    status: ApplicationStatus;
+    at: string;
+    state: 'done' | 'current' | 'ended';
+  }> = [];
   for (const s of FORWARD_ORDER) {
     const at = seen.get(s);
     if (!at) continue;

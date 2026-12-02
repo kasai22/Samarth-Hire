@@ -15,7 +15,10 @@ const salaryExpectation = z
     salaryUndisclosed: z.boolean(),
   })
   .refine(
-    (v) => v.expectedSalaryMin == null || v.expectedSalaryMax == null || v.expectedSalaryMin <= v.expectedSalaryMax,
+    (v) =>
+      v.expectedSalaryMin == null ||
+      v.expectedSalaryMax == null ||
+      v.expectedSalaryMin <= v.expectedSalaryMax,
     { error: msg.salaryRange, path: ['expectedSalaryMax'] },
   );
 
@@ -51,7 +54,12 @@ export const CANDIDATE_REQUIRED_FIELDS = [
   'experienceCode',
   'availabilityCode',
 ] as const;
-export const CANDIDATE_OPTIONAL_FIELDS = ['skillCodes', 'expectedSalary', 'shiftCodes', 'cv'] as const;
+export const CANDIDATE_OPTIONAL_FIELDS = [
+  'skillCodes',
+  'expectedSalary',
+  'shiftCodes',
+  'cv',
+] as const;
 
 export interface CandidateProfileSnapshot {
   fullName?: string | null;
@@ -101,7 +109,8 @@ export function profileCompletion(p: CandidateProfileSnapshot): {
     present(p.shiftCodes),
     p.hasCv === true,
   ];
-  const reqScore = (CANDIDATE_REQUIRED_FIELDS.length - missingRequired.length) / CANDIDATE_REQUIRED_FIELDS.length;
+  const reqScore =
+    (CANDIDATE_REQUIRED_FIELDS.length - missingRequired.length) / CANDIDATE_REQUIRED_FIELDS.length;
   const optScore = optional.filter(Boolean).length / optional.length;
   return {
     percent: Math.round(reqScore * 80 + optScore * 20),
@@ -122,7 +131,9 @@ export const CV_DEFAULT_MAX_BYTES = 5 * 1024 * 1024;
 export function validateCvFile(
   file: { name: string; mimeType: string | null; sizeBytes: number },
   maxBytes: number = CV_DEFAULT_MAX_BYTES,
-): { ok: true; extension: string } | { ok: false; error: typeof msg.fileType | typeof msg.fileSize } {
+):
+  | { ok: true; extension: string }
+  | { ok: false; error: typeof msg.fileType | typeof msg.fileSize } {
   const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
   const typeOk =
     (CV_ALLOWED_EXTENSIONS as readonly string[]).includes(ext) &&

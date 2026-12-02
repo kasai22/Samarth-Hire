@@ -21,7 +21,8 @@ describe('i18n', () => {
   });
 
   it('labels every application and job status', () => {
-    for (const s of APPLICATION_STATUSES) expect(englishMessages.status.application[s]).toBeTruthy();
+    for (const s of APPLICATION_STATUSES)
+      expect(englishMessages.status.application[s]).toBeTruthy();
     for (const s of JOB_STATUSES) expect(englishMessages.status.job[s]).toBeTruthy();
     expect(englishMessages.status.application.rejectedCandidate).toBe('Not selected');
   });
