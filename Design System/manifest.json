@@ -1,0 +1,840 @@
+{
+  "manifestVersion": 3,
+  "name": "Samarth",
+  "namespace": "Samarth",
+  "files": [
+    "assets/Exports/README.md",
+    "assets/Exports/samarth-figma-tokens.json",
+    "assets/Icons/README.md",
+    "assets/Logos/README.md",
+    "components-inventory.md",
+    "components/AppBar/README.md",
+    "components/ApplicationTimeline/README.md",
+    "components/Avatar/README.md",
+    "components/Banner/README.md",
+    "components/BottomNav/README.md",
+    "components/BottomSheet/README.md",
+    "components/Breadcrumb/README.md",
+    "components/Button/README.md",
+    "components/Checkbox/README.md",
+    "components/ComingSoonCard/README.md",
+    "components/DataTable/README.md",
+    "components/Dialog/README.md",
+    "components/EmptyState/README.md",
+    "components/FileUpload/README.md",
+    "components/FilterChip/README.md",
+    "components/IconButton/README.md",
+    "components/JobCard/README.md",
+    "components/LanguageSwitch/README.md",
+    "components/Link/README.md",
+    "components/ListItem/README.md",
+    "components/Menu/README.md",
+    "components/NotificationItem/README.md",
+    "components/OtpInput/README.md",
+    "components/PackageCard/README.md",
+    "components/Pagination/README.md",
+    "components/ProgressBar/README.md",
+    "components/Radio/README.md",
+    "components/SearchField/README.md",
+    "components/Select/README.md",
+    "components/SideNav/README.md",
+    "components/Skeleton/README.md",
+    "components/Spinner/README.md",
+    "components/StatCard/README.md",
+    "components/StatusBadge/README.md",
+    "components/Stepper/README.md",
+    "components/Switch/README.md",
+    "components/Tabs/README.md",
+    "components/Tag/README.md",
+    "components/TextField/README.md",
+    "components/Toast/README.md",
+    "components/Tooltip/README.md",
+    "components/bundle.css",
+    "patterns.md",
+    "tokens.css"
+  ],
+  "libraries": [],
+  "components": [
+    {
+      "name": "AppBar",
+      "group": "Navigation",
+      "summary": "Android top app bar (56px)."
+    },
+    {
+      "name": "ApplicationTimeline",
+      "group": "Status",
+      "summary": "Shows the full status history of one application on the candidate’s Application detail screen."
+    },
+    {
+      "name": "Avatar",
+      "group": "Data",
+      "summary": "Represents a person (initials) or a company (logo tile)."
+    },
+    {
+      "name": "Banner",
+      "group": "Feedback",
+      "summary": "Inline, persistent message about system state; sits at the top of the content it refers to."
+    },
+    {
+      "name": "BottomNav",
+      "group": "Navigation",
+      "summary": "Android primary navigation between 4 top-level destinations: Jobs, Applications, Saved, Profile."
+    },
+    {
+      "name": "BottomSheet",
+      "group": "Overlays",
+      "summary": "Android surface for filters, sort, pickers and short secondary tasks."
+    },
+    {
+      "name": "Breadcrumb",
+      "group": "Navigation",
+      "summary": "Shows where a web page sits in the hierarchy (Jobs › Warehouse Helper › Applicants)."
+    },
+    {
+      "name": "Button",
+      "group": "Actions",
+      "summary": "Triggers one action; Primary is the single most important action on a screen."
+    },
+    {
+      "name": "Checkbox",
+      "group": "Inputs",
+      "summary": "Multiple independent choices, or a single consent confirmation."
+    },
+    {
+      "name": "ComingSoonCard",
+      "group": "Content",
+      "summary": "Teaser for the Candidate Database (employer web), which is out of MVP scope."
+    },
+    {
+      "name": "DataTable",
+      "group": "Data",
+      "summary": "Lists records on employer/admin web: applicants, jobs, orders, users, reports."
+    },
+    {
+      "name": "Dialog",
+      "group": "Overlays",
+      "summary": "Interrupts to confirm a consequential action or capture a short decision."
+    },
+    {
+      "name": "EmptyState",
+      "group": "Feedback",
+      "summary": "Explains why a view is empty and offers the next step."
+    },
+    {
+      "name": "FileUpload",
+      "group": "Inputs",
+      "summary": "Optional CV upload for candidates; company documents for verification."
+    },
+    {
+      "name": "FilterChip",
+      "group": "Inputs",
+      "summary": "Toggleable filter for job discovery (location, shift, category, experience)."
+    },
+    {
+      "name": "IconButton",
+      "group": "Actions",
+      "summary": "Icon-only action for app bars, toolbars, table rows and dismiss controls."
+    },
+    {
+      "name": "JobCard",
+      "group": "Content",
+      "summary": "Summary of one job in a list; the whole card is one link to Job Details."
+    },
+    {
+      "name": "LanguageSwitch",
+      "group": "Inputs",
+      "summary": "Segmented control to switch the app between English and Telugu."
+    },
+    {
+      "name": "Link",
+      "group": "Actions",
+      "summary": "Navigates somewhere; never performs an action (use Button)."
+    },
+    {
+      "name": "ListItem",
+      "group": "Data",
+      "summary": "Rows in settings, profile and simple lists on Android."
+    },
+    {
+      "name": "Menu",
+      "group": "Overlays",
+      "summary": "A list of actions or choices anchored to a button (row actions, change status, sort)."
+    },
+    {
+      "name": "NotificationItem",
+      "group": "Data",
+      "summary": "Entry in the in-app notifications list (status changes and account events)."
+    },
+    {
+      "name": "OtpInput",
+      "group": "Inputs",
+      "summary": "Six single-digit cells for mobile OTP verification (candidate sign-in at Apply)."
+    },
+    {
+      "name": "PackageCard",
+      "group": "Commerce",
+      "summary": "Employer chooses a posting package before checkout."
+    },
+    {
+      "name": "Pagination",
+      "group": "Navigation",
+      "summary": "Moves through long tables on web (applicants, orders, users)."
+    },
+    {
+      "name": "ProgressBar",
+      "group": "Feedback",
+      "summary": "Shows determinate progress (profile strength, upload) or indeterminate waiting (confirming payment)."
+    },
+    {
+      "name": "Radio",
+      "group": "Inputs",
+      "summary": "One choice from a short list (2–5 options); use Select for more."
+    },
+    {
+      "name": "SearchField",
+      "group": "Inputs",
+      "summary": "Keyword search for jobs (Android) and for names, companies and orders (web tables)."
+    },
+    {
+      "name": "Select",
+      "group": "Inputs",
+      "summary": "Choose one option from a long list (category, locality, shift)."
+    },
+    {
+      "name": "SideNav",
+      "group": "Navigation",
+      "summary": "Primary navigation for employer and admin web (≥1024px)."
+    },
+    {
+      "name": "Skeleton",
+      "group": "Feedback",
+      "summary": "Placeholder shapes while content loads for more than ~300ms."
+    },
+    {
+      "name": "Spinner",
+      "group": "Feedback",
+      "summary": "Indeterminate loading for short waits where layout is unknown."
+    },
+    {
+      "name": "StatCard",
+      "group": "Data",
+      "summary": "A single KPI on admin and employer dashboards."
+    },
+    {
+      "name": "StatusBadge",
+      "group": "Status",
+      "summary": "Shows the current state of an application or job listing — always icon + label."
+    },
+    {
+      "name": "Stepper",
+      "group": "Navigation",
+      "summary": "Shows position in a multi-step flow: Post a job (5 steps, web) and Create profile (3 steps, Android)."
+    },
+    {
+      "name": "Switch",
+      "group": "Inputs",
+      "summary": "Turns a setting on or off immediately — no Save button."
+    },
+    {
+      "name": "Tabs",
+      "group": "Navigation",
+      "summary": "Switches between peer views of the same content (applicant stages, Saved / Applied / Closed)."
+    },
+    {
+      "name": "Tag",
+      "group": "Data",
+      "summary": "Non-interactive label for skills, languages, perks and requirements."
+    },
+    {
+      "name": "TextField",
+      "group": "Inputs",
+      "summary": "Single-line input with a permanently visible label, optional helper and inline error."
+    },
+    {
+      "name": "Toast",
+      "group": "Feedback",
+      "summary": "Brief confirmation after an action; disappears on its own."
+    },
+    {
+      "name": "Tooltip",
+      "group": "Overlays",
+      "summary": "Short label for an icon or an explanation of a term on hover/focus (web only)."
+    }
+  ],
+  "assetGroups": [
+    {
+      "name": "Logos",
+      "tile": "l",
+      "order": [
+        "samarth-logo-lockup.png"
+      ],
+      "files": [
+        {
+          "path": "assets/Logos/samarth-logo-lockup.png",
+          "id": "35df31a2c524f7baaf9222f342847fe3"
+        }
+      ]
+    },
+    {
+      "name": "Icons",
+      "tile": "xs",
+      "order": [
+        "alert-triangle.svg",
+        "arrow-left.svg",
+        "bar-chart.svg",
+        "bell.svg",
+        "bookmark.svg",
+        "briefcase.svg",
+        "calendar.svg",
+        "check.svg",
+        "chevron-down.svg",
+        "chevron-left.svg",
+        "chevron-right.svg",
+        "chevrons-up-down.svg",
+        "clock.svg",
+        "credit-card.svg",
+        "download.svg",
+        "edit.svg",
+        "eye-off.svg",
+        "file.svg",
+        "filter.svg",
+        "flag.svg",
+        "globe.svg",
+        "help-circle.svg",
+        "home.svg",
+        "info-circle.svg",
+        "lock.svg",
+        "logout.svg",
+        "mail.svg",
+        "map-pin.svg",
+        "minus-circle.svg",
+        "more-vertical.svg",
+        "pause.svg",
+        "phone.svg",
+        "plus.svg",
+        "rupee.svg",
+        "search.svg",
+        "send.svg",
+        "settings.svg",
+        "share.svg",
+        "shield-check.svg",
+        "star.svg",
+        "trash.svg",
+        "trend-down.svg",
+        "trend-up.svg",
+        "upload.svg",
+        "user.svg",
+        "users.svg",
+        "wifi-off.svg",
+        "x-circle.svg",
+        "x.svg"
+      ],
+      "files": [
+        {
+          "path": "assets/Icons/alert-triangle.svg",
+          "id": "f01035dba24439bbd82f156c4c63b3bd"
+        },
+        {
+          "path": "assets/Icons/arrow-left.svg",
+          "id": "087599f177b75906a1c7266f54e45deb"
+        },
+        {
+          "path": "assets/Icons/bar-chart.svg",
+          "id": "ec9704058dbac2117dca7b4553b940b9"
+        },
+        {
+          "path": "assets/Icons/bell.svg",
+          "id": "06e28208e1fc5e5138dd4aaa7d19823c"
+        },
+        {
+          "path": "assets/Icons/bookmark.svg",
+          "id": "7ca12b99f733612e289da1e05092bcc9"
+        },
+        {
+          "path": "assets/Icons/briefcase.svg",
+          "id": "efb8e2344f9db7f72a872df97287030e"
+        },
+        {
+          "path": "assets/Icons/calendar.svg",
+          "id": "5386deaf0340f5153aa3140411a722bc"
+        },
+        {
+          "path": "assets/Icons/check.svg",
+          "id": "50caa9f6e6adece716e0526ef81feeb3"
+        },
+        {
+          "path": "assets/Icons/chevron-down.svg",
+          "id": "944f72988cb7859873d17d93be479136"
+        },
+        {
+          "path": "assets/Icons/chevron-left.svg",
+          "id": "c94b927ee83d5086013509a93e538f1a"
+        },
+        {
+          "path": "assets/Icons/chevron-right.svg",
+          "id": "83bb8baced4fbdf8760b38140a56d582"
+        },
+        {
+          "path": "assets/Icons/chevrons-up-down.svg",
+          "id": "012edc0d294c861032c0d1b1eeb6c97c"
+        },
+        {
+          "path": "assets/Icons/clock.svg",
+          "id": "00f927498c268da914f67e063c3eb9ed"
+        },
+        {
+          "path": "assets/Icons/credit-card.svg",
+          "id": "9b3771c899af91ab448de20e5735e43a"
+        },
+        {
+          "path": "assets/Icons/download.svg",
+          "id": "bec28fa931f56b0606a0c76eeb65aea9"
+        },
+        {
+          "path": "assets/Icons/edit.svg",
+          "id": "0fcba83d9eca0a202e2229f1f97b8aaf"
+        },
+        {
+          "path": "assets/Icons/eye-off.svg",
+          "id": "5130df3c81a302c899079b073575aa3f"
+        },
+        {
+          "path": "assets/Icons/file.svg",
+          "id": "1c8a7fc727bf047ed07c8c9ac6914de1"
+        },
+        {
+          "path": "assets/Icons/filter.svg",
+          "id": "cf68a98d7ad820272718e20a7f79e238"
+        },
+        {
+          "path": "assets/Icons/flag.svg",
+          "id": "dd29f9d15760102b01d8ef863ef4c8da"
+        },
+        {
+          "path": "assets/Icons/globe.svg",
+          "id": "1767d647ce7e26190c58f8afff81f3cd"
+        },
+        {
+          "path": "assets/Icons/help-circle.svg",
+          "id": "d52c57f6c55f164a5f547407bbd8cc40"
+        },
+        {
+          "path": "assets/Icons/home.svg",
+          "id": "3c44b4e75ce6b5ee80f10e63f83f12c6"
+        },
+        {
+          "path": "assets/Icons/info-circle.svg",
+          "id": "c39922d1240309a42b27d95642f1ceb1"
+        },
+        {
+          "path": "assets/Icons/lock.svg",
+          "id": "d52cad2a77e1d9637f6f26ed6d7a5080"
+        },
+        {
+          "path": "assets/Icons/logout.svg",
+          "id": "d6a59aeb2162e99bacfbc2f41508950f"
+        },
+        {
+          "path": "assets/Icons/mail.svg",
+          "id": "983f32330b45a689fb84964d1ce04cb9"
+        },
+        {
+          "path": "assets/Icons/map-pin.svg",
+          "id": "3a10b98134457955a3b7429aa01e878a"
+        },
+        {
+          "path": "assets/Icons/minus-circle.svg",
+          "id": "30ca7f44580aa859d372498143041042"
+        },
+        {
+          "path": "assets/Icons/more-vertical.svg",
+          "id": "2fcc6974fe2e97338417817e6d17ea4f"
+        },
+        {
+          "path": "assets/Icons/pause.svg",
+          "id": "b31571125210ea1914b27cc75baa9137"
+        },
+        {
+          "path": "assets/Icons/phone.svg",
+          "id": "9d12b102dc9817d39c2e58537e4c102a"
+        },
+        {
+          "path": "assets/Icons/plus.svg",
+          "id": "ebc7f718c7143afdf11c8115a11567c9"
+        },
+        {
+          "path": "assets/Icons/rupee.svg",
+          "id": "2299a38fa445dbcd656a59339a9ee9c6"
+        },
+        {
+          "path": "assets/Icons/search.svg",
+          "id": "e6413aca8fea1ce111a0c2c516768faf"
+        },
+        {
+          "path": "assets/Icons/send.svg",
+          "id": "1cf792382be8f655104ba5f3e6cdcffe"
+        },
+        {
+          "path": "assets/Icons/settings.svg",
+          "id": "c7cbe9e6d763ef9882d2a01f0e301d94"
+        },
+        {
+          "path": "assets/Icons/share.svg",
+          "id": "d4d77cf218f8db32de6431dcd73420cc"
+        },
+        {
+          "path": "assets/Icons/shield-check.svg",
+          "id": "4215df9fa7507ef200af5a57e1001cde"
+        },
+        {
+          "path": "assets/Icons/star.svg",
+          "id": "ede46e86ababeebaf686fef7b68b3aa9"
+        },
+        {
+          "path": "assets/Icons/trash.svg",
+          "id": "70ca2a7bb4e0cbec0fd1d18df4694b90"
+        },
+        {
+          "path": "assets/Icons/trend-down.svg",
+          "id": "6091af400266086d16d79ec1a5ab98d6"
+        },
+        {
+          "path": "assets/Icons/trend-up.svg",
+          "id": "5f4ec15f207df402e20e199952a93a4a"
+        },
+        {
+          "path": "assets/Icons/upload.svg",
+          "id": "44be0ef2e4c3bb00d90e0b0dde57861a"
+        },
+        {
+          "path": "assets/Icons/user.svg",
+          "id": "13c762c8a6e39233c9484d6af4d6a29b"
+        },
+        {
+          "path": "assets/Icons/users.svg",
+          "id": "8ad7f65293355cf5b9538a2fd7675d1a"
+        },
+        {
+          "path": "assets/Icons/wifi-off.svg",
+          "id": "dec301ef1f80df3342391bbaf9207860"
+        },
+        {
+          "path": "assets/Icons/x-circle.svg",
+          "id": "f39216d56201e85f0a8ca049fe11c3fa"
+        },
+        {
+          "path": "assets/Icons/x.svg",
+          "id": "1bd08fbe33c3a1ff60a1c759fad9e871"
+        }
+      ]
+    },
+    {
+      "name": "Exports"
+    }
+  ],
+  "storage": {
+    "files": {
+      "assets/Icons/alert-triangle.svg": {
+        "store": "blob",
+        "id": "f01035dba24439bbd82f156c4c63b3bd",
+        "bytes": 304,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/arrow-left.svg": {
+        "store": "blob",
+        "id": "087599f177b75906a1c7266f54e45deb",
+        "bytes": 272,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/bar-chart.svg": {
+        "store": "blob",
+        "id": "ec9704058dbac2117dca7b4553b940b9",
+        "bytes": 369,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/bell.svg": {
+        "store": "blob",
+        "id": "06e28208e1fc5e5138dd4aaa7d19823c",
+        "bytes": 279,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/bookmark.svg": {
+        "store": "blob",
+        "id": "7ca12b99f733612e289da1e05092bcc9",
+        "bytes": 220,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/briefcase.svg": {
+        "store": "blob",
+        "id": "efb8e2344f9db7f72a872df97287030e",
+        "bytes": 293,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/calendar.svg": {
+        "store": "blob",
+        "id": "5386deaf0340f5153aa3140411a722bc",
+        "bytes": 365,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/check.svg": {
+        "store": "blob",
+        "id": "50caa9f6e6adece716e0526ef81feeb3",
+        "bytes": 227,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/chevron-down.svg": {
+        "store": "blob",
+        "id": "944f72988cb7859873d17d93be479136",
+        "bytes": 227,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/chevron-left.svg": {
+        "store": "blob",
+        "id": "c94b927ee83d5086013509a93e538f1a",
+        "bytes": 228,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/chevron-right.svg": {
+        "store": "blob",
+        "id": "83bb8baced4fbdf8760b38140a56d582",
+        "bytes": 227,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/chevrons-up-down.svg": {
+        "store": "blob",
+        "id": "012edc0d294c861032c0d1b1eeb6c97c",
+        "bytes": 273,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/clock.svg": {
+        "store": "blob",
+        "id": "00f927498c268da914f67e063c3eb9ed",
+        "bytes": 268,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/credit-card.svg": {
+        "store": "blob",
+        "id": "9b3771c899af91ab448de20e5735e43a",
+        "bytes": 281,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/download.svg": {
+        "store": "blob",
+        "id": "bec28fa931f56b0606a0c76eeb65aea9",
+        "bytes": 314,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/edit.svg": {
+        "store": "blob",
+        "id": "0fcba83d9eca0a202e2229f1f97b8aaf",
+        "bytes": 223,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/eye-off.svg": {
+        "store": "blob",
+        "id": "5130df3c81a302c899079b073575aa3f",
+        "bytes": 287,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/file.svg": {
+        "store": "blob",
+        "id": "1c8a7fc727bf047ed07c8c9ac6914de1",
+        "bytes": 303,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/filter.svg": {
+        "store": "blob",
+        "id": "cf68a98d7ad820272718e20a7f79e238",
+        "bytes": 247,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/flag.svg": {
+        "store": "blob",
+        "id": "dd29f9d15760102b01d8ef863ef4c8da",
+        "bytes": 243,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/globe.svg": {
+        "store": "blob",
+        "id": "1767d647ce7e26190c58f8afff81f3cd",
+        "bytes": 322,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/help-circle.svg": {
+        "store": "blob",
+        "id": "d52c57f6c55f164a5f547407bbd8cc40",
+        "bytes": 329,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/home.svg": {
+        "store": "blob",
+        "id": "3c44b4e75ce6b5ee80f10e63f83f12c6",
+        "bytes": 246,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/info-circle.svg": {
+        "store": "blob",
+        "id": "c39922d1240309a42b27d95642f1ceb1",
+        "bytes": 309,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/lock.svg": {
+        "store": "blob",
+        "id": "d52cad2a77e1d9637f6f26ed6d7a5080",
+        "bytes": 279,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/logout.svg": {
+        "store": "blob",
+        "id": "d6a59aeb2162e99bacfbc2f41508950f",
+        "bytes": 330,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/mail.svg": {
+        "store": "blob",
+        "id": "983f32330b45a689fb84964d1ce04cb9",
+        "bytes": 282,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/map-pin.svg": {
+        "store": "blob",
+        "id": "3a10b98134457955a3b7429aa01e878a",
+        "bytes": 291,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/minus-circle.svg": {
+        "store": "blob",
+        "id": "30ca7f44580aa859d372498143041042",
+        "bytes": 265,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/more-vertical.svg": {
+        "store": "blob",
+        "id": "2fcc6974fe2e97338417817e6d17ea4f",
+        "bytes": 304,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/pause.svg": {
+        "store": "blob",
+        "id": "b31571125210ea1914b27cc75baa9137",
+        "bytes": 309,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/phone.svg": {
+        "store": "blob",
+        "id": "9d12b102dc9817d39c2e58537e4c102a",
+        "bytes": 290,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/plus.svg": {
+        "store": "blob",
+        "id": "ebc7f718c7143afdf11c8115a11567c9",
+        "bytes": 270,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/rupee.svg": {
+        "store": "blob",
+        "id": "2299a38fa445dbcd656a59339a9ee9c6",
+        "bytes": 245,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/search.svg": {
+        "store": "blob",
+        "id": "e6413aca8fea1ce111a0c2c516768faf",
+        "bytes": 266,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/send.svg": {
+        "store": "blob",
+        "id": "1cf792382be8f655104ba5f3e6cdcffe",
+        "bytes": 250,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/settings.svg": {
+        "store": "blob",
+        "id": "c7cbe9e6d763ef9882d2a01f0e301d94",
+        "bytes": 782,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/share.svg": {
+        "store": "blob",
+        "id": "d4d77cf218f8db32de6431dcd73420cc",
+        "bytes": 406,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/shield-check.svg": {
+        "store": "blob",
+        "id": "4215df9fa7507ef200af5a57e1001cde",
+        "bytes": 293,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/star.svg": {
+        "store": "blob",
+        "id": "ede46e86ababeebaf686fef7b68b3aa9",
+        "bytes": 287,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/trash.svg": {
+        "store": "blob",
+        "id": "70ca2a7bb4e0cbec0fd1d18df4694b90",
+        "bytes": 284,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/trend-down.svg": {
+        "store": "blob",
+        "id": "6091af400266086d16d79ec1a5ab98d6",
+        "bytes": 280,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/trend-up.svg": {
+        "store": "blob",
+        "id": "5f4ec15f207df402e20e199952a93a4a",
+        "bytes": 279,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/upload.svg": {
+        "store": "blob",
+        "id": "44be0ef2e4c3bb00d90e0b0dde57861a",
+        "bytes": 311,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/user.svg": {
+        "store": "blob",
+        "id": "13c762c8a6e39233c9484d6af4d6a29b",
+        "bytes": 258,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/users.svg": {
+        "store": "blob",
+        "id": "8ad7f65293355cf5b9538a2fd7675d1a",
+        "bytes": 347,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/wifi-off.svg": {
+        "store": "blob",
+        "id": "dec301ef1f80df3342391bbaf9207860",
+        "bytes": 404,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/x-circle.svg": {
+        "store": "blob",
+        "id": "f39216d56201e85f0a8ca049fe11c3fa",
+        "bytes": 307,
+        "type": "image/svg+xml"
+      },
+      "assets/Icons/x.svg": {
+        "store": "blob",
+        "id": "1bd08fbe33c3a1ff60a1c759fad9e871",
+        "bytes": 268,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/samarth-logo-lockup.png": {
+        "store": "blob",
+        "id": "35df31a2c524f7baaf9222f342847fe3",
+        "bytes": 1196895,
+        "type": "image/png"
+      }
+    },
+    "blobBytesUsed": 1211438
+  }
+}

@@ -1,0 +1,20 @@
+<!-- @dsCard group="Inputs" height=198 subtitle="6-digit OTP · default and error" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>OtpInput — preview</title>
+<style>body{margin:0;background:var(--surface-canvas);} .pv{padding:var(--space-6);} .pv h4{margin:0 0 var(--space-2);font:600 12px/16px var(--font-sans);color:var(--ink-subtle);text-transform:uppercase;letter-spacing:.06em}</style>
+</head>
+<body>
+<div class="sm-root pv">
+<div class="sm-row" style="align-items:flex-start;gap:var(--space-8)">
+<div><div class="sm-otp" role="group" aria-label="Enter 6-digit OTP">
+<input class="sm-otp__cell sm-otp__cell--filled" inputmode="numeric" maxlength="1" value="4" aria-label="Digit 1"><input class="sm-otp__cell sm-otp__cell--filled" inputmode="numeric" maxlength="1" value="8" aria-label="Digit 2"><input class="sm-otp__cell sm-otp__cell--filled" inputmode="numeric" maxlength="1" value="2" aria-label="Digit 3"><input class="sm-otp__cell sm-otp__cell--filled" inputmode="numeric" maxlength="1" value="9" aria-label="Digit 4"><input class="sm-otp__cell" inputmode="numeric" maxlength="1" aria-label="Digit 5"><input class="sm-otp__cell" inputmode="numeric" maxlength="1" aria-label="Digit 6"></div>
+<div class="sm-otp__meta"><span>Sent to +91 98480 12345</span><span aria-live="polite">Resend in 0:42</span></div></div>
+<div><div class="sm-otp" role="group" aria-label="Enter 6-digit OTP">
+<input class="sm-otp__cell" aria-invalid="true" inputmode="numeric" maxlength="1" value="4" aria-label="Digit 1"><input class="sm-otp__cell" aria-invalid="true" inputmode="numeric" maxlength="1" value="8" aria-label="Digit 2"><input class="sm-otp__cell" aria-invalid="true" inputmode="numeric" maxlength="1" value="2" aria-label="Digit 3"><input class="sm-otp__cell" aria-invalid="true" inputmode="numeric" maxlength="1" value="9" aria-label="Digit 4"><input class="sm-otp__cell" aria-invalid="true" inputmode="numeric" maxlength="1" value="1" aria-label="Digit 5"><input class="sm-otp__cell" aria-invalid="true" inputmode="numeric" maxlength="1" value="5" aria-label="Digit 6"></div>
+<div class="sm-field__error" style="margin-top:var(--space-3)" role="alert"><svg class="sm-icon sm-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="9" y1="9" x2="15" y2="15"/><line x1="15" y1="9" x2="9" y2="15"/></svg>That code didn’t match. Check the SMS and try again.</div>
+<div class="sm-otp__meta" style="margin-top:var(--space-2)"><span></span><button class="sm-btn sm-btn--ghost" style="min-height:var(--touch-min)">Resend OTP</button></div></div>
+</div>
+</div>
+</body>
+</html>

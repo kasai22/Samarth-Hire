@@ -1,0 +1,19 @@
+<!-- @dsCard group="Inputs" height=148 subtitle="Off / on / count / dropdown / disabled · scroll row" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>FilterChip — preview</title>
+<style>body{margin:0;background:var(--surface-canvas);} .pv{padding:var(--space-6);} .pv h4{margin:0 0 var(--space-2);font:600 12px/16px var(--font-sans);color:var(--ink-subtle);text-transform:uppercase;letter-spacing:.06em}</style>
+</head>
+<body>
+<div class="sm-root pv">
+<div class="sm-row" role="group" aria-label="Filter jobs">
+<button class="sm-chip" aria-pressed="true"><svg class="sm-icon sm-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>Near me</button>
+<button class="sm-chip" aria-pressed="false">Day shift</button>
+<button class="sm-chip" aria-pressed="true"><svg class="sm-icon sm-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>Delivery <span class="sm-chip__count">24</span></button>
+<button class="sm-chip" aria-pressed="false">No experience</button>
+<button class="sm-chip" aria-pressed="false">Part-time</button>
+<button class="sm-chip sm-te" lang="te" aria-pressed="false">ఇంటి దగ్గర</button></div>
+<div class="sm-row" style="margin-top:var(--space-3)"><button class="sm-chip sm-chip--dropdown" aria-haspopup="listbox"><svg class="sm-icon sm-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><polygon points="3 4 21 4 14 12.5 14 19 10 21 10 12.5"/></svg>Salary<svg class="sm-icon sm-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button><button class="sm-chip sm-chip--dropdown" aria-haspopup="listbox">Within 5 km<svg class="sm-icon sm-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button><button class="sm-chip" disabled>Night shift</button><button class="sm-btn sm-btn--ghost sm-btn--sm">Clear all</button></div>
+</div>
+</body>
+</html>

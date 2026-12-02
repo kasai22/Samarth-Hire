@@ -1,0 +1,276 @@
+/* Samarth — generated from tokens.json */
+:root, [data-theme="light"] {
+  --brand-green: #07472c; /* Primary brand colour, sampled from the logo. Primary buttons, active nav, selected chips, links on surface-canvas/surface (10.1:1). White text on it 10.8:1. */
+  --brand-green-hover: #0c5a39; /* Hover fill for primary buttons (web). Text on-brand reads 8.3:1. */
+  --brand-green-pressed: #05361f; /* Pressed fill for primary buttons and the app bar on Android. */
+  --green-100: #dcebe2; /* Tint: Shortlisted badge, selected chip fill, success banners. brand-green text on it 8.8:1. */
+  --green-050: #eef5f0; /* Subtle tint: highlighted rows, selected list items. */
+  --brand-gold: #f3ac1b; /* Accent sampled from the logo. FILL ONLY — highlights, 'Featured/Coming Soon' pills, illustration accents, on-dark emphasis. Never text or icons on light grounds (1.8:1 on cream). ink on it 8.1:1; it reads 5.5:1 on brand-green. */
+  --gold-hover: #e09a0b; /* Hover fill for gold (accent) buttons; ink text on it. */
+  --gold-100: #fdefcf; /* Tint: Interview Scheduled badge, Coming Soon card ground, warning banners. gold-text on it 6.1:1. */
+  --gold-text: #7a5200; /* Text/icons that must read as gold on light grounds (surface, surface-canvas, gold-100): 6.1–6.5:1. */
+  --surface-canvas: #fcf7ef; /* App/page background, sampled from the logo ground. Warm cream, not white. */
+  --surface: #ffffff; /* Cards, sheets, inputs, tables placed on surface-canvas. */
+  --surface-sunken: #f4eee2; /* Wells, disabled inputs, skeletons, table header rows. */
+  --surface-muted: #efe8da; /* Neutral badge fill (Rejected / Expired / Draft). ink-muted on it 5.9:1. */
+  --border: #e4dccc; /* Hairline dividers and card outlines (decorative, non-meaning). */
+  --border-strong: #8a8272; /* Input and control outlines: 3.8:1 on surface, 3.6:1 on surface-canvas (WCAG 1.4.11). */
+  --ink: #1a2420; /* Primary text on surface, surface-canvas, brand-gold. 15:1 on cream. */
+  --ink-muted: #4f5a55; /* Secondary text, metadata (salary period, posted date) on surface/surface-canvas: 6.7:1. */
+  --ink-subtle: #646d68; /* Placeholder, helper text, captions on surface/surface-canvas (5.0:1) and surface-sunken (4.6:1). Lowest text colour allowed. */
+  --on-brand: #ffffff; /* Text and icons on brand-green fills. */
+  --on-gold: #1a2420; /* Text and icons on brand-gold fills. Never white on gold. */
+  --focus-ring: #1b5fc1; /* 2px focus ring with 2px offset, so it lands on the surrounding surface: 6.1:1 on surface, 5.7:1 on cream. Blue so it never blends into brand-green controls. */
+  --success: #187a43; /* Success text/icons (payment verified, job published) on surface: 5.4:1. Always paired with a check icon. */
+  --success-bg: #e3f2e8; /* Success banner/toast ground. */
+  --danger: #b42318; /* Errors, destructive actions, 'Report job'. 6.6:1 on surface, 5.8:1 on danger-bg. Always with an icon + message. */
+  --danger-bg: #fdecea; /* Error banner and field-error ground. */
+  --info: #1f5fa8; /* Informational text/icons, Applied status: 5.5:1 on info-bg. */
+  --info-bg: #e6eff9; /* Info banner ground, Applied badge fill. */
+  --contact: #0e5f6a; /* Contacted status text/icon: 6.2:1 on contact-bg. */
+  --contact-bg: #ddeff1; /* Contacted status badge fill. */
+  --scrim: rgba(26,36,32,0.48); /* Overlay behind bottom sheets and modals. */
+  --gold-050: #fff8e8; /* Featured job card ground (Featured package). ink on it. */
+  --text-link: var(--brand-green); /* Inline links on surface/surface-canvas; always underlined. */
+  --disabled-bg: var(--surface-sunken); /* Disabled control fill. */
+  --disabled-fg: #8d948f; /* Disabled label/icon. Exempt from contrast (WCAG 1.4.3) but never the only cue. */
+  --selected-bg: var(--green-100); /* Selected row, nav item, list item, chip. */
+  --hover-overlay: rgba(26,36,32,0.05); /* Hover state layer on neutral surfaces (rows, list items, icon buttons). */
+  --pressed-overlay: rgba(26,36,32,0.10); /* Pressed state layer on neutral surfaces. */
+  --inverse-surface: #1a2420; /* Toast and tooltip ground. */
+  --inverse-ink: #fcf7ef; /* Text on inverse-surface. */
+  --inverse-link: #f3c35a; /* Action label inside a toast (Undo, View) on inverse-surface. */
+  --skeleton: #ece5d7; /* Skeleton blocks on surface/surface-canvas. */
+  --nav-surface: #05361f; /* Android app bar and admin side nav ground. */
+  --on-nav: #fcf7ef; /* Text/icons on nav-surface. */
+  --on-nav-muted: #b9cfc2; /* Inactive items on nav-surface. */
+  --shadow-sm: 0 1px 2px rgba(26,36,32,0.08); /* Resting cards on surface-canvas (with border). */
+  --shadow-md: 0 4px 16px rgba(26,36,32,0.10); /* Raised: menus, select dropdowns, sticky Apply bar, toasts. */
+  --shadow-sheet: 0 -4px 24px rgba(26,36,32,0.14); /* Bottom sheets and dialogs over scrim. */
+}
+[data-theme="dark"] {
+  --brand-green: #4cb880;
+  --brand-green-hover: #66c896;
+  --brand-green-pressed: #3a9e6a;
+  --green-100: #183d2a;
+  --green-050: #132a1f;
+  --brand-gold: #f3ac1b;
+  --gold-hover: #f6bd48;
+  --gold-100: #3a2e12;
+  --gold-text: #f3c35a;
+  --surface-canvas: #0f1914;
+  --surface: #16231c;
+  --surface-sunken: #0b130f;
+  --surface-muted: #26352d;
+  --border: #2b3b33;
+  --border-strong: #76877d;
+  --ink: #eef3ef;
+  --ink-muted: #b7c4bd;
+  --ink-subtle: #97a69e;
+  --on-brand: #06200f;
+  --on-gold: #1a2420;
+  --focus-ring: #8ab8ff;
+  --success: #62cf8f;
+  --success-bg: #16331f;
+  --danger: #ff8f85;
+  --danger-bg: #3d1b18;
+  --info: #8fbaf2;
+  --info-bg: #172a40;
+  --contact: #72cdd8;
+  --contact-bg: #13353a;
+  --scrim: rgba(0,0,0,0.64);
+  --gold-050: #2a2210;
+  --text-link: var(--brand-green);
+  --disabled-bg: var(--surface-muted);
+  --disabled-fg: #6f7d75;
+  --selected-bg: var(--green-100);
+  --hover-overlay: rgba(238,243,239,0.06);
+  --pressed-overlay: rgba(238,243,239,0.12);
+  --inverse-surface: #eef3ef;
+  --inverse-ink: #1a2420;
+  --inverse-link: #7a5200;
+  --skeleton: #22312a;
+  --nav-surface: #0b130f;
+  --on-nav: #eef3ef;
+  --on-nav-muted: #97a69e;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.40);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.48);
+  --shadow-sheet: 0 -4px 24px rgba(0,0,0,0.56);
+}
+:root {
+  --space-1: 4px; /* Icon-to-text gap inside badges. */
+  --space-2: 8px; /* Icon-to-label gap in buttons; chip gap. */
+  --space-3: 12px; /* Badge horizontal padding; stacked label-to-field gap. */
+  --space-4: 16px; /* Card padding (mobile); screen side margins on Android. */
+  --space-5: 20px; /* Button horizontal padding. */
+  --space-6: 24px; /* Card padding (web); gap between form fields. */
+  --space-8: 32px; /* Section spacing. */
+  --space-10: 40px; /* Empty-state vertical padding. */
+  --space-12: 48px; /* Web page section gaps. */
+  --space-16: 64px; /* Web page top/bottom padding. */
+  --radius-sm: 6px; /* Badges, checkboxes, OTP cells. */
+  --radius-md: 10px; /* Buttons, inputs, chips. */
+  --radius-lg: 16px; /* Cards, bottom sheets (top corners), modals. */
+  --radius-pill: 999px; /* Filter chips, status pills, language switch. */
+  --touch-min: 48px; /* Minimum tap target on Android (WCAG 2.5.5 AAA / Material). Every candidate control. */
+  --control-lg: 52px; /* Primary CTA height on Android (Apply, Verify OTP). */
+  --control-md: 44px; /* Button and input height on employer/admin web. */
+  --control-sm: 32px; /* Compact table actions on admin web only (pad hit area to 44px). */
+  --icon-sm: 16px; /* Icons in badges and metadata rows. */
+  --icon-md: 20px; /* Icons in buttons and inputs. */
+  --icon-lg: 24px; /* App bar and bottom-nav icons. */
+  --appbar-h: 56px; /* Android top app bar height. */
+  --bottomnav-h: 64px; /* Android bottom navigation height (excl. gesture inset). */
+  --sidenav-w: 256px; /* Employer/admin side navigation width (collapsed: 72px). */
+  --sidenav-w-collapsed: 72px; /* Collapsed side nav (icons + tooltips). */
+  --container-max: 1200px; /* Max content width on employer/admin web. */
+  --form-max: 640px; /* Max width of single-column forms (post a job, company profile). */
+  --dialog-w: 480px; /* Default dialog width on web. */
+  --avatar-sm: 32px; /* Avatars in tables and lists. */
+  --avatar-md: 40px; /* Avatars in cards and app bars. */
+  --avatar-lg: 64px; /* Profile header avatar / company logo. */
+  --bp-compact: 0px; /* Phones (360–599): 4-col grid, 16px margins, 16px gutters. */
+  --bp-medium: 600px; /* Large phones/tablets: 8-col grid, 24px margins. */
+  --bp-expanded: 1024px; /* Web: 12-col grid, 32px margins, 24px gutters; side nav visible. */
+  --bp-wide: 1440px; /* Wide web: content capped at container-max, centred. */
+  --z-base: 0; /* Page content. */
+  --z-sticky: 100; /* Sticky table headers, sticky Apply bar, app bar. */
+  --z-nav: 200; /* Bottom nav and side nav. */
+  --z-dropdown: 300; /* Menus, select listboxes. */
+  --z-overlay: 400; /* Scrim, bottom sheets, dialogs. */
+  --z-toast: 500; /* Toasts (above dialogs). */
+  --z-tooltip: 600; /* Tooltips. */
+  --opacity-skeleton-pulse: 0.6; /* Lowest point of the skeleton pulse. */
+  --opacity-drag: 0.8; /* Item being dragged (file upload drop). */
+  --border-1: 1px; /* Default card, input, divider border. */
+  --border-2: 2px; /* Error inputs, focus ring, selected package card. */
+  --duration-instant: 80ms; /* Press feedback, checkbox tick. */
+  --duration-fast: 120ms; /* Hover/colour transitions. */
+  --duration-base: 200ms; /* Menus, tooltips, toast enter. */
+  --duration-slow: 300ms; /* Bottom sheet, dialog enter. Exit uses duration-base. */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1); /* On-screen movement and colour. */
+  --ease-enter: cubic-bezier(0, 0, 0, 1); /* Elements entering (sheets, toasts). */
+  --ease-exit: cubic-bezier(0.3, 0, 1, 1); /* Elements leaving. */
+  --font-sans: "Noto Sans", "Noto Sans Telugu", system-ui, sans-serif;
+  --font-telugu: "Noto Sans Telugu", "Noto Sans", system-ui, sans-serif;
+  --text-display: 700 32px/40px var(--font-sans); /* Employer/admin dashboard hero numbers, onboarding titles. */
+  --text-h1: 700 24px/32px var(--font-sans); /* Screen titles. */
+  --text-h2: 600 20px/28px var(--font-sans); /* Section titles, job title on Job Details. */
+  --text-h3: 600 17px/24px var(--font-sans); /* Card titles (job title on JobCard), sheet titles. */
+  --text-body-lg: 400 18px/28px var(--font-sans); /* Candidate long-read (job description) on Android. */
+  --text-body: 400 16px/24px var(--font-sans); /* Default text on all platforms. Minimum size for candidate-facing body copy. */
+  --text-body-sm: 400 14px/20px var(--font-sans); /* Metadata, table cells (employer/admin web). */
+  --text-label: 600 14px/20px var(--font-sans); /* Form labels, badge text, tab labels. */
+  --text-button: 600 16px/24px var(--font-sans); /* Button labels. */
+  --text-caption: 500 12px/16px var(--font-sans); /* Helper text, timestamps. Never for critical info. */
+  --text-te-h1: 700 24px/36px var(--font-telugu); /* Telugu screen titles; taller leading for vowel signs and conjuncts. */
+  --text-te-h3: 600 17px/28px var(--font-telugu); /* Telugu card titles. */
+  --text-te-body: 400 16px/28px var(--font-telugu); /* Telugu body copy (leading 1.75). */
+  --text-te-label: 600 14px/24px var(--font-telugu); /* Telugu labels, badges, buttons at 14px. */
+  --text-te-caption: 500 13px/20px var(--font-telugu); /* Telugu helper text. 13px floor (not 12) for legibility of matras. */
+}
+.display {
+  font-family: var(--font-sans);
+  font-size: 32px;
+  line-height: 40px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.h1 {
+  font-family: var(--font-sans);
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.h2 {
+  font-family: var(--font-sans);
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.h3 {
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.body-lg {
+  font-family: var(--font-sans);
+  font-size: 18px;
+  line-height: 28px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.body {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.body-sm {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.label {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.button {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.caption {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.te-h1 {
+  font-family: var(--font-telugu);
+  font-size: 24px;
+  line-height: 36px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.te-h3 {
+  font-family: var(--font-telugu);
+  font-size: 17px;
+  line-height: 28px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.te-body {
+  font-family: var(--font-telugu);
+  font-size: 16px;
+  line-height: 28px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.te-label {
+  font-family: var(--font-telugu);
+  font-size: 14px;
+  line-height: 24px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.te-caption {
+  font-family: var(--font-telugu);
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 500;
+  letter-spacing: 0;
+}

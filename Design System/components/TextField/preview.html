@@ -1,0 +1,34 @@
+<!-- @dsCard group="Inputs" height=588 subtitle="Default, focus, filled, error, success, disabled · prefix/suffix · textarea + counter" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>TextField — preview</title>
+<style>body{margin:0;background:var(--surface-canvas);} .pv{padding:var(--space-6);} .pv h4{margin:0 0 var(--space-2);font:600 12px/16px var(--font-sans);color:var(--ink-subtle);text-transform:uppercase;letter-spacing:.06em}</style>
+</head>
+<body>
+<div class="sm-root pv">
+<div class="sm-row" style="align-items:flex-start;gap:var(--space-6)">
+<div class="sm-col" style="width:320px">
+<div class="sm-field"><label class="sm-field__label" for="n">Full name<span class="sm-req" aria-hidden="true">*</span></label>
+<input class="sm-input" id="n" placeholder="As on your ID" aria-describedby="nh"><span class="sm-field__helper" id="nh">Employers see this name.</span></div>
+<div class="sm-field"><label class="sm-field__label" for="m">Mobile number</label>
+<div class="sm-input-group"><span class="sm-input-group__prefix">+91</span><input class="sm-input" id="m" inputmode="numeric" value="98480 1234" aria-invalid="true" aria-describedby="me"></div>
+<span class="sm-field__error" id="me"><svg class="sm-icon sm-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="9" y1="9" x2="15" y2="15"/><line x1="15" y1="9" x2="9" y2="15"/></svg>Enter a 10-digit mobile number.</span></div>
+</div>
+<div class="sm-col" style="width:320px">
+<div class="sm-field"><label class="sm-field__label" for="s">Monthly salary (₹)</label>
+<input class="sm-input" id="s" inputmode="numeric" value="15,000"></div>
+<div class="sm-field"><label class="sm-field__label" for="c">Company email</label>
+<input class="sm-input" id="c" value="hr@vizagstores.in" disabled><span class="sm-field__helper">Verified — contact support to change.</span></div>
+</div></div>
+<div class="sm-row" style="align-items:flex-start;gap:var(--space-6);margin-top:var(--space-6)">
+<div class="sm-col" style="width:320px">
+<div class="sm-field"><label class="sm-field__label" for="e2">Company email</label><input class="sm-input" id="e2" value="hr@vizagstores.in" data-state="success" aria-describedby="e2s"><span class="sm-field__success" id="e2s"><svg class="sm-icon sm-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>Email verified</span></div>
+<div class="sm-field"><label class="sm-field__label" for="pw">Password</label><div class="sm-input-wrap"><input class="sm-input" id="pw" type="password" value="samarth2026"><span class="sm-input-wrap__suffix"><button class="sm-iconbtn" aria-label="Show password"><svg class="sm-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><line x1="3" y1="3" x2="21" y2="21"/></svg></button></span></div></div>
+<div class="sm-field"><label class="sm-field__label" for="vac">Openings</label><div class="sm-input-group sm-input-group--suffix"><input class="sm-input" id="vac" inputmode="numeric" value="4"><span class="sm-input-group__suffix">people</span></div></div>
+</div>
+<div class="sm-field" style="width:340px;max-width:340px"><div class="sm-field__row"><label class="sm-field__label" for="jd">Job description</label><span class="sm-field__helper">Optional</span></div>
+<textarea class="sm-input sm-textarea" id="jd" aria-describedby="jdc">Load and unload delivery vans, check stock against invoices, keep the store room tidy.</textarea><span class="sm-field__count" id="jdc">86 / 1000</span></div>
+</div>
+</div>
+</body>
+</html>

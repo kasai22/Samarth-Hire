@@ -1,0 +1,30 @@
+<!-- @dsCard group="Actions" height=408 subtitle="5 variants × 3 sizes · default, disabled, loading, icon · full-width" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Button — preview</title>
+<style>body{margin:0;background:var(--surface-canvas);} .pv{padding:var(--space-6);} .pv h4{margin:0 0 var(--space-2);font:600 12px/16px var(--font-sans);color:var(--ink-subtle);text-transform:uppercase;letter-spacing:.06em}</style>
+</head>
+<body>
+<div class="sm-root pv">
+<div class="sm-col">
+<div><h4>Android · lg (52px)</h4><div class="sm-row">
+<button class="sm-btn sm-btn--primary sm-btn--lg"><svg class="sm-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>Apply now</button>
+<button class="sm-btn sm-btn--secondary sm-btn--lg">Save job</button>
+<button class="sm-btn sm-btn--primary sm-btn--lg" aria-busy="true" aria-disabled="true" style="background:var(--brand-green);color:var(--on-brand);border-color:transparent"><span class="sm-btn__spinner" aria-hidden="true"></span>Verifying…</button>
+<button class="sm-btn sm-btn--primary sm-btn--lg sm-te" lang="te">దరఖాస్తు చేయండి</button>
+</div></div>
+<div><h4>Web · md (44px)</h4><div class="sm-row">
+<button class="sm-btn sm-btn--primary">Post a job</button>
+<button class="sm-btn sm-btn--accent"><svg class="sm-icon" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 3 14.8 8.7 21 9.6 16.5 14 17.6 20.2 12 17.3 6.4 20.2 7.5 14 3 9.6 9.2 8.7"/></svg>Choose package</button>
+<button class="sm-btn sm-btn--secondary">Save draft</button>
+<button class="sm-btn sm-btn--ghost">Cancel</button>
+<button class="sm-btn sm-btn--danger">Hide listing</button>
+<button class="sm-btn sm-btn--primary" disabled>Pay ₹499</button>
+</div></div>
+<div><h4>Admin · sm (32px, hit area padded to 44)</h4><div class="sm-row">
+<button class="sm-btn sm-btn--primary sm-btn--sm">Approve</button><button class="sm-btn sm-btn--secondary sm-btn--sm"><svg class="sm-icon sm-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12"/><polyline points="7 11 12 16 17 11"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>Export</button><button class="sm-btn sm-btn--danger sm-btn--sm">Suspend</button><button class="sm-btn sm-btn--ghost sm-btn--sm">View</button></div></div>
+<div><h4>Full width · sticky Apply bar</h4><div style="max-width:400px;padding:var(--space-3) var(--space-4);background:var(--surface);border-top:1px solid var(--border);box-shadow:var(--shadow-md);display:flex;gap:var(--space-3)">
+<button class="sm-btn sm-btn--secondary sm-btn--lg" aria-label="Save job"><svg class="sm-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button><button class="sm-btn sm-btn--primary sm-btn--lg sm-btn--block"><svg class="sm-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>Apply now</button></div></div></div>
+</div>
+</body>
+</html>

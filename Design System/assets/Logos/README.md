@@ -1,0 +1,1 @@
+Samarth logos. `samarth-logo-lockup.png` is the horizontal lockup — the green and gold “S” mark, the Samarth wordmark in `brand-green` (#07472c) and the tagline “Work. Opportunity. Progress.” — on the cream `surface-canvas` ground (#fcf7ef). Raster, 1774×887. Use it on cream or white only; SVG masters (lockup, mark, reversed) are still to come.

@@ -1,0 +1,17 @@
+<!-- @dsCard group="Inputs" height=358 subtitle="Closed · open listbox · error · disabled" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Select — preview</title>
+<style>body{margin:0;background:var(--surface-canvas);} .pv{padding:var(--space-6);} .pv h4{margin:0 0 var(--space-2);font:600 12px/16px var(--font-sans);color:var(--ink-subtle);text-transform:uppercase;letter-spacing:.06em}</style>
+</head>
+<body>
+<div class="sm-root pv">
+<div class="sm-row" style="align-items:flex-start;gap:var(--space-6)"><div class="sm-col" style="width:300px">
+<div class="sm-field"><label class="sm-field__label" for="cat">Job category</label><div class="sm-select-wrap"><select class="sm-select" id="cat"><option>Delivery &amp; logistics</option><option>Retail</option></select><svg class="sm-icon" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div></div>
+<div class="sm-field"><label class="sm-field__label" for="loc">Locality</label><div class="sm-select-wrap"><select class="sm-select" id="loc" aria-invalid="true"><option>Choose a locality</option></select><svg class="sm-icon" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div><span class="sm-field__error"><svg class="sm-icon sm-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="9" y1="9" x2="15" y2="15"/><line x1="15" y1="9" x2="9" y2="15"/></svg>Choose where the job is.</span></div>
+<div class="sm-field"><label class="sm-field__label" for="cur">Currency</label><div class="sm-select-wrap"><select class="sm-select" id="cur" disabled><option>₹ INR</option></select><svg class="sm-icon" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></div></div></div>
+<div style="width:300px"><div class="sm-field"><span class="sm-field__label">Shift</span><button class="sm-select" style="text-align:left;border:2px solid var(--brand-green)" aria-expanded="true">Day shift</button></div>
+<ul class="sm-listbox" role="listbox"><li><button class="sm-menu__item" role="option" aria-selected="true">Day shift<span class="sm-menu__trail"><svg class="sm-icon sm-icon--sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span></button></li><li><button class="sm-menu__item" role="option">Night shift</button></li><li><button class="sm-menu__item" role="option">Rotational</button></li><li><button class="sm-menu__item" role="option">Flexible</button></li></ul></div></div>
+</div>
+</body>
+</html>

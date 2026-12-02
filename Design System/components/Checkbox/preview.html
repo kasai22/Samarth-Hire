@@ -1,0 +1,18 @@
+<!-- @dsCard group="Inputs" height=228 subtitle="Unchecked · checked · indeterminate · error · disabled · with hint" -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Checkbox — preview</title>
+<style>body{margin:0;background:var(--surface-canvas);} .pv{padding:var(--space-6);} .pv h4{margin:0 0 var(--space-2);font:600 12px/16px var(--font-sans);color:var(--ink-subtle);text-transform:uppercase;letter-spacing:.06em}</style>
+</head>
+<body>
+<div class="sm-root pv">
+<div class="sm-row" style="align-items:flex-start;gap:var(--space-8)"><fieldset class="sm-fieldset"><legend>Shift preference</legend><div style="display:flex;flex-direction:column">
+<label class="sm-check"><input type="checkbox" checked><span class="sm-check__box"><svg class="sm-icon" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>Day shift</label>
+<label class="sm-check"><input type="checkbox"><span class="sm-check__box"><svg class="sm-icon" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>Night shift</label>
+<label class="sm-check"><input type="checkbox" disabled><span class="sm-check__box"><svg class="sm-icon" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span>Weekend only (unavailable)</label></div></fieldset>
+<div style="display:flex;flex-direction:column">
+<label class="sm-check"><span class="sm-check__box" data-state="mixed"><svg class="sm-icon" viewBox="0 0 24 24" aria-hidden="true"><line x1="6" y1="12" x2="18" y2="12"/></svg></span>Select all applicants (3 of 12)</label>
+<label class="sm-check"><input type="checkbox" aria-invalid="true"><span class="sm-check__box"><svg class="sm-icon" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></span><span>I confirm this job doesn’t ask candidates for money<span class="sm-choice__hint" style="color:var(--danger)">Required to publish</span></span></label></div></div>
+</div>
+</body>
+</html>

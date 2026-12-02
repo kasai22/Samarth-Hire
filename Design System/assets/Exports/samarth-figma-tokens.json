@@ -1,0 +1,943 @@
+{
+ "$description": "Samarth design tokens for Figma Variables (Tokens Studio / DTCG). Collections: color (modes light, dark), number. Import with Tokens Studio or the \"Variables Import\" plugin.",
+ "color": {
+  "light": {
+   "brand-green": {
+    "$type": "color",
+    "$value": "#07472c",
+    "$description": "Primary brand colour, sampled from the logo. Primary buttons, active nav, selected chips, links on surface-canvas/surface (10.1:1). White text on it 10.8:1."
+   },
+   "brand-green-hover": {
+    "$type": "color",
+    "$value": "#0c5a39",
+    "$description": "Hover fill for primary buttons (web). Text on-brand reads 8.3:1."
+   },
+   "brand-green-pressed": {
+    "$type": "color",
+    "$value": "#05361f",
+    "$description": "Pressed fill for primary buttons and the app bar on Android."
+   },
+   "green-100": {
+    "$type": "color",
+    "$value": "#dcebe2",
+    "$description": "Tint: Shortlisted badge, selected chip fill, success banners. brand-green text on it 8.8:1."
+   },
+   "green-050": {
+    "$type": "color",
+    "$value": "#eef5f0",
+    "$description": "Subtle tint: highlighted rows, selected list items."
+   },
+   "brand-gold": {
+    "$type": "color",
+    "$value": "#f3ac1b",
+    "$description": "Accent sampled from the logo. FILL ONLY — highlights, 'Featured/Coming Soon' pills, illustration accents, on-dark emphasis. Never text or icons on light grounds (1.8:1 on cream). ink on it 8.1:1; it reads 5.5:1 on brand-green."
+   },
+   "gold-hover": {
+    "$type": "color",
+    "$value": "#e09a0b",
+    "$description": "Hover fill for gold (accent) buttons; ink text on it."
+   },
+   "gold-100": {
+    "$type": "color",
+    "$value": "#fdefcf",
+    "$description": "Tint: Interview Scheduled badge, Coming Soon card ground, warning banners. gold-text on it 6.1:1."
+   },
+   "gold-text": {
+    "$type": "color",
+    "$value": "#7a5200",
+    "$description": "Text/icons that must read as gold on light grounds (surface, surface-canvas, gold-100): 6.1–6.5:1."
+   },
+   "surface-canvas": {
+    "$type": "color",
+    "$value": "#fcf7ef",
+    "$description": "App/page background, sampled from the logo ground. Warm cream, not white."
+   },
+   "surface": {
+    "$type": "color",
+    "$value": "#ffffff",
+    "$description": "Cards, sheets, inputs, tables placed on surface-canvas."
+   },
+   "surface-sunken": {
+    "$type": "color",
+    "$value": "#f4eee2",
+    "$description": "Wells, disabled inputs, skeletons, table header rows."
+   },
+   "surface-muted": {
+    "$type": "color",
+    "$value": "#efe8da",
+    "$description": "Neutral badge fill (Rejected / Expired / Draft). ink-muted on it 5.9:1."
+   },
+   "border": {
+    "$type": "color",
+    "$value": "#e4dccc",
+    "$description": "Hairline dividers and card outlines (decorative, non-meaning)."
+   },
+   "border-strong": {
+    "$type": "color",
+    "$value": "#8a8272",
+    "$description": "Input and control outlines: 3.8:1 on surface, 3.6:1 on surface-canvas (WCAG 1.4.11)."
+   },
+   "ink": {
+    "$type": "color",
+    "$value": "#1a2420",
+    "$description": "Primary text on surface, surface-canvas, brand-gold. 15:1 on cream."
+   },
+   "ink-muted": {
+    "$type": "color",
+    "$value": "#4f5a55",
+    "$description": "Secondary text, metadata (salary period, posted date) on surface/surface-canvas: 6.7:1."
+   },
+   "ink-subtle": {
+    "$type": "color",
+    "$value": "#646d68",
+    "$description": "Placeholder, helper text, captions on surface/surface-canvas (5.0:1) and surface-sunken (4.6:1). Lowest text colour allowed."
+   },
+   "on-brand": {
+    "$type": "color",
+    "$value": "#ffffff",
+    "$description": "Text and icons on brand-green fills."
+   },
+   "on-gold": {
+    "$type": "color",
+    "$value": "#1a2420",
+    "$description": "Text and icons on brand-gold fills. Never white on gold."
+   },
+   "focus-ring": {
+    "$type": "color",
+    "$value": "#1b5fc1",
+    "$description": "2px focus ring with 2px offset, so it lands on the surrounding surface: 6.1:1 on surface, 5.7:1 on cream. Blue so it never blends into brand-green controls."
+   },
+   "success": {
+    "$type": "color",
+    "$value": "#187a43",
+    "$description": "Success text/icons (payment verified, job published) on surface: 5.4:1. Always paired with a check icon."
+   },
+   "success-bg": {
+    "$type": "color",
+    "$value": "#e3f2e8",
+    "$description": "Success banner/toast ground."
+   },
+   "danger": {
+    "$type": "color",
+    "$value": "#b42318",
+    "$description": "Errors, destructive actions, 'Report job'. 6.6:1 on surface, 5.8:1 on danger-bg. Always with an icon + message."
+   },
+   "danger-bg": {
+    "$type": "color",
+    "$value": "#fdecea",
+    "$description": "Error banner and field-error ground."
+   },
+   "info": {
+    "$type": "color",
+    "$value": "#1f5fa8",
+    "$description": "Informational text/icons, Applied status: 5.5:1 on info-bg."
+   },
+   "info-bg": {
+    "$type": "color",
+    "$value": "#e6eff9",
+    "$description": "Info banner ground, Applied badge fill."
+   },
+   "contact": {
+    "$type": "color",
+    "$value": "#0e5f6a",
+    "$description": "Contacted status text/icon: 6.2:1 on contact-bg."
+   },
+   "contact-bg": {
+    "$type": "color",
+    "$value": "#ddeff1",
+    "$description": "Contacted status badge fill."
+   },
+   "scrim": {
+    "$type": "color",
+    "$value": "rgba(26,36,32,0.48)",
+    "$description": "Overlay behind bottom sheets and modals."
+   },
+   "gold-050": {
+    "$type": "color",
+    "$value": "#fff8e8",
+    "$description": "Featured job card ground (Featured package). ink on it."
+   },
+   "text-link": {
+    "$type": "color",
+    "$value": "{color.light.brand-green}",
+    "$description": "Inline links on surface/surface-canvas; always underlined."
+   },
+   "disabled-bg": {
+    "$type": "color",
+    "$value": "{color.light.surface-sunken}",
+    "$description": "Disabled control fill."
+   },
+   "disabled-fg": {
+    "$type": "color",
+    "$value": "#8d948f",
+    "$description": "Disabled label/icon. Exempt from contrast (WCAG 1.4.3) but never the only cue."
+   },
+   "selected-bg": {
+    "$type": "color",
+    "$value": "{color.light.green-100}",
+    "$description": "Selected row, nav item, list item, chip."
+   },
+   "hover-overlay": {
+    "$type": "color",
+    "$value": "rgba(26,36,32,0.05)",
+    "$description": "Hover state layer on neutral surfaces (rows, list items, icon buttons)."
+   },
+   "pressed-overlay": {
+    "$type": "color",
+    "$value": "rgba(26,36,32,0.10)",
+    "$description": "Pressed state layer on neutral surfaces."
+   },
+   "inverse-surface": {
+    "$type": "color",
+    "$value": "#1a2420",
+    "$description": "Toast and tooltip ground."
+   },
+   "inverse-ink": {
+    "$type": "color",
+    "$value": "#fcf7ef",
+    "$description": "Text on inverse-surface."
+   },
+   "inverse-link": {
+    "$type": "color",
+    "$value": "#f3c35a",
+    "$description": "Action label inside a toast (Undo, View) on inverse-surface."
+   },
+   "skeleton": {
+    "$type": "color",
+    "$value": "#ece5d7",
+    "$description": "Skeleton blocks on surface/surface-canvas."
+   },
+   "nav-surface": {
+    "$type": "color",
+    "$value": "#05361f",
+    "$description": "Android app bar and admin side nav ground."
+   },
+   "on-nav": {
+    "$type": "color",
+    "$value": "#fcf7ef",
+    "$description": "Text/icons on nav-surface."
+   },
+   "on-nav-muted": {
+    "$type": "color",
+    "$value": "#b9cfc2",
+    "$description": "Inactive items on nav-surface."
+   }
+  },
+  "dark": {
+   "brand-green": {
+    "$type": "color",
+    "$value": "#4cb880",
+    "$description": "Primary brand colour, sampled from the logo. Primary buttons, active nav, selected chips, links on surface-canvas/surface (10.1:1). White text on it 10.8:1."
+   },
+   "brand-green-hover": {
+    "$type": "color",
+    "$value": "#66c896",
+    "$description": "Hover fill for primary buttons (web). Text on-brand reads 8.3:1."
+   },
+   "brand-green-pressed": {
+    "$type": "color",
+    "$value": "#3a9e6a",
+    "$description": "Pressed fill for primary buttons and the app bar on Android."
+   },
+   "green-100": {
+    "$type": "color",
+    "$value": "#183d2a",
+    "$description": "Tint: Shortlisted badge, selected chip fill, success banners. brand-green text on it 8.8:1."
+   },
+   "green-050": {
+    "$type": "color",
+    "$value": "#132a1f",
+    "$description": "Subtle tint: highlighted rows, selected list items."
+   },
+   "brand-gold": {
+    "$type": "color",
+    "$value": "#f3ac1b",
+    "$description": "Accent sampled from the logo. FILL ONLY — highlights, 'Featured/Coming Soon' pills, illustration accents, on-dark emphasis. Never text or icons on light grounds (1.8:1 on cream). ink on it 8.1:1; it reads 5.5:1 on brand-green."
+   },
+   "gold-hover": {
+    "$type": "color",
+    "$value": "#f6bd48",
+    "$description": "Hover fill for gold (accent) buttons; ink text on it."
+   },
+   "gold-100": {
+    "$type": "color",
+    "$value": "#3a2e12",
+    "$description": "Tint: Interview Scheduled badge, Coming Soon card ground, warning banners. gold-text on it 6.1:1."
+   },
+   "gold-text": {
+    "$type": "color",
+    "$value": "#f3c35a",
+    "$description": "Text/icons that must read as gold on light grounds (surface, surface-canvas, gold-100): 6.1–6.5:1."
+   },
+   "surface-canvas": {
+    "$type": "color",
+    "$value": "#0f1914",
+    "$description": "App/page background, sampled from the logo ground. Warm cream, not white."
+   },
+   "surface": {
+    "$type": "color",
+    "$value": "#16231c",
+    "$description": "Cards, sheets, inputs, tables placed on surface-canvas."
+   },
+   "surface-sunken": {
+    "$type": "color",
+    "$value": "#0b130f",
+    "$description": "Wells, disabled inputs, skeletons, table header rows."
+   },
+   "surface-muted": {
+    "$type": "color",
+    "$value": "#26352d",
+    "$description": "Neutral badge fill (Rejected / Expired / Draft). ink-muted on it 5.9:1."
+   },
+   "border": {
+    "$type": "color",
+    "$value": "#2b3b33",
+    "$description": "Hairline dividers and card outlines (decorative, non-meaning)."
+   },
+   "border-strong": {
+    "$type": "color",
+    "$value": "#76877d",
+    "$description": "Input and control outlines: 3.8:1 on surface, 3.6:1 on surface-canvas (WCAG 1.4.11)."
+   },
+   "ink": {
+    "$type": "color",
+    "$value": "#eef3ef",
+    "$description": "Primary text on surface, surface-canvas, brand-gold. 15:1 on cream."
+   },
+   "ink-muted": {
+    "$type": "color",
+    "$value": "#b7c4bd",
+    "$description": "Secondary text, metadata (salary period, posted date) on surface/surface-canvas: 6.7:1."
+   },
+   "ink-subtle": {
+    "$type": "color",
+    "$value": "#97a69e",
+    "$description": "Placeholder, helper text, captions on surface/surface-canvas (5.0:1) and surface-sunken (4.6:1). Lowest text colour allowed."
+   },
+   "on-brand": {
+    "$type": "color",
+    "$value": "#06200f",
+    "$description": "Text and icons on brand-green fills."
+   },
+   "on-gold": {
+    "$type": "color",
+    "$value": "#1a2420",
+    "$description": "Text and icons on brand-gold fills. Never white on gold."
+   },
+   "focus-ring": {
+    "$type": "color",
+    "$value": "#8ab8ff",
+    "$description": "2px focus ring with 2px offset, so it lands on the surrounding surface: 6.1:1 on surface, 5.7:1 on cream. Blue so it never blends into brand-green controls."
+   },
+   "success": {
+    "$type": "color",
+    "$value": "#62cf8f",
+    "$description": "Success text/icons (payment verified, job published) on surface: 5.4:1. Always paired with a check icon."
+   },
+   "success-bg": {
+    "$type": "color",
+    "$value": "#16331f",
+    "$description": "Success banner/toast ground."
+   },
+   "danger": {
+    "$type": "color",
+    "$value": "#ff8f85",
+    "$description": "Errors, destructive actions, 'Report job'. 6.6:1 on surface, 5.8:1 on danger-bg. Always with an icon + message."
+   },
+   "danger-bg": {
+    "$type": "color",
+    "$value": "#3d1b18",
+    "$description": "Error banner and field-error ground."
+   },
+   "info": {
+    "$type": "color",
+    "$value": "#8fbaf2",
+    "$description": "Informational text/icons, Applied status: 5.5:1 on info-bg."
+   },
+   "info-bg": {
+    "$type": "color",
+    "$value": "#172a40",
+    "$description": "Info banner ground, Applied badge fill."
+   },
+   "contact": {
+    "$type": "color",
+    "$value": "#72cdd8",
+    "$description": "Contacted status text/icon: 6.2:1 on contact-bg."
+   },
+   "contact-bg": {
+    "$type": "color",
+    "$value": "#13353a",
+    "$description": "Contacted status badge fill."
+   },
+   "scrim": {
+    "$type": "color",
+    "$value": "rgba(0,0,0,0.64)",
+    "$description": "Overlay behind bottom sheets and modals."
+   },
+   "gold-050": {
+    "$type": "color",
+    "$value": "#2a2210",
+    "$description": "Featured job card ground (Featured package). ink on it."
+   },
+   "text-link": {
+    "$type": "color",
+    "$value": "{color.dark.brand-green}",
+    "$description": "Inline links on surface/surface-canvas; always underlined."
+   },
+   "disabled-bg": {
+    "$type": "color",
+    "$value": "{color.dark.surface-muted}",
+    "$description": "Disabled control fill."
+   },
+   "disabled-fg": {
+    "$type": "color",
+    "$value": "#6f7d75",
+    "$description": "Disabled label/icon. Exempt from contrast (WCAG 1.4.3) but never the only cue."
+   },
+   "selected-bg": {
+    "$type": "color",
+    "$value": "{color.dark.green-100}",
+    "$description": "Selected row, nav item, list item, chip."
+   },
+   "hover-overlay": {
+    "$type": "color",
+    "$value": "rgba(238,243,239,0.06)",
+    "$description": "Hover state layer on neutral surfaces (rows, list items, icon buttons)."
+   },
+   "pressed-overlay": {
+    "$type": "color",
+    "$value": "rgba(238,243,239,0.12)",
+    "$description": "Pressed state layer on neutral surfaces."
+   },
+   "inverse-surface": {
+    "$type": "color",
+    "$value": "#eef3ef",
+    "$description": "Toast and tooltip ground."
+   },
+   "inverse-ink": {
+    "$type": "color",
+    "$value": "#1a2420",
+    "$description": "Text on inverse-surface."
+   },
+   "inverse-link": {
+    "$type": "color",
+    "$value": "#7a5200",
+    "$description": "Action label inside a toast (Undo, View) on inverse-surface."
+   },
+   "skeleton": {
+    "$type": "color",
+    "$value": "#22312a",
+    "$description": "Skeleton blocks on surface/surface-canvas."
+   },
+   "nav-surface": {
+    "$type": "color",
+    "$value": "#0b130f",
+    "$description": "Android app bar and admin side nav ground."
+   },
+   "on-nav": {
+    "$type": "color",
+    "$value": "#eef3ef",
+    "$description": "Text/icons on nav-surface."
+   },
+   "on-nav-muted": {
+    "$type": "color",
+    "$value": "#97a69e",
+    "$description": "Inactive items on nav-surface."
+   }
+  }
+ },
+ "number": {
+  "spacing": {
+   "space-1": {
+    "$type": "dimension",
+    "$value": "4px",
+    "$description": "Icon-to-text gap inside badges."
+   },
+   "space-2": {
+    "$type": "dimension",
+    "$value": "8px",
+    "$description": "Icon-to-label gap in buttons; chip gap."
+   },
+   "space-3": {
+    "$type": "dimension",
+    "$value": "12px",
+    "$description": "Badge horizontal padding; stacked label-to-field gap."
+   },
+   "space-4": {
+    "$type": "dimension",
+    "$value": "16px",
+    "$description": "Card padding (mobile); screen side margins on Android."
+   },
+   "space-5": {
+    "$type": "dimension",
+    "$value": "20px",
+    "$description": "Button horizontal padding."
+   },
+   "space-6": {
+    "$type": "dimension",
+    "$value": "24px",
+    "$description": "Card padding (web); gap between form fields."
+   },
+   "space-8": {
+    "$type": "dimension",
+    "$value": "32px",
+    "$description": "Section spacing."
+   },
+   "space-10": {
+    "$type": "dimension",
+    "$value": "40px",
+    "$description": "Empty-state vertical padding."
+   },
+   "space-12": {
+    "$type": "dimension",
+    "$value": "48px",
+    "$description": "Web page section gaps."
+   },
+   "space-16": {
+    "$type": "dimension",
+    "$value": "64px",
+    "$description": "Web page top/bottom padding."
+   }
+  },
+  "radius": {
+   "radius-sm": {
+    "$type": "dimension",
+    "$value": "6px",
+    "$description": "Badges, checkboxes, OTP cells."
+   },
+   "radius-md": {
+    "$type": "dimension",
+    "$value": "10px",
+    "$description": "Buttons, inputs, chips."
+   },
+   "radius-lg": {
+    "$type": "dimension",
+    "$value": "16px",
+    "$description": "Cards, bottom sheets (top corners), modals."
+   },
+   "radius-pill": {
+    "$type": "dimension",
+    "$value": "999px",
+    "$description": "Filter chips, status pills, language switch."
+   }
+  },
+  "size": {
+   "touch-min": {
+    "$type": "dimension",
+    "$value": "48px",
+    "$description": "Minimum tap target on Android (WCAG 2.5.5 AAA / Material). Every candidate control."
+   },
+   "control-lg": {
+    "$type": "dimension",
+    "$value": "52px",
+    "$description": "Primary CTA height on Android (Apply, Verify OTP)."
+   },
+   "control-md": {
+    "$type": "dimension",
+    "$value": "44px",
+    "$description": "Button and input height on employer/admin web."
+   },
+   "control-sm": {
+    "$type": "dimension",
+    "$value": "32px",
+    "$description": "Compact table actions on admin web only (pad hit area to 44px)."
+   },
+   "icon-sm": {
+    "$type": "dimension",
+    "$value": "16px",
+    "$description": "Icons in badges and metadata rows."
+   },
+   "icon-md": {
+    "$type": "dimension",
+    "$value": "20px",
+    "$description": "Icons in buttons and inputs."
+   },
+   "icon-lg": {
+    "$type": "dimension",
+    "$value": "24px",
+    "$description": "App bar and bottom-nav icons."
+   },
+   "appbar-h": {
+    "$type": "dimension",
+    "$value": "56px",
+    "$description": "Android top app bar height."
+   },
+   "bottomnav-h": {
+    "$type": "dimension",
+    "$value": "64px",
+    "$description": "Android bottom navigation height (excl. gesture inset)."
+   },
+   "sidenav-w": {
+    "$type": "dimension",
+    "$value": "256px",
+    "$description": "Employer/admin side navigation width (collapsed: 72px)."
+   },
+   "sidenav-w-collapsed": {
+    "$type": "dimension",
+    "$value": "72px",
+    "$description": "Collapsed side nav (icons + tooltips)."
+   },
+   "container-max": {
+    "$type": "dimension",
+    "$value": "1200px",
+    "$description": "Max content width on employer/admin web."
+   },
+   "form-max": {
+    "$type": "dimension",
+    "$value": "640px",
+    "$description": "Max width of single-column forms (post a job, company profile)."
+   },
+   "dialog-w": {
+    "$type": "dimension",
+    "$value": "480px",
+    "$description": "Default dialog width on web."
+   },
+   "avatar-sm": {
+    "$type": "dimension",
+    "$value": "32px",
+    "$description": "Avatars in tables and lists."
+   },
+   "avatar-md": {
+    "$type": "dimension",
+    "$value": "40px",
+    "$description": "Avatars in cards and app bars."
+   },
+   "avatar-lg": {
+    "$type": "dimension",
+    "$value": "64px",
+    "$description": "Profile header avatar / company logo."
+   }
+  },
+  "breakpoint": {
+   "bp-compact": {
+    "$type": "dimension",
+    "$value": "0px",
+    "$description": "Phones (360–599): 4-col grid, 16px margins, 16px gutters."
+   },
+   "bp-medium": {
+    "$type": "dimension",
+    "$value": "600px",
+    "$description": "Large phones/tablets: 8-col grid, 24px margins."
+   },
+   "bp-expanded": {
+    "$type": "dimension",
+    "$value": "1024px",
+    "$description": "Web: 12-col grid, 32px margins, 24px gutters; side nav visible."
+   },
+   "bp-wide": {
+    "$type": "dimension",
+    "$value": "1440px",
+    "$description": "Wide web: content capped at container-max, centred."
+   }
+  },
+  "zIndex": {
+   "z-base": {
+    "$type": "number",
+    "$value": "0",
+    "$description": "Page content."
+   },
+   "z-sticky": {
+    "$type": "number",
+    "$value": "100",
+    "$description": "Sticky table headers, sticky Apply bar, app bar."
+   },
+   "z-nav": {
+    "$type": "number",
+    "$value": "200",
+    "$description": "Bottom nav and side nav."
+   },
+   "z-dropdown": {
+    "$type": "number",
+    "$value": "300",
+    "$description": "Menus, select listboxes."
+   },
+   "z-overlay": {
+    "$type": "number",
+    "$value": "400",
+    "$description": "Scrim, bottom sheets, dialogs."
+   },
+   "z-toast": {
+    "$type": "number",
+    "$value": "500",
+    "$description": "Toasts (above dialogs)."
+   },
+   "z-tooltip": {
+    "$type": "number",
+    "$value": "600",
+    "$description": "Tooltips."
+   }
+  },
+  "opacity": {
+   "opacity-skeleton-pulse": {
+    "$type": "number",
+    "$value": "0.6",
+    "$description": "Lowest point of the skeleton pulse."
+   },
+   "opacity-drag": {
+    "$type": "number",
+    "$value": "0.8",
+    "$description": "Item being dragged (file upload drop)."
+   }
+  },
+  "borderWidth": {
+   "border-1": {
+    "$type": "dimension",
+    "$value": "1px",
+    "$description": "Default card, input, divider border."
+   },
+   "border-2": {
+    "$type": "dimension",
+    "$value": "2px",
+    "$description": "Error inputs, focus ring, selected package card."
+   }
+  },
+  "duration": {
+   "duration-instant": {
+    "$type": "duration",
+    "$value": "80ms",
+    "$description": "Press feedback, checkbox tick."
+   },
+   "duration-fast": {
+    "$type": "duration",
+    "$value": "120ms",
+    "$description": "Hover/colour transitions."
+   },
+   "duration-base": {
+    "$type": "duration",
+    "$value": "200ms",
+    "$description": "Menus, tooltips, toast enter."
+   },
+   "duration-slow": {
+    "$type": "duration",
+    "$value": "300ms",
+    "$description": "Bottom sheet, dialog enter. Exit uses duration-base."
+   }
+  },
+  "easing": {
+   "ease-standard": {
+    "$type": "cubicBezier",
+    "$value": [
+     0.2,
+     0.0,
+     0.0,
+     1.0
+    ]
+   },
+   "ease-enter": {
+    "$type": "cubicBezier",
+    "$value": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   },
+   "ease-exit": {
+    "$type": "cubicBezier",
+    "$value": [
+     0.3,
+     0.0,
+     1.0,
+     1.0
+    ]
+   }
+  }
+ },
+ "typography": {
+  "display": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "Noto Sans",
+    "fontSize": "32px",
+    "lineHeight": "40px",
+    "fontWeight": 700,
+    "letterSpacing": "-0.01em"
+   },
+   "$description": "Employer/admin dashboard hero numbers, onboarding titles."
+  },
+  "h1": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "Noto Sans",
+    "fontSize": "24px",
+    "lineHeight": "32px",
+    "fontWeight": 700,
+    "letterSpacing": "0"
+   },
+   "$description": "Screen titles."
+  },
+  "h2": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "Noto Sans",
+    "fontSize": "20px",
+    "lineHeight": "28px",
+    "fontWeight": 600,
+    "letterSpacing": "0"
+   },
+   "$description": "Section titles, job title on Job Details."
+  },
+  "h3": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "Noto Sans",
+    "fontSize": "17px",
+    "lineHeight": "24px",
+    "fontWeight": 600,
+    "letterSpacing": "0"
+   },
+   "$description": "Card titles (job title on JobCard), sheet titles."
+  },
+  "body-lg": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "Noto Sans",
+    "fontSize": "18px",
+    "lineHeight": "28px",
+    "fontWeight": 400,
+    "letterSpacing": "0"
+   },
+   "$description": "Candidate long-read (job description) on Android."
+  },
+  "body": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "Noto Sans",
+    "fontSize": "16px",
+    "lineHeight": "24px",
+    "fontWeight": 400,
+    "letterSpacing": "0"
+   },
+   "$description": "Default text on all platforms. Minimum size for candidate-facing body copy."
+  },
+  "body-sm": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "Noto Sans",
+    "fontSize": "14px",
+    "lineHeight": "20px",
+    "fontWeight": 400,
+    "letterSpacing": "0"
+   },
+   "$description": "Metadata, table cells (employer/admin web)."
+  },
+  "label": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "Noto Sans",
+    "fontSize": "14px",
+    "lineHeight": "20px",
+    "fontWeight": 600,
+    "letterSpacing": "0"
+   },
+   "$description": "Form labels, badge text, tab labels."
+  },
+  "button": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "Noto Sans",
+    "fontSize": "16px",
+    "lineHeight": "24px",
+    "fontWeight": 600,
+    "letterSpacing": "0"
+   },
+   "$description": "Button labels."
+  },
+  "caption": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "Noto Sans",
+    "fontSize": "12px",
+    "lineHeight": "16px",
+    "fontWeight": 500,
+    "letterSpacing": "0"
+   },
+   "$description": "Helper text, timestamps. Never for critical info."
+  },
+  "te-h1": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "Noto Sans Telugu",
+    "fontSize": "24px",
+    "lineHeight": "36px",
+    "fontWeight": 700,
+    "letterSpacing": "0"
+   },
+   "$description": "Telugu screen titles; taller leading for vowel signs and conjuncts."
+  },
+  "te-h3": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "Noto Sans Telugu",
+    "fontSize": "17px",
+    "lineHeight": "28px",
+    "fontWeight": 600,
+    "letterSpacing": "0"
+   },
+   "$description": "Telugu card titles."
+  },
+  "te-body": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "Noto Sans Telugu",
+    "fontSize": "16px",
+    "lineHeight": "28px",
+    "fontWeight": 400,
+    "letterSpacing": "0"
+   },
+   "$description": "Telugu body copy (leading 1.75)."
+  },
+  "te-label": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "Noto Sans Telugu",
+    "fontSize": "14px",
+    "lineHeight": "24px",
+    "fontWeight": 600,
+    "letterSpacing": "0"
+   },
+   "$description": "Telugu labels, badges, buttons at 14px."
+  },
+  "te-caption": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "Noto Sans Telugu",
+    "fontSize": "13px",
+    "lineHeight": "20px",
+    "fontWeight": 500,
+    "letterSpacing": "0"
+   },
+   "$description": "Telugu helper text. 13px floor (not 12) for legibility of matras."
+  }
+ },
+ "shadow": {
+  "light": {
+   "shadow-sm": {
+    "$type": "shadow",
+    "$value": "0 1px 2px rgba(26,36,32,0.08)"
+   },
+   "shadow-md": {
+    "$type": "shadow",
+    "$value": "0 4px 16px rgba(26,36,32,0.10)"
+   },
+   "shadow-sheet": {
+    "$type": "shadow",
+    "$value": "0 -4px 24px rgba(26,36,32,0.14)"
+   }
+  },
+  "dark": {
+   "shadow-sm": {
+    "$type": "shadow",
+    "$value": "0 1px 2px rgba(0,0,0,0.40)"
+   },
+   "shadow-md": {
+    "$type": "shadow",
+    "$value": "0 4px 16px rgba(0,0,0,0.48)"
+   },
+   "shadow-sheet": {
+    "$type": "shadow",
+    "$value": "0 -4px 24px rgba(0,0,0,0.56)"
+   }
+  }
+ }
+}
