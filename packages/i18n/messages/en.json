@@ -1,0 +1,153 @@
+{
+  "common": {
+    "appName": "Samarth",
+    "tagline": "Work. Opportunity. Progress.",
+    "languageName": { "en": "English", "te": "తెలుగు" },
+    "actions": {
+      "continue": "Continue",
+      "retry": "Try again",
+      "cancel": "Cancel",
+      "close": "Close",
+      "back": "Back",
+      "saveChanges": "Save changes",
+      "signOut": "Sign out",
+      "signIn": "Sign in"
+    },
+    "states": {
+      "loading": "Loading…",
+      "offlineTitle": "You're offline",
+      "offlineBody": "Check your mobile data or Wi-Fi. We'll refresh when you're back online.",
+      "errorTitle": "Something went wrong",
+      "errorBody": "We couldn't load this. Your information is safe. Please try again.",
+      "notFoundTitle": "Page not found",
+      "notFoundBody": "This page doesn't exist or has moved."
+    },
+    "salaryNotDisclosed": "Salary not disclosed"
+  },
+  "validation": {
+    "required": "This field is required.",
+    "tooLong": "This is too long. Please shorten it.",
+    "tooShort": "This is too short. Please add a little more.",
+    "invalidMobile": "Enter a 10-digit mobile number.",
+    "invalidEmail": "Enter an email address like name@company.com.",
+    "weakPassword": "Use at least 10 characters with letters and numbers.",
+    "invalidOption": "Choose an option from the list.",
+    "positiveInteger": "Enter a whole number of 1 or more.",
+    "salaryRange": "Maximum pay must be the same as or more than minimum pay.",
+    "salaryRequired": "Enter the pay, or confirm that you don't want to show it.",
+    "deadlinePast": "Choose today or a later date.",
+    "invalidDate": "Enter a valid date.",
+    "pincode": "Enter a 6-digit PIN code.",
+    "atLeastOne": "Choose at least one.",
+    "fileType": "Use a PDF or Word file.",
+    "fileSize": "This file is too large. Use a file under 5 MB.",
+    "prohibitedContent": "Job posts can't ask candidates for money. Remove any fee or deposit request.",
+    "noteRequired": "Add a short note explaining the change."
+  },
+  "status": {
+    "application": {
+      "applied": "Applied",
+      "shortlisted": "Shortlisted",
+      "contacted": "Contacted",
+      "interview_scheduled": "Interview scheduled",
+      "selected": "Selected",
+      "rejected": "Rejected",
+      "rejectedCandidate": "Not selected"
+    },
+    "job": {
+      "draft": "Draft",
+      "payment_pending": "Awaiting payment",
+      "active": "Live",
+      "paused": "Paused",
+      "closed": "Closed",
+      "expired": "Expired",
+      "suspended": "Hidden by Samarth",
+      "removed": "Removed"
+    }
+  },
+  "employee": {
+    "language": {
+      "title": "Choose your language",
+      "body": "You can change this later in Settings."
+    },
+    "tabs": {
+      "jobs": "Jobs",
+      "applications": "Applications",
+      "saved": "Saved",
+      "profile": "Profile"
+    },
+    "jobs": {
+      "title": "Jobs in Visakhapatnam",
+      "emptyTitle": "No jobs to show yet",
+      "emptyBody": "New jobs are added every day. Check back soon."
+    },
+    "applications": {
+      "title": "My applications",
+      "emptyTitle": "No applications yet",
+      "emptyBody": "When you apply for a job, you can follow its progress here.",
+      "browseJobs": "Browse jobs"
+    },
+    "saved": {
+      "title": "Saved jobs",
+      "emptyTitle": "No saved jobs",
+      "emptyBody": "Save jobs you like to find them quickly later."
+    },
+    "profile": {
+      "title": "Profile",
+      "guestTitle": "Sign in to build your profile",
+      "guestBody": "You only need your mobile number. A CV is optional.",
+      "language": "Language"
+    }
+  },
+  "employer": {
+    "nav": {
+      "dashboard": "Dashboard",
+      "jobs": "Jobs",
+      "postJob": "Post a job",
+      "applicants": "Applicants",
+      "billing": "Plans & billing",
+      "company": "Company profile",
+      "candidateDatabase": "Candidate database",
+      "account": "Account",
+      "support": "Help & support",
+      "soon": "Soon"
+    },
+    "dashboard": {
+      "title": "Dashboard",
+      "emptyTitle": "Post your first job",
+      "emptyBody": "Reach local candidates in Visakhapatnam. You can save a draft and pay when you're ready."
+    },
+    "candidateDatabase": {
+      "title": "Candidate database",
+      "soonTitle": "Search candidates — coming soon",
+      "soonBody": "Today you see the people who apply to your jobs. Searching other candidates isn't available yet."
+    }
+  },
+  "admin": {
+    "nav": {
+      "dashboard": "Dashboard",
+      "candidates": "Candidates",
+      "employers": "Employers",
+      "jobs": "Jobs",
+      "reports": "Reports",
+      "orders": "Orders & payments",
+      "analytics": "Analytics",
+      "taxonomy": "Taxonomy",
+      "packages": "Packages & pricing",
+      "content": "Content",
+      "admins": "Admin users",
+      "audit": "Audit log",
+      "dataRequests": "Data requests",
+      "groupOperate": "Operate",
+      "groupConfigure": "Configure"
+    },
+    "dashboard": { "title": "Overview" },
+    "signIn": {
+      "title": "Samarth admin",
+      "body": "For invited Samarth staff only. All activity is recorded."
+    }
+  },
+  "shell": {
+    "comingInSlice": "This screen is part of an upcoming build step."
+  }
+}

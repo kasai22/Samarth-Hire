@@ -1,0 +1,158 @@
+{
+  "common": {
+    "appName": null,
+    "tagline": null,
+    "languageName": {
+      "en": "English",
+      "te": "తెలుగు"
+    },
+    "actions": {
+      "continue": null,
+      "retry": null,
+      "cancel": null,
+      "close": null,
+      "back": null,
+      "saveChanges": null,
+      "signOut": null,
+      "signIn": null
+    },
+    "states": {
+      "loading": null,
+      "offlineTitle": null,
+      "offlineBody": null,
+      "errorTitle": null,
+      "errorBody": null,
+      "notFoundTitle": null,
+      "notFoundBody": null
+    },
+    "salaryNotDisclosed": null
+  },
+  "validation": {
+    "required": null,
+    "tooLong": null,
+    "tooShort": null,
+    "invalidMobile": null,
+    "invalidEmail": null,
+    "weakPassword": null,
+    "invalidOption": null,
+    "positiveInteger": null,
+    "salaryRange": null,
+    "salaryRequired": null,
+    "deadlinePast": null,
+    "invalidDate": null,
+    "pincode": null,
+    "atLeastOne": null,
+    "fileType": null,
+    "fileSize": null,
+    "prohibitedContent": null,
+    "noteRequired": null
+  },
+  "status": {
+    "application": {
+      "applied": null,
+      "shortlisted": null,
+      "contacted": null,
+      "interview_scheduled": null,
+      "selected": null,
+      "rejected": null,
+      "rejectedCandidate": null
+    },
+    "job": {
+      "draft": null,
+      "payment_pending": null,
+      "active": null,
+      "paused": null,
+      "closed": null,
+      "expired": null,
+      "suspended": null,
+      "removed": null
+    }
+  },
+  "employee": {
+    "language": {
+      "title": null,
+      "body": null
+    },
+    "tabs": {
+      "jobs": null,
+      "applications": null,
+      "saved": null,
+      "profile": null
+    },
+    "jobs": {
+      "title": null,
+      "emptyTitle": null,
+      "emptyBody": null
+    },
+    "applications": {
+      "title": null,
+      "emptyTitle": null,
+      "emptyBody": null,
+      "browseJobs": null
+    },
+    "saved": {
+      "title": null,
+      "emptyTitle": null,
+      "emptyBody": null
+    },
+    "profile": {
+      "title": null,
+      "guestTitle": null,
+      "guestBody": null,
+      "language": null
+    }
+  },
+  "employer": {
+    "nav": {
+      "dashboard": null,
+      "jobs": null,
+      "postJob": null,
+      "applicants": null,
+      "billing": null,
+      "company": null,
+      "candidateDatabase": null,
+      "account": null,
+      "support": null,
+      "soon": null
+    },
+    "dashboard": {
+      "title": null,
+      "emptyTitle": null,
+      "emptyBody": null
+    },
+    "candidateDatabase": {
+      "title": null,
+      "soonTitle": null,
+      "soonBody": null
+    }
+  },
+  "admin": {
+    "nav": {
+      "dashboard": null,
+      "candidates": null,
+      "employers": null,
+      "jobs": null,
+      "reports": null,
+      "orders": null,
+      "analytics": null,
+      "taxonomy": null,
+      "packages": null,
+      "content": null,
+      "admins": null,
+      "audit": null,
+      "dataRequests": null,
+      "groupOperate": null,
+      "groupConfigure": null
+    },
+    "dashboard": {
+      "title": null
+    },
+    "signIn": {
+      "title": null,
+      "body": null
+    }
+  },
+  "shell": {
+    "comingInSlice": null
+  }
+}
