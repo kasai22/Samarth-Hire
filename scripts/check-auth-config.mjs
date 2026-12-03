@@ -72,6 +72,15 @@ export function checkSms(sms, where, { production }) {
       );
     }
     if (sms.enabled !== true) errors.push(`${where}: production must enable phone sign-in`);
+    for (const p of enabled) {
+      for (const [f, v] of Object.entries(sms[p])) {
+        if (typeof v === 'string' && /placeholder|^[A-Z]{2}0{32}$/i.test(v)) {
+          errors.push(
+            `${where}: sms.${p}.${f} is a placeholder; production needs real provider settings`,
+          );
+        }
+      }
+    }
   }
   return errors;
 }

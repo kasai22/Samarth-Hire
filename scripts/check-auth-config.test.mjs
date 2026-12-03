@@ -51,6 +51,17 @@ test('a correct production setup (Twilio Verify, no test OTPs) passes', () => {
   assert.deepEqual(checkConfig(ok), []);
 });
 
+test('production rejects the dev placeholder provider credentials', () => {
+  const errors = checkConfig(
+    prodSms({
+      enabled: true,
+      test_otp: {},
+      twilio: { enabled: true, account_sid: 'AC00000000000000000000000000000000' },
+    }),
+  );
+  assert.ok(errors.some((e) => /placeholder/.test(e)));
+});
+
 test('JSONC parsing keeps // inside strings', () => {
   assert.deepEqual(parseJsonc('{ "u": "http://x", // c\n "a": [1,], }'), { u: 'http://x', a: [1] });
 });

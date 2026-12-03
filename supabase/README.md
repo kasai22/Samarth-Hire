@@ -75,10 +75,24 @@ code**. Switching SMS providers (for example to Twilio Verify) is therefore a co
   test map without sending anything; any other number fails because there is no provider to send through.
 - The numbers are fictional (`9199999000xx`). `pnpm auth:check` refuses any test OTP outside that
   range, so a real person's phone can never get a fixed code.
-- On the hosted dev project, apply this with `supabase config push` once the project is linked, or set
-  it by hand under **Authentication → Sign In / Providers → Phone** ("Phone numbers for testing"). If
-  the dashboard offers an expiry date for test numbers, set one. If it demands SMS provider credentials,
-  **do not enter fake ones**: use `supabase config push` instead.
+- **Hosted dev project (dashboard):** Supabase will not enable Phone without an SMS provider selected,
+  even though it never uses the provider for test numbers ("Auth doesn't use the provider credentials
+  for test numbers, so placeholder values work": Supabase docs, _Testing auth flows_). Under
+  **Authentication → Sign In / Providers → Phone**:
+  1. Enable Phone; SMS provider **Twilio**; enter obvious placeholders, no Twilio account or
+     subscription needed:
+     - Account SID `AC00000000000000000000000000000000`
+     - Auth Token `placeholder-not-a-secret`
+     - Message Service SID `MG00000000000000000000000000000000`
+  2. **Test Phone Numbers and OTPs:** `919999900001=123456,919999900002=123456,919999900003=123456`.
+  3. **Test OTPs Valid Until:** a date at most 6 months ahead; renew it when it lapses.
+  4. Save.
+
+  Result: test numbers sign in with `123456` and nothing is sent. Any other number fails, because
+  Twilio rejects the placeholder credentials, so no SMS is sent and nothing is billed.
+
+- Never put placeholder credentials in a production project: `pnpm auth:check` rejects all-zero
+  or `placeholder` values in any `prod` remote.
 
 ### Production: real provider, no fixed OTPs
 
