@@ -41,8 +41,8 @@ You do these steps yourself. Keys go in your shell or `.env.local` files, **neve
    ```
 4. In the dashboard, set what `config.jsonc` declares locally:
    - **Authentication → Hooks:** Custom Access Token → `public.custom_access_token_hook`.
-   - **Authentication → Providers → Phone:** enable. For development, add the test numbers from
-     `config.jsonc` (`919999900001`–`919999900003`, OTP `123456`) so no real SMS is sent.
+   - **Authentication → Providers → Phone:** applied by `supabase config push` (see "Phone (OTP)
+     authentication" below).
    - **Authentication → Providers → Email:** confirm email ON; minimum password length 10, letters + digits.
    - **Authentication → MFA:** TOTP enabled (required for admin portal access).
    - **URL configuration:** site URL `http://localhost:3000`; redirect URLs `http://localhost:3000/**`,
@@ -72,27 +72,19 @@ code**. Switching SMS providers (for example to Twilio Verify) is therefore a co
 | `+91 99999 00003`      | `123456`  |
 
 - No SMS provider is enabled, so **only these numbers can sign in**. Supabase answers them from the
-  test map without sending anything; any other number fails because there is no provider to send through.
+  test map without sending anything.
+- Supabase will not enable phone sign-in without something to send SMS. In development that is the
+  **Send SMS hook `public.sms_disabled_hook`** (migration `20261203001200`), which **refuses every
+  send**: any non-test number gets the error "SMS sending is disabled in this environment". No SMS
+  account or subscription is needed.
 - The numbers are fictional (`9199999000xx`). `pnpm auth:check` refuses any test OTP outside that
   range, so a real person's phone can never get a fixed code.
-- **Hosted dev project (dashboard):** Supabase will not enable Phone without an SMS provider selected,
-  even though it never uses the provider for test numbers ("Auth doesn't use the provider credentials
-  for test numbers, so placeholder values work": Supabase docs, _Testing auth flows_). Under
-  **Authentication → Sign In / Providers → Phone**:
-  1. Enable Phone; SMS provider **Twilio**; enter obvious placeholders, no Twilio account or
-     subscription needed:
-     - Account SID `AC00000000000000000000000000000000`
-     - Auth Token `placeholder-not-a-secret`
-     - Message Service SID `MG00000000000000000000000000000000`
-  2. **Test Phone Numbers and OTPs:** `919999900001=123456,919999900002=123456,919999900003=123456`.
-  3. **Test OTPs Valid Until:** a date at most 6 months ahead; renew it when it lapses.
-  4. Save.
-
-  Result: test numbers sign in with `123456` and nothing is sent. Any other number fails, because
-  Twilio rejects the placeholder credentials, so no SMS is sent and nothing is billed.
-
-- Never put placeholder credentials in a production project: `pnpm auth:check` rejects all-zero
-  or `placeholder` values in any `prod` remote.
+- **Hosted dev project:** `pnpm exec supabase config push` applies the hooks, test numbers and the
+  other auth settings from `config.jsonc`. Then, in the dashboard under **Authentication → Sign In /
+  Providers → Phone**, check that **Test OTPs Valid Until** is set (at most 6 months ahead) and
+  renew it when it lapses.
+- Production must switch this hook off and enable a real provider: `pnpm auth:check` fails otherwise,
+  and also rejects all-zero or `placeholder` provider values in any `prod` remote.
 
 ### Production: real provider, no fixed OTPs
 
@@ -119,7 +111,8 @@ contains `prod`. `pnpm auth:check` (part of `pnpm check` and CI) then requires:
 }
 ```
 
-The check fails if production has any test OTP, if it has no SMS provider (or more than one), or if
+The production remote must also set `"hook": { "send_sms": { "enabled": false } }` under `auth`.
+The check fails if production has any test OTP, keeps the dev refuse-all SMS hook, has no SMS provider (or more than one), or if
 any provider secret is written literally instead of through `env(...)`. Before launch, also confirm
 DLT sender/template registration for Indian SMS with the chosen provider (D-22).
 

@@ -57,9 +57,9 @@
       // Configure one of the supported pooler modes: `transaction`, `session`.
       "pool_mode": "transaction",
       // How many server connections to allow per user/database pair.
-      "default_pool_size": 20,
+      "default_pool_size": 15,
       // Maximum number of client connections allowed.
-      "max_client_conn": 100
+      "max_client_conn": 200
     },
 
     // "vault": {
@@ -171,7 +171,8 @@
 
     // Store vector embeddings in S3 for large and durable datasets
     "vector": {
-      "enabled": true,
+      // Not used by Samarth (Pro-plan feature).
+      "enabled": false,
       "max_buckets": 10,
       "max_indexes": 5,
 
@@ -305,7 +306,7 @@
       // To block new signups only, set enable_signup = false under [auth] instead.
       "enabled": true,
       // If enabled, users need to confirm their phone number before signing in.
-      "enable_confirmations": false,
+      "enable_confirmations": true,
       // Template for sending OTP to users
       "template": "Your Samarth code is {{ .Code }}. It expires in 5 minutes. Do not share it.",
       // Controls the minimum amount of time that must pass before sending another sms otp.
@@ -355,8 +356,14 @@
       "custom_access_token": {
         "enabled": true,
         "uri": "pg-functions://postgres/public/custom_access_token_hook"
+      },
+      // DEVELOPMENT: refuses every SMS (migration 20261203001200). Supabase needs an SMS sender to
+      // enable phone sign-in; test numbers never reach this hook. A production remote must set
+      // "send_sms": { "enabled": false } (or a real sender) and enable a provider: `pnpm auth:check`.
+      "send_sms": {
+        "enabled": true,
+        "uri": "pg-functions://postgres/public/sms_disabled_hook"
       }
-      // send_sms hook (apps/portal /api/v1/auth/sms-hook) is enabled when an SMS provider is configured (D-22).
     },
 
     // Multi-factor-authentication is available to Supabase Pro plan.

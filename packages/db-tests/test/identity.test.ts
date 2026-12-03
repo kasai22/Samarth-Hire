@@ -136,6 +136,23 @@ describe('access token hook', () => {
   });
 });
 
+describe('development send-SMS hook', () => {
+  it('refuses every send with an error Supabase Auth reports to the caller', async () => {
+    const r = await db.query<{ e: { http_code: number; message: string } }>(
+      `select public.sms_disabled_hook('{"user":{"phone":"919999900099"},"sms":{"otp":"123456"}}'::jsonb) -> 'error' e`,
+    );
+    expect(r.rows[0]!.e.http_code).toBe(503);
+    expect(r.rows[0]!.e.message).toMatch(/disabled/);
+  });
+
+  it('cannot be executed by client roles', async () => {
+    const id = await makeCandidate(db);
+    await as(db, claims.user(id), (tx) =>
+      rejects(tx.query(`select public.sms_disabled_hook('{}'::jsonb)`), /permission denied/),
+    );
+  });
+});
+
 describe('admin permissions', () => {
   const has = (sub: string, aal: 'aal1' | 'aal2', perm: string) =>
     as(db, claims.user(sub, aal), async (tx) => {

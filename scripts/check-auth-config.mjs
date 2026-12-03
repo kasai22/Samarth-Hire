@@ -90,6 +90,13 @@ export function checkConfig(config) {
   for (const [name, remote] of Object.entries(config.remotes ?? {})) {
     const production = PRODUCTION_REMOTE.test(name);
     errors.push(...checkSms(remote.auth?.sms, `remotes.${name}`, { production }));
+    // Remotes inherit the base hook, so production must override the dev "refuse every SMS" hook.
+    const sendSms = { ...config.auth?.hook?.send_sms, ...remote.auth?.hook?.send_sms };
+    if (production && sendSms.enabled === true && /sms_disabled_hook/.test(sendSms.uri ?? '')) {
+      errors.push(
+        `remotes.${name}: production must set auth.hook.send_sms.enabled = false (the dev hook refuses all SMS)`,
+      );
+    }
   }
   return errors;
 }

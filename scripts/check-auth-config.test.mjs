@@ -62,6 +62,20 @@ test('production rejects the dev placeholder provider credentials', () => {
   assert.ok(errors.some((e) => /placeholder/.test(e)));
 });
 
+test('production must switch off the development refuse-all SMS hook', () => {
+  const devHook = {
+    send_sms: { enabled: true, uri: 'pg-functions://postgres/public/sms_disabled_hook' },
+  };
+  const sms = { enabled: true, test_otp: {}, twilio_verify: { enabled: true } };
+  const inherited = {
+    auth: { ...base.auth, hook: devHook },
+    remotes: { production: { project_id: 'x', auth: { sms } } },
+  };
+  assert.ok(checkConfig(inherited).some((e) => /send_sms/.test(e)));
+  inherited.remotes.production.auth.hook = { send_sms: { enabled: false } };
+  assert.deepEqual(checkConfig(inherited), []);
+});
+
 test('JSONC parsing keeps // inside strings', () => {
   assert.deepEqual(parseJsonc('{ "u": "http://x", // c\n "a": [1,], }'), { u: 'http://x', a: [1] });
 });
