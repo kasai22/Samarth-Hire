@@ -66,11 +66,11 @@ No existing stack has to be kept, so the master prompt's baseline is used with *
 ### 3.2 Employer + Admin web — `apps/portal`
 - **Next.js App Router (current stable) + TypeScript strict.** One app, two route groups, **two hostnames**:
   - `app.<domain>` serves `(auth)` and `(employer)`.
-  - `admin.<domain>` serves `(admin)` only. Middleware 404s admin routes on the app host and vice versa. Cookies are host-only, so **employer and admin sessions can never be shared** (PRD §5.2 "admin functions must be isolated"). Locally this is `localhost:3000` / `admin.localhost:3000`.
-- **Auth:** `@supabase/ssr` cookie sessions. Middleware refreshes the session and enforces the role per route group. Admin routes also require `aal2` (TOTP MFA) and an active `admin_users` row.
+  - `admin.<domain>` serves `(admin)` only. The proxy (`src/proxy.ts`; Next 16 renamed Middleware to Proxy) 404s admin routes on the app host and vice versa; admin pages live under an internal `/admin` tree reached only by rewrite from the admin host. Cookies are host-only, so **employer and admin sessions can never be shared** (PRD §5.2 "admin functions must be isolated"). Locally this is `localhost:3000` / `admin.localhost:3000`.
+- **Auth:** `@supabase/ssr` cookie sessions. The proxy refreshes the session; roles are enforced per route group by the server Data Access Layer (`src/server/auth.ts`) and again by RLS. Admin routes also require `aal2` (TOTP MFA) and an active `admin_users` row.
 - **Data access:** server components and server actions use the **user's JWT** (RLS applies). Admin pages likewise go through RLS + `has_permission()`; the service role is never used for ordinary reads.
 - **UI:** React components in `src/ui/*` that render the **existing `sm-*` classes** from `Design System/components/bundle.css` and `tokens.css` (synced, not modified). Radix UI *headless* primitives (Dialog, DropdownMenu, Tabs, Tooltip, Popover) supply keyboard and focus behaviour only; they add no styling, so no second visual system. Fonts come from `next/font` (Noto Sans, Noto Sans Telugu), replacing the CSS `@import` of Google Fonts.
-- **i18n:** `next-intl` (ICU) with the same catalogs as mobile. Locale comes from a cookie and `profiles.preferred_language`, not from the URL path (authenticated app; no SEO need).
+- **i18n:** `use-intl` (ICU; next-intl core, D-59) with the same catalogs as mobile. Locale comes from a cookie and `profiles.preferred_language`, not from the URL path (authenticated app; no SEO need).
 - **Charts (admin analytics):** the DS lists charts as "not in MVP — use the dataviz palette from brand colours". A light SVG chart lib (e.g. Recharts or visx) is themed strictly from tokens. Documented as a DS gap (IMPLEMENTATION_MAP §5).
 - **Tests:** Vitest (units, route handlers), Playwright (E2E for employer and admin critical paths, including the fake payment provider and the Mailpit inbox for email verification).
 
@@ -139,11 +139,11 @@ samarth/
 │     │  ├─ payments/{provider.ts,razorpay.ts,fake.ts,fulfilment.ts,reconcile.ts}
 │     │  ├─ notify/{outbox.ts,push-expo.ts,email/*,sms/*,templates/*}
 │     │  ├─ files/signed-url.ts  admin/*  exports/*  ratelimit.ts  logger.ts
-│     ├─ src/middleware.ts        # host split, session refresh, role + aal2 gates
+│     ├─ src/proxy.ts             # host split, session refresh (role + aal2 gates: src/server/auth.ts)
 │     └─ e2e/                     # Playwright
 ├─ packages/{shared,design-tokens,i18n}/
 ├─ supabase/
-│  ├─ config.toml
+│  ├─ config.jsonc
 │  ├─ migrations/                 # ordered SQL: schema, RLS, functions, cron, storage
 │  ├─ seed.sql                    # dev/demo only — fictional data
 │  └─ tests/                      # pgTAP: RLS isolation, transitions, idempotency

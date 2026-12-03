@@ -2,7 +2,10 @@
   "common": {
     "appName": "Samarth",
     "tagline": "Work. Opportunity. Progress.",
-    "languageName": { "en": "English", "te": "తెలుగు" },
+    "languageName": {
+      "en": "English",
+      "te": "తెలుగు"
+    },
     "actions": {
       "continue": "Continue",
       "retry": "Try again",
@@ -121,6 +124,11 @@
       "title": "Candidate database",
       "soonTitle": "Search candidates — coming soon",
       "soonBody": "Today you see the people who apply to your jobs. Searching other candidates isn't available yet."
+    },
+    "brandSuffix": "for employers",
+    "signIn": {
+      "title": "Sign in to Samarth for employers",
+      "body": "Post jobs and manage applicants in Visakhapatnam."
     }
   },
   "admin": {
@@ -141,13 +149,20 @@
       "groupOperate": "Operate",
       "groupConfigure": "Configure"
     },
-    "dashboard": { "title": "Overview" },
+    "dashboard": {
+      "title": "Overview"
+    },
     "signIn": {
       "title": "Samarth admin",
       "body": "For invited Samarth staff only. All activity is recorded."
-    }
+    },
+    "brandSuffix": "admin"
   },
   "shell": {
-    "comingInSlice": "This screen is part of an upcoming build step."
+    "comingInSlice": "This screen is part of an upcoming build step.",
+    "configRequired": "Sign-in is not configured in this environment yet.",
+    "skipToContent": "Skip to main content",
+    "navOpen": "Open menu",
+    "language": "Language"
   }
 }

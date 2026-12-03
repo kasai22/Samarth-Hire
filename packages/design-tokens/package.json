@@ -8,7 +8,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./css/tokens.css": "./css/tokens.css",
-    "./css/bundle.css": "./css/bundle.css"
+    "./css/bundle.css": "./css/bundle.css",
+    "./icons": "./src/generated/icons.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",

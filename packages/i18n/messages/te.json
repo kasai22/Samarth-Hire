@@ -124,6 +124,11 @@
       "title": null,
       "soonTitle": null,
       "soonBody": null
+    },
+    "brandSuffix": null,
+    "signIn": {
+      "title": null,
+      "body": null
     }
   },
   "admin": {
@@ -150,9 +155,14 @@
     "signIn": {
       "title": null,
       "body": null
-    }
+    },
+    "brandSuffix": null
   },
   "shell": {
-    "comingInSlice": null
+    "comingInSlice": null,
+    "configRequired": null,
+    "skipToContent": null,
+    "navOpen": null,
+    "language": null
   }
 }

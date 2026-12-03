@@ -1,0 +1,65 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import type { IconName } from '@samarth/design-tokens/icons';
+import { Icon } from './Icon';
+
+export type NavEntry =
+  | { type: 'link'; href: string; label: string; icon: IconName }
+  /** Out-of-scope feature: shown with lock + SOON, opens the Coming Soon page (EMPLOYER-017). */
+  | { type: 'soon'; href: string; label: string; soonLabel: string }
+  | { type: 'group'; label: string };
+
+/** DS SideNav (`sm-snav`): employer and admin web, ≥1024px. */
+export function SideNav({
+  ariaLabel,
+  brand,
+  brandSuffix,
+  entries,
+  footer,
+}: {
+  ariaLabel: string;
+  brand: string;
+  brandSuffix: string;
+  entries: NavEntry[];
+  footer?: React.ReactNode;
+}) {
+  // Admin pages are rewritten under /admin internally; compare against the public path.
+  const pathname = usePathname().replace(/^\/admin(?=\/|$)/, '') || '/';
+  const isActive = (href: string) =>
+    pathname === href || (href !== '/' && pathname.startsWith(`${href}/`));
+  return (
+    <nav className="sm-snav" aria-label={ariaLabel}>
+      <div className="sm-snav__brand">
+        {brand} <span className="shell-brand-suffix">{brandSuffix}</span>
+      </div>
+      {entries.map((e, i) => {
+        if (e.type === 'group') {
+          return (
+            <div key={`g${i}`} className="sm-snav__label">
+              {e.label}
+            </div>
+          );
+        }
+        const current = isActive(e.href) ? 'page' : undefined;
+        if (e.type === 'soon') {
+          return (
+            <Link key={e.href} className="sm-snav__item" href={e.href} aria-current={current}>
+              <Icon name="lock" />
+              {e.label}
+              <span className="sm-snav__trail shell-soon">{e.soonLabel}</span>
+            </Link>
+          );
+        }
+        return (
+          <Link key={e.href} className="sm-snav__item" href={e.href} aria-current={current}>
+            <Icon name={e.icon} />
+            {e.label}
+          </Link>
+        );
+      })}
+      {footer}
+    </nav>
+  );
+}

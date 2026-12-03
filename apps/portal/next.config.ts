@@ -1,9 +1,23 @@
-import type { NextConfig } from "next";
+import type { NextConfig } from 'next';
+
+// Security headers for every response. A nonce-based Content-Security-Policy is added in slice S10
+// (it needs per-request nonces for Next's inline scripts); these headers are safe to apply now.
+const securityHeaders = [
+  { key: 'X-Frame-Options', value: 'DENY' },
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=(self)' },
+  { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
+];
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // D-58: the portal is an authenticated, per-request app (session + cookie locale on <html lang>),
+  // so Cache Components / Partial Prefetching are not enabled.
+  transpilePackages: ['@samarth/shared', '@samarth/design-tokens', '@samarth/i18n'],
+  poweredByHeader: false,
+  async headers() {
+    return [{ source: '/:path*', headers: securityHeaders }];
+  },
 };
 
 export default nextConfig;
