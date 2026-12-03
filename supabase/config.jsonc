@@ -312,22 +312,31 @@
       // EMP-004 resend cooldown.
       "max_frequency": "30s",
 
-      // Use pre-defined map of phone number to OTP for testing.
-      // Keys are the phone number with country code and without the + prefix.
-      // Samarth: fictional development numbers only. No SMS is sent for these (D-22).
-      // Production OTP goes through the Send-SMS hook + DLT-registered provider.
+      // DEVELOPMENT ONLY: fixed OTPs for fictional test numbers (country code, no "+"). No SMS is sent
+      // for these, and they are the only numbers that can sign in while no SMS provider is enabled.
+      // Allowed range: 9199999000xx (enforced by `pnpm auth:check`). A production remote MUST
+      // override this with {} — inherited test OTPs would be a login bypass (also enforced).
       "test_otp": {
         "919999900001": "123456",
         "919999900002": "123456",
         "919999900003": "123456"
       },
 
-      // Configure one of the supported SMS providers: `twilio`, `twilio_verify`, `messagebird`, `textlocal`, `vonage`.
+      // SMS providers. All disabled in development (no paid SMS). Production enables exactly one.
+      // Planned: Twilio Verify (OTP generated and checked by Twilio). App code calls only
+      // supabase.auth.signInWithOtp / verifyOtp, so switching providers needs no code change.
+      // Secrets always come from env() substitution — never literal values in this file.
+      "twilio_verify": {
+        "enabled": false,
+        // Account SID (AC…) and Verify Service SID (VA…) are identifiers, not secrets: fill in when enabling.
+        "account_sid": "",
+        "message_service_sid": "",
+        "auth_token": "env(SUPABASE_AUTH_SMS_TWILIO_VERIFY_AUTH_TOKEN)"
+      },
       "twilio": {
         "enabled": false,
         "account_sid": "",
         "message_service_sid": "",
-        // DO NOT commit your Twilio auth token to git. Use environment variable substitution instead:
         "auth_token": "env(SUPABASE_AUTH_SMS_TWILIO_AUTH_TOKEN)"
       }
     },

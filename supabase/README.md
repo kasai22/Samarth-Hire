@@ -56,6 +56,59 @@ Creating an admin (development): create the user in the dashboard with an email,
 `app_metadata` (server-side only) to `{"role":"admin","admin_role":"super_admin"}`. User-editable
 `user_metadata` can never grant admin; this is tested.
 
+## Phone (OTP) authentication
+
+Candidates sign in with a phone number and a one-time code. The apps only ever call
+`supabase.auth.signInWithOtp({ phone })` and `supabase.auth.verifyOtp({ phone, token, type: 'sms' })`.
+Generating, sending and checking codes is Supabase Auth's job, and there is **no OTP bypass in app
+code**. Switching SMS providers (for example to Twilio Verify) is therefore a configuration change only.
+
+### Development (now): test numbers, no paid SMS
+
+| Test number (enter as) | Fixed OTP |
+| ---------------------- | --------- |
+| `+91 99999 00001`      | `123456`  |
+| `+91 99999 00002`      | `123456`  |
+| `+91 99999 00003`      | `123456`  |
+
+- No SMS provider is enabled, so **only these numbers can sign in**. Supabase answers them from the
+  test map without sending anything; any other number fails because there is no provider to send through.
+- The numbers are fictional (`9199999000xx`). `pnpm auth:check` refuses any test OTP outside that
+  range, so a real person's phone can never get a fixed code.
+- On the hosted dev project, apply this with `supabase config push` once the project is linked, or set
+  it by hand under **Authentication → Sign In / Providers → Phone** ("Phone numbers for testing"). If
+  the dashboard offers an expiry date for test numbers, set one. If it demands SMS provider credentials,
+  **do not enter fake ones**: use `supabase config push` instead.
+
+### Production: real provider, no fixed OTPs
+
+Production runs in a **separate** Supabase project. Add it to `config.jsonc` as a remote whose name
+contains `prod`. `pnpm auth:check` (part of `pnpm check` and CI) then requires:
+
+```jsonc
+"remotes": {
+  "production": {
+    "project_id": "<prod-project-ref>",
+    "auth": {
+      "sms": {
+        "enabled": true,
+        "test_otp": {},                  // mandatory: remotes inherit the base test numbers otherwise
+        "twilio_verify": {
+          "enabled": true,
+          "account_sid": "AC…",           // identifier, not secret
+          "message_service_sid": "VA…",   // Verify Service SID
+          "auth_token": "env(SUPABASE_AUTH_SMS_TWILIO_VERIFY_AUTH_TOKEN)"  // secret: env only
+        }
+      }
+    }
+  }
+}
+```
+
+The check fails if production has any test OTP, if it has no SMS provider (or more than one), or if
+any provider secret is written literally instead of through `env(...)`. Before launch, also confirm
+DLT sender/template registration for Indian SMS with the chosen provider (D-22).
+
 ## Security model in one paragraph
 
 RLS is enabled on every table and client roles start with no privileges. Grants are explicit and
