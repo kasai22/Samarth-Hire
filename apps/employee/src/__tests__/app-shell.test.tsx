@@ -178,7 +178,7 @@ describe('signed in, profile incomplete', () => {
     fake.__reset({ signedIn: true, profile: { ...fake.COMPLETE, completed_at: null, onboarding_step: 'review' } });
     await renderRouter(APP_DIR, { initialUrl: '/' });
     expect(await screen.findByText('Check your profile')).toBeTruthy();
-    await fireEvent.press(screen.getAllByRole('button', { name: 'Edit' })[0]!);
+    await fireEvent.press(screen.getByRole('button', { name: 'Edit: About you' }));
     const name = await screen.findByTestId('full-name');
     await fireEvent.changeText(name, 'Asha K');
     await continueStep();
@@ -215,9 +215,74 @@ describe('signed in, profile complete', () => {
 
   it('My Profile shows the account and signing out returns to Welcome', async () => {
     await renderRouter(APP_DIR, { initialUrl: '/profile' });
-    expect(await screen.findByText('Asha Kumari')).toBeTruthy();
-    expect(screen.getByText('+91 99999 00001')).toBeTruthy();
+    expect(await screen.findByRole('header', { name: 'Asha Kumari' })).toBeTruthy();
+    expect(screen.getAllByText('+91 99999 00001').length).toBeGreaterThan(0);
     await fireEvent.press(screen.getByTestId('sign-out'));
     await waitFor(() => expect(screen.getByText('Find work. Build your future.')).toBeTruthy());
+  });
+});
+
+describe('My Profile (S2)', () => {
+  beforeEach(() => fake.__reset({ signedIn: true, profile: fake.COMPLETE }));
+
+  it('shows profile strength with one next step, and the sections', async () => {
+    await renderRouter(APP_DIR, { initialUrl: '/profile' });
+    expect(await screen.findByLabelText('Profile strength')).toBeTruthy();
+    expect(screen.getByText('60%')).toBeTruthy();
+    expect(screen.getByTestId('strength-next')).toHaveTextContent('Add your CV');
+    for (const s of ['About you', 'Location', 'Education']) {
+      expect(screen.getByRole('button', { name: `Edit: ${s}` })).toBeTruthy();
+    }
+    expect(screen.getByLabelText('Locality: Gajuwaka')).toBeTruthy();
+  });
+
+  it('edits a section and returns to My Profile without reopening onboarding', async () => {
+    await renderRouter(APP_DIR, { initialUrl: '/profile' });
+    await fireEvent.press(await screen.findByRole('button', { name: 'Edit: About you' }));
+    const name = await screen.findByTestId('full-name');
+    expect(screen.queryByText(/Step \d of 8/)).toBeNull();
+    await fireEvent.changeText(name, 'Asha Rani');
+    await fireEvent.press(screen.getByRole('button', { name: 'Save changes' }));
+    expect(await screen.findByRole('header', { name: 'Asha Rani' })).toBeTruthy();
+    await waitFor(() => expect(screen.queryByTestId('full-name')).toBeNull());
+    expect(screen).toHavePathname('/profile');
+    expect(fake.db.profile).toMatchObject({ full_name: 'Asha Rani', onboarding_step: 'done' });
+    expect(fake.db.calls).toContain('track:profile_updated');
+    expect(fake.db.calls).not.toContain('track:onboarding_step_completed');
+  });
+
+  it('opens the CV manager from the strength tip and closes back to the profile', async () => {
+    await renderRouter(APP_DIR, { initialUrl: '/profile' });
+    await fireEvent.press(await screen.findByTestId('strength-next'));
+    expect(await screen.findByText('Your CV is private')).toBeTruthy();
+    expect(screen).toHavePathname('/cv');
+    await fireEvent.press(screen.getByRole('button', { name: 'Close' }));
+    expect(await screen.findByTestId('strength-next')).toBeTruthy();
+  });
+
+  it('asks for confirmation, then files a deletion request', async () => {
+    await renderRouter(APP_DIR, { initialUrl: '/profile' });
+    await fireEvent.press(await screen.findByTestId('open-delete-account'));
+    await fireEvent.press(await screen.findByTestId('request-deletion'));
+    expect(await screen.findByText('Tick the box to confirm.')).toBeTruthy();
+    expect(fake.db.calls.some((c) => c.startsWith('requestAccountDeletion'))).toBe(false);
+
+    await fireEvent.changeText(screen.getByTestId('deletion-reason'), 'Found a job');
+    await fireEvent.press(screen.getByTestId('confirm-deletion'));
+    await fireEvent.press(screen.getByTestId('request-deletion'));
+    expect(await screen.findByText('Deletion requested')).toBeTruthy();
+    expect(fake.db.calls).toContain('requestAccountDeletion:Found a job');
+    expect(screen.queryByTestId('request-deletion')).toBeNull();
+  });
+
+  it('Help shows the support contact and common questions; Privacy explains who sees what', async () => {
+    await renderRouter(APP_DIR, { initialUrl: '/help' });
+    expect(await screen.findByLabelText('Email, help@example.test')).toBeTruthy();
+    expect(screen.getByText('Do I have to pay to use Samarth?')).toBeTruthy();
+    await renderRouter(APP_DIR, { initialUrl: '/privacy' });
+    expect(await screen.findByText('Who sees your profile')).toBeTruthy();
+    expect(
+      screen.getByText('The full privacy policy will be published here before launch.'),
+    ).toBeTruthy();
   });
 });

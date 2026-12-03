@@ -106,7 +106,100 @@
       "guestBody": "You only need your mobile number. A CV is optional.",
       "language": "Language",
       "signedIn": "You are signed in",
-      "version": "Version {version} · {environment}"
+      "version": "Version {version} · {environment}",
+      "strength": "Profile strength",
+      "strengthDone": "Your profile has everything employers look for.",
+      "tips": {
+        "cv": "Add your CV",
+        "skills": "Add your skills",
+        "salary": "Add the pay you expect",
+        "shifts": "Add the shifts you can work",
+        "education": "Add your stream or school",
+        "preferences": "Add the job role you want"
+      },
+      "tipHint": "Employers shortlist complete profiles first.",
+      "details": "Your details",
+      "settings": "Settings",
+      "cv": "CV",
+      "cvNone": "Not added",
+      "privacy": "Privacy",
+      "help": "Help",
+      "deleteAccount": "Delete account"
+    },
+    "privacy": {
+      "title": "Privacy",
+      "subtitle": "What we collect, who sees it and what you control.",
+      "collect": {
+        "title": "What we collect",
+        "body": "Your mobile number, name, area, education, the work you want, your experience and pay expectations. A CV only if you add one."
+      },
+      "employers": {
+        "title": "Who sees your profile",
+        "body": "Employers cannot search or browse profiles. An employer sees your profile, mobile number and CV only when you apply to their job."
+      },
+      "cv": {
+        "title": "Your CV stays private",
+        "body": "Your CV is stored privately. An employer you applied to can open it with a link that works for a short time, and we keep a record of each time it is opened."
+      },
+      "notCollected": {
+        "title": "What we don't ask for",
+        "body": "We don't ask for your gender or date of birth. We only ask you to confirm that you are 18 or older."
+      },
+      "analytics": {
+        "title": "How we improve the app",
+        "body": "We count how the app is used, without your name or mobile number."
+      },
+      "choices": {
+        "title": "Your choices",
+        "body": "You can change your details at any time from My Profile, and ask us to delete your account."
+      },
+      "policy": "Read the full privacy policy",
+      "policyPending": "The full privacy policy will be published here before launch."
+    },
+    "help": {
+      "title": "Help",
+      "subtitle": "Answers to common questions and how to reach us.",
+      "contact": "Contact us",
+      "email": "Email",
+      "phone": "Phone",
+      "hours": "Hours",
+      "contactPending": "Support contact details will be added soon.",
+      "faq": "Common questions",
+      "questions": {
+        "free": {
+          "q": "Do I have to pay to use Samarth?",
+          "a": "No. Creating a profile, finding jobs and applying are free."
+        },
+        "cv": {
+          "q": "Do I need a CV?",
+          "a": "No. You can apply without one. Adding a CV can help employers know you better."
+        },
+        "number": {
+          "q": "Who can see my mobile number?",
+          "a": "Only employers whose jobs you apply to."
+        },
+        "change": {
+          "q": "How do I change my mobile number?",
+          "a": "Contact us and we will help you move your account to a new number."
+        },
+        "jobs": {
+          "q": "Why can't I see any jobs?",
+          "a": "Jobs open once your profile is complete. If it is complete and you still see nothing, check your internet connection."
+        }
+      },
+      "terms": "Terms of use"
+    },
+    "account": {
+      "title": "Delete account",
+      "subtitle": "Ask us to delete your Samarth account.",
+      "what": "What happens next",
+      "steps": "Our team deletes your profile, CV and applications by hand and may contact you on your registered mobile number. Your account keeps working until then.",
+      "reason": "Why are you leaving?",
+      "confirm": "I understand that my profile, CV and applications will be deleted.",
+      "confirmRequired": "Tick the box to confirm.",
+      "submit": "Request deletion",
+      "requested": "Deletion requested",
+      "requestedBody": "We received your request on {date}. Our team will contact you. To keep your account, contact us before then."
     }
   },
   "employer": {

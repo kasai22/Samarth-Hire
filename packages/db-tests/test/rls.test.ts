@@ -526,6 +526,7 @@ describe('function privileges', () => {
         'complete_onboarding()',
         'confirm_age_18_plus(boolean)',
         'my_profile_status()',
+        'request_account_deletion(text)',
         'set_preferred_categories(uuid[])',
         'track_event(text,jsonb,text,text)',
       ].sort(),

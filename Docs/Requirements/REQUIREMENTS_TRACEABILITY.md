@@ -25,12 +25,12 @@ Canonical IDs = PRD (D-03). Screens = §1. Slices S1–S10 = IMPLEMENTATION_PLAN
 | E-11 | Saved jobs `(tabs)/saved` | JobCard, EmptyState | empty / list / saved job expired | EMP-018 |
 | E-12 | Notifications `notifications` | NotificationItem (Today / Earlier), EmptyState | unread / read / empty | EMP-016, 017 |
 | E-13 | Profile `(tabs)/profile` | Avatar initials, ProgressBar "Profile strength" + next action, ListItem rows, Sign out danger row | complete / incomplete | EMP-008, 020, 021 |
-| E-14 | Edit profile section `profile/edit/[section]` | AppBar contextual, form controls | saved / unsaved (confirm leave) / error | EMP-005, 006, 020 |
-| E-15 | CV management `profile/cv` | FileUpload (idle/uploading/uploaded/error), ProgressBar, Dialog destructive (delete) | none / uploading / uploaded / error / retry | EMP-007 |
+| E-14 | Edit profile section `/edit/[section]` (S2: onboarding form in edit mode) | AppBar contextual, form controls | saved / unsaved (confirm leave) / error | EMP-005, 006, 020 |
+| E-15 | CV management `/cv` (S2: onboarding CV step in edit mode) | FileUpload (idle/uploading/uploaded/error), ProgressBar, Dialog destructive (delete) | none / uploading / uploaded / error / retry | EMP-007 |
 | E-16 | Settings: language, notifications, privacy `settings/*` | LanguageSwitch, Switch (+ permission request + Banner), ListItem | saved / permission denied | EMP-001, 016, 020 |
 | E-17 | Report job `jobs/[id]/report` | BottomSheet, Radio (reasons), Textarea counter, Button danger | submitted / validation error / already reported | EMP-019 |
-| E-18 | Help & policies `settings/help` | ListItem, Link (external docs) | — | EMP-020, PID support |
-| E-19 | Account `settings/account` | ListItem (change number, request deletion, sign out), Dialog destructive | deletion requested | EMP-020, 021 |
+| E-18 | Help & policies `/help` (S2) | ListItem, Link (external docs) | — | EMP-020, PID support |
+| E-19 | Delete account `/account` (S2; sign out stays on My Profile, change number via support) | ListItem (change number, request deletion, sign out), Dialog destructive | deletion requested | EMP-020, 021 |
 
 ### 1.2 Employer web (`apps/portal` `(auth)` + `(employer)`, app host)
 | ID | Screen / route | DS components | Key states | PRD refs |
@@ -101,7 +101,7 @@ Canonical IDs = PRD (D-03). Screens = §1. Slices S1–S10 = IMPLEMENTATION_PLAN
 | EMP-017 | Should | In-app notification history | DS NotificationItem | E-12 | `notifications` table; `mark_notifications_read` | DB notifications_own_only; E2E-M notification_opens_application | S8 | Planned |
 | EMP-018 | Should | Save/bookmark job | DS BottomNav Saved | E-04, E-11 | `saved_jobs`; `toggle_saved_job` | DB saved_jobs_own_only; E2E-M save_unsave | S3 | Planned |
 | EMP-019 | Must | Report job (suspicious, misleading, duplicate, inappropriate) | BR-013, PID EMP-11 | E-17 | `submit_report` (dedupe, rate limit), reasons taxonomy | DB report_dedupe_and_rate_limit; E2E-M report_job | S4 | Planned |
-| EMP-020 | Must | Review/update profile; account/help; privacy explanation | BR-015, PRD §20 | E-13, E-14, E-16, E-18, E-19 | profile RLS; `request_account_deletion`; sharing notice + consent record | E2E-M edit_profile; DB deletion_request_creates_record; M privacy copy review | S2 | Planned |
+| EMP-020 | Must | Review/update profile; account/help; privacy explanation | BR-015, PRD §20 | E-13, E-14, E-16, E-18, E-19 | profile RLS; `request_account_deletion`; sharing notice + consent record | E2E-M edit_profile; DB deletion_request_creates_record; M privacy copy review | S2 | Built (S2): My Profile with strength + next step, six section editors (shared onboarding forms, edit mode), CV manager, language, Privacy (`/privacy`), Help (`/help`, support.contact), Delete account → `request_account_deletion` (admin queue, account stays active, D-45). Evidence: db-tests profile.test (5), app-shell `My Profile (S2)` (5), strength.test (3). Privacy copy needs legal review (M) |
 | EMP-021 | Must | Logout, invalidate local session | — | E-13, E-19 | `signOut({scope:'local'})` + device token disable | U logout_clears_secure_store; E2E-M logout_returns_guest | S1 | Planned |
 
 ### 2.2 Employer web (EMPLOYER)

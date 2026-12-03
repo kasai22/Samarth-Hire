@@ -78,6 +78,7 @@ export function TextField({
   autoComplete,
   autoCapitalize,
   onBlur,
+  multiline,
 }: {
   label: string;
   value: string;
@@ -94,6 +95,8 @@ export function TextField({
   autoComplete?: TextInputProps['autoComplete'];
   autoCapitalize?: TextInputProps['autoCapitalize'];
   onBlur?: () => void;
+  /** A few lines of free text (e.g. a reason); grows from three lines. */
+  multiline?: boolean;
 }) {
   const { color, space, radius, size } = useTheme();
   const { locale } = useLocale();
@@ -138,9 +141,17 @@ export function TextField({
           placeholderTextColor={color.inkSubtle}
           autoComplete={autoComplete}
           autoCapitalize={autoCapitalize}
+          multiline={multiline}
+          numberOfLines={multiline ? 3 : undefined}
+          textAlignVertical={multiline ? 'top' : undefined}
           style={[
             textStyle('body', locale),
-            { flex: 1, color: color.ink, paddingVertical: space[2] },
+            {
+              flex: 1,
+              color: color.ink,
+              paddingVertical: space[2],
+              minHeight: multiline ? 88 : undefined,
+            },
           ]}
         />
       </View>

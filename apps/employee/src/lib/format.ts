@@ -18,6 +18,13 @@ export function toDisplayDate(iso: string | null | undefined): string {
   return `${d}/${m}/${y}`;
 }
 
+/** A timestamp as DD/MM/YYYY in the device's time zone (a 23:30 IST request shows that day). */
+export function timestampToDisplayDate(ts: string): string {
+  const d = new Date(ts);
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()}`;
+}
+
 /** "+919876543210" → "+91 98765 43210". */
 export function formatPhone(e164: string): string {
   const d = e164.replace(/^\+91/, '');

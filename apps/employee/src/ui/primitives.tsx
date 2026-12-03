@@ -57,6 +57,7 @@ export function Button({
   loading = false,
   disabled = false,
   testID,
+  accessibilityLabel,
 }: {
   label: string;
   onPress: () => void;
@@ -65,6 +66,8 @@ export function Button({
   loading?: boolean;
   disabled?: boolean;
   testID?: string;
+  /** Spoken label when the visible one needs context (e.g. "Edit: Location"). */
+  accessibilityLabel?: string;
 }) {
   const { color, size, space, radius } = useTheme();
   const inactive = disabled || loading;
@@ -93,7 +96,7 @@ export function Button({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ disabled: inactive, busy: loading }}
       disabled={inactive}
       onPress={onPress}
@@ -267,5 +270,55 @@ export function LanguageSwitch() {
         );
       })}
     </View>
+  );
+}
+
+/** DS ListItem (Android): leading icon, label, optional value, chevron. One 48dp+ touch target. */
+export function ListRow({
+  icon,
+  label,
+  value,
+  onPress,
+  tone = 'ink',
+  testID,
+}: {
+  icon: IconName;
+  label: string;
+  value?: string | null;
+  onPress: () => void;
+  tone?: 'ink' | 'danger';
+  testID?: string;
+}) {
+  const { color, space, size } = useTheme();
+  const fg = tone === 'danger' ? color.danger : color.ink;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={value ? `${label}, ${value}` : label}
+      onPress={onPress}
+      testID={testID}
+      style={({ pressed }) => ({
+        minHeight: size.touchMin + 8,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: space[3],
+        paddingHorizontal: space[4],
+        paddingVertical: space[2],
+        backgroundColor: pressed ? color.surfaceSunken : 'transparent',
+      })}
+    >
+      <Icon name={icon} size={22} color={tone === 'danger' ? color.danger : color.brandGreen} />
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text variant="body" weight={500} style={{ color: fg }}>
+          {label}
+        </Text>
+        {value ? (
+          <Text variant="bodySm" tone="inkMuted" numberOfLines={1}>
+            {value}
+          </Text>
+        ) : null}
+      </View>
+      <Icon name="chevron-right" size={20} color={color.inkSubtle} />
+    </Pressable>
   );
 }

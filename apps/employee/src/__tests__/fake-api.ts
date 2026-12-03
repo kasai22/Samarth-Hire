@@ -60,6 +60,7 @@ export const db = {
   session: null as null | { user: { id: string } },
   profile: emptyProfile(),
   calls: [] as string[],
+  deletion: null as Real.DeletionRequest | null,
   listeners: new Set<Listener>(),
 };
 
@@ -67,6 +68,7 @@ export function __reset(opts: { signedIn?: boolean; profile?: Partial<Real.Profi
   db.profile = { ...emptyProfile(), ...opts.profile };
   db.session = opts.signedIn ? { user: { id: db.profile.user_id } } : null;
   db.calls = [];
+  db.deletion = null;
   db.listeners.clear();
 }
 
@@ -173,8 +175,20 @@ export async function fetchReferenceData(): Promise<Real.ReferenceData> {
       employment_type: o(['full_time', 'part_time']),
       skill: o(['cash_handling', 'packing']),
     },
-    settings: { cvMaxBytes: 5 * 1024 * 1024, otpResendSeconds: 30 },
+    settings: {
+      cvMaxBytes: 5 * 1024 * 1024,
+      otpResendSeconds: 30,
+      policyUrls: { privacy: null, terms: null },
+      support: { email: 'help@example.test', phone: null, hours: null },
+    },
   };
+}
+export async function fetchDeletionRequest() {
+  return db.deletion;
+}
+export async function requestAccountDeletion(reason: string) {
+  db.calls.push(`requestAccountDeletion:${reason.trim()}`);
+  db.deletion ??= { id: 'req-1', status: 'open', created_at: '2026-12-04T10:00:00Z' };
 }
 export async function uploadCv() {
   throw new ApiError('upload_failed');

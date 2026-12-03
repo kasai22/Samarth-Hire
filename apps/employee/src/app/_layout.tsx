@@ -47,7 +47,7 @@ function GateError({ code, retry }: { code: string; retry: () => void }) {
 const ALLOWED: Record<'signedOut' | 'onboarding' | 'ready', readonly string[]> = {
   signedOut: ['(auth)'],
   onboarding: ['onboarding'],
-  ready: ['(tabs)', 'onboarding-complete'],
+  ready: ['(tabs)', '(manage)', 'onboarding-complete'],
 };
 
 function useGateTransitions(gate: Gate) {
@@ -100,6 +100,7 @@ function RootStack() {
     >
       <Stack.Protected guard={gate.kind === 'ready'}>
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="(manage)" />
         <Stack.Screen name="onboarding-complete" options={{ gestureEnabled: false }} />
       </Stack.Protected>
       <Stack.Protected guard={gate.kind === 'onboarding'}>

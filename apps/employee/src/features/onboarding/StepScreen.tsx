@@ -12,7 +12,7 @@ import { useTheme } from '@/providers/AppProviders';
 import { FormScreen } from '@/ui/chrome';
 import { Stepper } from '@/ui/forms';
 import { Banner, Button, EmptyState } from '@/ui/primitives';
-import { useErrorMessage, useProfile, useReferenceData } from './hooks';
+import { useErrorMessage, useProfile, useReferenceData, useStepMode } from './hooks';
 import { stepNumber, type ProfileStep } from './steps';
 
 export type StepData = { profile: Profile; reference: ReferenceData };
@@ -77,13 +77,16 @@ export function StepFrame({
   error?: string | null;
 }) {
   const t = useTranslations('onboarding');
+  const editing = useStepMode() === 'edit';
   const { current, total } = stepNumber(step);
   return (
     <FormScreen
       title={t(`${step}.title`)}
       subtitle={t(`${step}.subtitle`)}
       onBack={router.canGoBack() ? () => router.back() : undefined}
-      progress={<Stepper current={current} total={total} label={t(`${step}.short`)} />}
+      progress={
+        editing ? null : <Stepper current={current} total={total} label={t(`${step}.short`)} />
+      }
       footer={footer}
     >
       {error ? <Banner tone="danger" icon="alert-triangle" title={error} /> : null}

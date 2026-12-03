@@ -103,8 +103,17 @@ export type ReferenceData = {
     | 'skill',
     Option[]
   >;
-  settings: { cvMaxBytes: number; otpResendSeconds: number };
+  settings: {
+    cvMaxBytes: number;
+    otpResendSeconds: number;
+    /** Policy links (D-44); null until Legal publishes them. */
+    policyUrls: { privacy: string | null; terms: string | null };
+    /** Support contact set by Operations; null fields are not shown. */
+    support: { email: string | null; phone: string | null; hours: string | null };
+  };
 };
+
+export type DeletionRequest = { id: string; status: string; created_at: string };
 
 export type ReferralResult =
   | { ok: true; referrer_first_name: string | null }
@@ -273,6 +282,31 @@ export async function setPreferredLanguage(locale: 'en' | 'te'): Promise<void> {
   if (error) raise(error);
 }
 
+// ---------------- account (EMP-020, D-45) ----------------
+/** The candidate's open account-deletion request, if any (RLS: own rows only). */
+export async function fetchDeletionRequest(): Promise<DeletionRequest | null> {
+  const { data, error } = await db()
+    .from('data_requests')
+    .select('id, status, created_at')
+    .eq('type', 'deletion')
+    .in('status', ['open', 'in_progress'])
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) raise(error);
+  return (data as DeletionRequest | null) ?? null;
+}
+
+/** Puts a deletion request in the admin queue. Nothing is deleted automatically. */
+export async function requestAccountDeletion(reason: string): Promise<void> {
+  const { data, error } = await db().rpc('request_account_deletion', {
+    p_reason: reason.trim() || null,
+  });
+  if (error) raise(error);
+  const r = data as { ok: boolean; error?: string };
+  if (!r.ok) throw new ApiError(r.error ?? 'unknown');
+}
+
 // ---------------- reference data ----------------
 export async function fetchReferenceData(): Promise<ReferenceData> {
   const client = db();
@@ -295,7 +329,7 @@ export async function fetchReferenceData(): Promise<ReferenceData> {
     client
       .from('app_settings')
       .select('key, value')
-      .in('key', ['cv.max_bytes', 'otp.resend_cooldown_seconds']),
+      .in('key', ['cv.max_bytes', 'otp.resend_cooldown_seconds', 'policy.urls', 'support.contact']),
   ]);
   for (const r of [cities, localities, sectors, categories, options, settings])
     if (r.error) raise(r.error);
@@ -311,9 +345,20 @@ export async function fetchReferenceData(): Promise<ReferenceData> {
   for (const o of (options.data ?? []) as (Option & { kind: string })[]) {
     if (o.kind in byKind) byKind[o.kind as keyof typeof byKind].push(o);
   }
+  const raw = (key: string): unknown =>
+    (settings.data ?? []).find((s: { key: string }) => s.key === key)?.value;
   const setting = (key: string, fallback: number) => {
-    const v = (settings.data ?? []).find((s: { key: string }) => s.key === key)?.value;
+    const v = raw(key);
     return typeof v === 'number' ? v : fallback;
+  };
+  const text = (key: string, field: string): string | null => {
+    const v = (raw(key) as Record<string, unknown> | undefined)?.[field];
+    return typeof v === 'string' && v.trim() ? v.trim() : null;
+  };
+  // Only http(s) links are opened from the app.
+  const url = (field: string) => {
+    const v = text('policy.urls', field);
+    return v && /^https?:\/\//.test(v) ? v : null;
   };
   return {
     city: ((cities.data ?? [])[0] as City | undefined) ?? null,
@@ -324,6 +369,12 @@ export async function fetchReferenceData(): Promise<ReferenceData> {
     settings: {
       cvMaxBytes: setting('cv.max_bytes', 5 * 1024 * 1024),
       otpResendSeconds: setting('otp.resend_cooldown_seconds', 30),
+      policyUrls: { privacy: url('privacy'), terms: url('terms') },
+      support: {
+        email: text('support.contact', 'email'),
+        phone: text('support.contact', 'phone'),
+        hours: text('support.contact', 'hours'),
+      },
     },
   };
 }
