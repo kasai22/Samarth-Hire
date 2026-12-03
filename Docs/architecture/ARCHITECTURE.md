@@ -54,9 +54,9 @@ No existing stack has to be kept, so the master prompt's baseline is used with *
 
 ### 3.1 Employee Android app — `apps/employee`
 - **Expo (current stable SDK) + TypeScript strict + Expo Router.** Android-only build targets in MVP; iOS out of scope (PRD §3.2).
-- **Navigation:** Stack root → `(onboarding)` language → `(tabs)` with 4 tabs (Jobs, Applications, Saved, Profile) as specified by the BottomNav component. Notifications are reached from the AppBar bell (see D-13). Auth (phone, OTP) is a modal stack opened *at the moment of applying* (DS pattern, PRD §6.1).
+- **Navigation:** Stack root → `(onboarding)` language → `(tabs)` with 4 tabs (Home, Find Jobs, My Applications, My Profile; D-61) rendered by the DS BottomNav. Saved jobs live inside Find Jobs. Notifications are reached from the AppBar bell (see D-13). Auth (phone, OTP) is a modal stack opened *at the moment of applying* (DS pattern, PRD §6.1).
 - **Data:** `@supabase/supabase-js` + TanStack Query for caching, retries, offline-aware refetch and pagination via `useInfiniteQuery` (no full-table loads). Mutations (apply, report) carry a client idempotency key.
-- **Session storage:** encrypted. An AES key lives in `expo-secure-store` and the encrypted session in AsyncStorage (Supabase's recommended "LargeSecureStore" pattern). Logout calls `signOut({scope:'local'})` and deletes the device push token row.
+- **Session storage:** encrypted (D-63). AES-256-GCM via `expo-crypto`; the key lives in `expo-secure-store` (Android Keystore) and the ciphertext in `expo-sqlite`'s key-value store (`apps/employee/src/lib/encrypted-storage.ts`). Logout calls `signOut({scope:'local'})` and deletes the device push token row.
 - **Push:** `expo-notifications`. The token is registered in `device_tokens`; the server sends through the Expo Push API, which uses FCM. This requires a **development build**: Expo Go cannot receive push on Android.
 - **i18n:** `use-intl` (ICU) with shared catalogs from `packages/i18n`; Noto Sans + Noto Sans Telugu via `expo-font`.
 - **UI:** `src/ui/*` React Native components re-implementing DS anatomy from `packages/design-tokens` (see IMPLEMENTATION_MAP). Icons are generated from `Design System/assets/Icons/*.svg` into `react-native-svg` components.
@@ -105,11 +105,11 @@ samarth/
 │  │  ├─ app/
 │  │  │  ├─ _layout.tsx           # providers: theme, i18n, query, auth, error boundary
 │  │  │  ├─ (onboarding)/language.tsx
-│  │  │  ├─ (tabs)/_layout.tsx    # BottomNav: jobs | applications | saved | profile
-│  │  │  ├─ (tabs)/jobs/index.tsx
-│  │  │  ├─ (tabs)/applications/index.tsx
-│  │  │  ├─ (tabs)/saved.tsx
-│  │  │  ├─ (tabs)/profile/index.tsx
+│  │  │  ├─ (tabs)/_layout.tsx    # BottomNav: index (Home) | jobs | applications | profile (D-61)
+│  │  │  ├─ (tabs)/index.tsx
+│  │  │  ├─ (tabs)/jobs.tsx
+│  │  │  ├─ (tabs)/applications.tsx
+│  │  │  ├─ (tabs)/profile.tsx
 │  │  │  ├─ jobs/[id].tsx  jobs/[id]/report.tsx  jobs/filters.tsx
 │  │  │  ├─ applications/[id].tsx
 │  │  │  ├─ auth/phone.tsx  auth/otp.tsx

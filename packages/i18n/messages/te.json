@@ -74,10 +74,15 @@
       "body": null
     },
     "tabs": {
-      "jobs": null,
-      "applications": null,
-      "saved": null,
-      "profile": null
+      "home": null,
+      "findJobs": null,
+      "myApplications": null,
+      "myProfile": null
+    },
+    "home": {
+      "title": null,
+      "body": null,
+      "findJobs": null
     },
     "jobs": {
       "title": null,
@@ -99,7 +104,9 @@
       "title": null,
       "guestTitle": null,
       "guestBody": null,
-      "language": null
+      "language": null,
+      "signedIn": null,
+      "version": null
     }
   },
   "employer": {

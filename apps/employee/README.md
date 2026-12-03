@@ -1,56 +1,51 @@
-# Welcome to your Expo app 👋
+# Samarth employee app (Android)
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Expo SDK 58 · Expo Router · React Native 0.88. Android only (PRD §3.2); no Android Studio needed.
+EAS project: **@samarthapp/employee** (`e6224dbf-6a11-4961-975b-da6e9b4dfa33`, stored in
+`app.json → extra.eas.projectId`).
 
-## Get started
+## Layout
 
-1. Install dependencies
+| Path                           | What                                                                                               |
+| ------------------------------ | -------------------------------------------------------------------------------------------------- |
+| `src/app/`                     | Routes only (every file is a screen). `(tabs)/` = Home · Find Jobs · My Applications · My Profile. |
+| `src/ui/`                      | Design-system components for Android (`primitives.tsx`, `chrome.tsx`: AppBar, BottomNav).          |
+| `src/theme/`                   | `@samarth/design-tokens` → React Native (colours light/dark, type styles, embedded Noto fonts).    |
+| `src/providers/`               | Theme + language (English/Telugu via `use-intl` and `@samarth/i18n`).                              |
+| `src/lib/supabase.ts`          | The only Supabase client: publishable key, session encrypted at rest.                              |
+| `src/lib/encrypted-storage.ts` | AES-256-GCM per item; key in SecureStore (Android Keystore), ciphertext in expo-sqlite.            |
 
-   ```bash
-   npm install
-   ```
+## Configuration
 
-2. Start the app
+`EXPO_PUBLIC_*` values are compiled into the APK, so only public values belong there. A
+secret/service-role key is refused at runtime (`src/lib/env.ts`) and by lint.
 
-   ```bash
-   npx expo start
-   ```
+- **Local:** `.env.local` (copy `.env.example`): `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY`
+  (the `sb_publishable_…` key), `EXPO_PUBLIC_APP_ENV`.
+- **EAS cloud builds:** `.env.local` is not uploaded. The same names are set as EAS environment variables
+  for the `development` and `preview` environments (`npx eas-cli@latest env:list development`).
+  `production` is intentionally empty until a production Supabase project exists.
 
-In the output, you'll find options to open the app in a
+## Build variants (`eas.json` + `app.config.ts`)
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+| Profile       | Output           | App name          | Android package                   | Use                                      |
+| ------------- | ---------------- | ----------------- | --------------------------------- | ---------------------------------------- |
+| `development` | APK, internal    | Samarth (Dev)     | `com.samarthapp.employee.dev`     | Dev client: loads JS from your computer. |
+| `preview`     | APK, internal    | Samarth (Preview) | `com.samarthapp.employee.preview` | Testers; standalone.                     |
+| `production`  | AAB (Play Store) | Samarth           | `com.samarthapp.employee`         | Release; version code auto-increments.   |
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+All three install side by side.
 
-## Get a fresh project
+## Commands (from `apps/employee`)
 
-When you're ready, run:
-
-```bash
-npm run reset-project
+```sh
+pnpm build:dev        # EAS cloud development build (APK). Install it on the phone once.
+pnpm start            # Metro for the dev client; scan the QR code with the installed dev build
+pnpm typecheck && pnpm lint && pnpm test
+pnpm doctor           # expo-doctor
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Expo Go cannot run this app (it uses native modules: SecureStore, SQLite, crypto, embedded fonts).
 
-### Other setup steps
-
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Phone sign-in on the development Supabase project uses the test numbers in
+`supabase/README.md` (`+91 99999 00001`, OTP `123456`); no SMS is ever sent.

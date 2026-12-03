@@ -74,10 +74,15 @@
       "body": "You can change this later in Settings."
     },
     "tabs": {
-      "jobs": "Jobs",
-      "applications": "Applications",
-      "saved": "Saved",
-      "profile": "Profile"
+      "home": "Home",
+      "findJobs": "Find Jobs",
+      "myApplications": "My Applications",
+      "myProfile": "My Profile"
+    },
+    "home": {
+      "title": "Find work near you",
+      "body": "Jobs in delivery, shops, security, housekeeping and more across Visakhapatnam.",
+      "findJobs": "Find jobs"
     },
     "jobs": {
       "title": "Jobs in Visakhapatnam",
@@ -96,10 +101,12 @@
       "emptyBody": "Save jobs you like to find them quickly later."
     },
     "profile": {
-      "title": "Profile",
+      "title": "My Profile",
       "guestTitle": "Sign in to build your profile",
       "guestBody": "You only need your mobile number. A CV is optional.",
-      "language": "Language"
+      "language": "Language",
+      "signedIn": "You are signed in",
+      "version": "Version {version} · {environment}"
     }
   },
   "employer": {
