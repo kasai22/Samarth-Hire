@@ -300,7 +300,8 @@
       "replace": "Replace CV",
       "remove": "Remove CV",
       "removeNote": "Employers you already applied to keep the CV you sent them.",
-      "skip": "Skip for now"
+      "skip": "Skip for now",
+      "updateRequired": "To add a CV, update the app. You can skip this for now."
     },
     "referral": {
       "title": "Did a friend invite you?",

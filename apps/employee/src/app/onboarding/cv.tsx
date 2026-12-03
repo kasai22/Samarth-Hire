@@ -3,12 +3,12 @@
 // remove, or skip.
 import { CV_ALLOWED_MIME_TYPES, validateCvFile } from '@samarth/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import * as DocumentPicker from 'expo-document-picker';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import * as api from '@/lib/api';
+import { documentPickerAvailable, pickDocument } from '@/lib/document-picker';
 import { formatBytes } from '@/lib/format';
 import { PROFILE_KEY, useErrorMessage, useStepSave } from '@/features/onboarding/hooks';
 import { StepFrame, WithProfileData, type StepData } from '@/features/onboarding/StepScreen';
@@ -46,7 +46,7 @@ function CvForm({ profile, reference }: StepData) {
   const pick = async () => {
     setPickError(null);
     upload.reset();
-    const result = await DocumentPicker.getDocumentAsync({
+    const result = await pickDocument({
       type: [...CV_ALLOWED_MIME_TYPES],
       copyToCacheDirectory: true,
       multiple: false,
@@ -141,7 +141,7 @@ function CvForm({ profile, reference }: StepData) {
             variant="secondary"
             icon="upload"
             label={t('onboarding.cv.replace')}
-            disabled={busy}
+            disabled={busy || !documentPickerAvailable}
             onPress={() => void pick()}
           />
           <Button
@@ -172,12 +172,18 @@ function CvForm({ profile, reference }: StepData) {
           <Text variant="body" style={{ textAlign: 'center' }}>
             {t('onboarding.cv.dropzone', { max: maxMb })}
           </Text>
-          <Button
-            icon="upload"
-            label={t('onboarding.cv.choose')}
-            onPress={() => void pick()}
-            testID="choose-cv"
-          />
+          {documentPickerAvailable ? (
+            <Button
+              icon="upload"
+              label={t('onboarding.cv.choose')}
+              onPress={() => void pick()}
+              testID="choose-cv"
+            />
+          ) : (
+            <Text variant="bodySm" tone="inkMuted" style={{ textAlign: 'center' }}>
+              {t('onboarding.cv.updateRequired')}
+            </Text>
+          )}
         </View>
       )}
       <FieldError message={error} />
