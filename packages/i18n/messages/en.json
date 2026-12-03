@@ -87,7 +87,100 @@
     "jobs": {
       "title": "Jobs in Visakhapatnam",
       "emptyTitle": "No jobs to show yet",
-      "emptyBody": "New jobs are added every day. Check back soon."
+      "emptyBody": "New jobs are added every day. Check back soon.",
+      "searchLabel": "Search jobs",
+      "searchPlaceholder": "Job, company or skill",
+      "clearSearch": "Clear search",
+      "segments": {
+        "all": "All jobs",
+        "saved": "Saved"
+      },
+      "filters": "Filters",
+      "filtersCount": "Filters · {count}",
+      "sort": "Sort",
+      "sortOptions": {
+        "relevant": "Most relevant",
+        "newest": "Newest",
+        "salary": "Highest pay"
+      },
+      "results": "{count, plural, =0 {No jobs} one {# job} other {# jobs}}",
+      "noResultsTitle": "No jobs match",
+      "noResultsBody": "Try fewer filters or a different word.",
+      "clearFilters": "Clear filters",
+      "loadingMore": "Loading more jobs",
+      "sheet": {
+        "title": "Filters",
+        "category": "Type of work",
+        "area": "Area",
+        "pay": "Minimum pay",
+        "payAny": "Any",
+        "payAtLeast": "₹{amount}+ a month",
+        "experience": "Experience",
+        "jobType": "Job type",
+        "shift": "Shift",
+        "posted": "Posted",
+        "postedAny": "Any time",
+        "postedDays": "{days, plural, one {Last 24 hours} other {Last # days}}",
+        "reset": "Reset",
+        "apply": "{count, plural, =0 {No jobs} one {Show # job} other {Show # jobs}}"
+      },
+      "card": {
+        "salaryRange": "{min} – {max} / {period}",
+        "salaryFrom": "{min} / {period}",
+        "salaryHidden": "Pay not disclosed",
+        "postedToday": "Posted today",
+        "postedYesterday": "Posted yesterday",
+        "postedDaysAgo": "Posted {days} days ago",
+        "featured": "Featured",
+        "verified": "Verified employer",
+        "openings": "{count, plural, one {# opening} other {# openings}}",
+        "save": "Save job",
+        "unsave": "Remove from saved",
+        "per": {
+          "month": "month",
+          "week": "week",
+          "day": "day"
+        }
+      },
+      "saved": {
+        "emptyTitle": "No saved jobs yet",
+        "emptyBody": "Tap the bookmark on a job to keep it here.",
+        "unavailable": "No longer available",
+        "remove": "Remove"
+      },
+      "detail": {
+        "about": "About the job",
+        "requirements": "Requirements",
+        "education": "Education",
+        "experience": "Experience",
+        "skills": "Skills",
+        "work": "Shift and hours",
+        "shifts": "Shifts",
+        "timing": "Timing",
+        "hours": "Working hours",
+        "jobType": "Job type",
+        "benefits": "Benefits",
+        "location": "Location",
+        "openings": "Openings",
+        "applyBy": "Apply by {date}",
+        "share": "Share",
+        "shareMessage": "{title} at {company}, {area}. Open it in Samarth: {link}",
+        "report": "Report this job",
+        "noFees": "Samarth never asks job seekers for money. If anyone asks you to pay for a job, report it.",
+        "unavailableTitle": "This job is no longer available",
+        "unavailableBody": "The employer has closed or paused it, or it has expired.",
+        "backToJobs": "Back to jobs",
+        "notSpecified": "Not specified"
+      },
+      "report": {
+        "title": "Report this job",
+        "subtitle": "Tell us what's wrong. Our team reviews every report.",
+        "reason": "What's wrong?",
+        "details": "Details",
+        "detailsHelper": "Needed if you choose “Something else”.",
+        "submit": "Send report",
+        "done": "Thanks. We'll review this job."
+      }
     },
     "applications": {
       "title": "My applications",
@@ -446,6 +539,11 @@
     "file_not_found": "We couldn't find that file. Please upload it again.",
     "too_many_categories": "Choose up to 5 categories.",
     "unknown_category": "One of the categories is no longer available. Please choose again.",
-    "unknown": "Something went wrong. Your information is safe. Please try again."
+    "unknown": "Something went wrong. Your information is safe. Please try again.",
+    "job_unavailable": "This job is no longer available.",
+    "saved_limit": "You can save up to 200 jobs. Remove some to save more.",
+    "description_required": "Add a few words about the problem.",
+    "invalid_reason": "Choose a reason.",
+    "job_not_found": "This job is no longer available."
   }
 }

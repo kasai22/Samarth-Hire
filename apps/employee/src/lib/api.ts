@@ -100,7 +100,9 @@ export type ReferenceData = {
     | 'availability'
     | 'shift'
     | 'employment_type'
-    | 'skill',
+    | 'skill'
+    | 'benefit'
+    | 'report_reason',
     Option[]
   >;
   settings: {
@@ -282,6 +284,113 @@ export async function setPreferredLanguage(locale: 'en' | 'te'): Promise<void> {
   if (error) raise(error);
 }
 
+// ---------------- jobs (S4/S5, supabase/migrations/*_discovery.sql) ----------------
+/** Fields shown on a job card. Pay is null when the employer does not disclose it. */
+export type JobCard = {
+  id: string;
+  title: string;
+  company_id: string;
+  company_name: string;
+  company_verified: boolean;
+  sector_id: string | null;
+  category_id: string | null;
+  locality_id: string | null;
+  salary_min: number | null;
+  salary_max: number | null;
+  salary_period: 'month' | 'week' | 'day' | null;
+  salary_disclosed: boolean;
+  employment_type_code: string | null;
+  shift_codes: string[];
+  experience_code: string | null;
+  vacancies: number;
+  is_featured: boolean;
+  published_at: string;
+  expires_at: string;
+  application_deadline: string | null;
+};
+
+export type JobDetail = JobCard & {
+  description: string | null;
+  address_text: string | null;
+  education_min_code: string | null;
+  shift_timing: string | null;
+  working_hours: string | null;
+  benefit_codes: string[];
+  benefits_other: string | null;
+  skill_codes: string[];
+};
+
+export type JobFilters = {
+  q?: string;
+  category_ids?: string[];
+  locality_ids?: string[];
+  experience_codes?: string[];
+  employment_types?: string[];
+  shift_codes?: string[];
+  /** Monthly rupees; jobs that hide pay are left out when set. */
+  salary_min?: number;
+  posted_within_days?: number;
+};
+export type JobSort = 'relevant' | 'newest' | 'salary';
+export type JobPage = { total: number; items: JobCard[] };
+export type JobLookup =
+  { available: true; job: JobDetail; saved: boolean } | { available: false; saved: boolean };
+export type SavedJob =
+  | (JobCard & { available: true; saved_at: string })
+  | {
+      id: string;
+      available: false;
+      saved_at: string;
+      title: string | null;
+      company_name: string;
+    };
+
+export async function searchJobs(
+  filters: JobFilters,
+  sort: JobSort,
+  limit: number,
+  offset: number,
+): Promise<JobPage> {
+  const { data, error } = await db().rpc('search_jobs', {
+    p_filters: filters,
+    p_sort: sort,
+    p_limit: limit,
+    p_offset: offset,
+  });
+  if (error) raise(error);
+  return data as JobPage;
+}
+
+export async function getJob(id: string): Promise<JobLookup> {
+  const { data, error } = await db().rpc('get_public_job', { p_id: id });
+  if (error) raise(error);
+  return data as JobLookup;
+}
+
+export async function setJobSaved(id: string, saved: boolean): Promise<void> {
+  const { data, error } = await db().rpc('set_job_saved', { p_job_id: id, p_saved: saved });
+  if (error) raise(error);
+  const r = data as { ok: boolean; error?: string };
+  if (!r.ok) throw new ApiError(r.error ?? 'unknown');
+}
+
+export async function fetchSavedJobs(): Promise<SavedJob[]> {
+  const { data, error } = await db().rpc('my_saved_jobs');
+  if (error) raise(error);
+  return (data ?? []) as SavedJob[];
+}
+
+export async function reportJob(id: string, reason: string, description: string): Promise<void> {
+  const { data, error } = await db().rpc('report_job', {
+    p_job_id: id,
+    p_reason_code: reason,
+    p_description: description.trim() || null,
+  });
+  if (error) raise(error);
+  const r = data as { ok: boolean; error?: string };
+  if (!r.ok) throw new ApiError(r.error ?? 'unknown');
+}
+
 // ---------------- account (EMP-020, D-45) ----------------
 /** The candidate's open account-deletion request, if any (RLS: own rows only). */
 export async function fetchDeletionRequest(): Promise<DeletionRequest | null> {
@@ -341,6 +450,8 @@ export async function fetchReferenceData(): Promise<ReferenceData> {
     shift: [],
     employment_type: [],
     skill: [],
+    benefit: [],
+    report_reason: [],
   } as ReferenceData['options'];
   for (const o of (options.data ?? []) as (Option & { kind: string })[]) {
     if (o.kind in byKind) byKind[o.kind as keyof typeof byKind].push(o);
@@ -472,7 +583,12 @@ export type TrackedEvent =
   | 'profile_updated'
   | 'cv_uploaded'
   | 'referral_code_applied'
-  | 'language_changed';
+  | 'language_changed'
+  | 'job_search_performed'
+  | 'job_filter_applied'
+  | 'job_viewed'
+  | 'job_saved'
+  | 'job_unsaved';
 
 export function track(
   event: TrackedEvent,

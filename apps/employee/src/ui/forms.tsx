@@ -263,6 +263,7 @@ export function ChipGroup({
   required,
   optional,
   helper,
+  single,
 }: {
   label: string;
   options: { value: string; label: string }[];
@@ -273,10 +274,13 @@ export function ChipGroup({
   required?: boolean;
   optional?: boolean;
   helper?: string;
+  /** Radio chips: exactly one value, tapping another replaces it. */
+  single?: boolean;
 }) {
   const { color, space, radius } = useTheme();
   const toggle = (v: string) => {
-    if (values.includes(v)) onChange(values.filter((x) => x !== v));
+    if (single) onChange([v]);
+    else if (values.includes(v)) onChange(values.filter((x) => x !== v));
     else if (!max || values.length < max) onChange([...values, v]);
   };
   return (
@@ -294,7 +298,7 @@ export function ChipGroup({
           return (
             <Pressable
               key={o.value}
-              accessibilityRole="checkbox"
+              accessibilityRole={single ? 'radio' : 'checkbox'}
               accessibilityState={{ checked: selected, disabled: blocked }}
               accessibilityLabel={o.label}
               disabled={blocked}

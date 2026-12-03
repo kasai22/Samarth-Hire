@@ -21,5 +21,6 @@ candidates actually use (OTP, CV, PIN, Wi-Fi, SMS). Use Western digits for numbe
 | Common, validation, statuses | | | |
 | Sign-in and onboarding | | | |
 | My Profile, privacy, help, delete account (S2) | | | Privacy copy also needs legal review |
+| Find Jobs, filters, job detail, report (S4/S5) | | | Check plural forms (`{count, plural, …}`) |
 | Errors | | | |
 | Employer / admin | | | |

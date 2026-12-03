@@ -61,6 +61,9 @@ export const db = {
   profile: emptyProfile(),
   calls: [] as string[],
   deletion: null as Real.DeletionRequest | null,
+  jobs: [] as (Real.JobDetail & { live: boolean })[],
+  saved: [] as string[],
+  reports: [] as string[],
   listeners: new Set<Listener>(),
 };
 
@@ -69,6 +72,9 @@ export function __reset(opts: { signedIn?: boolean; profile?: Partial<Real.Profi
   db.session = opts.signedIn ? { user: { id: db.profile.user_id } } : null;
   db.calls = [];
   db.deletion = null;
+  db.jobs = sampleJobs();
+  db.saved = [];
+  db.reports = [];
   db.listeners.clear();
 }
 
@@ -154,16 +160,29 @@ export async function completeOnboarding() {
 }
 export async function setPreferredLanguage() {}
 export async function fetchReferenceData(): Promise<Real.ReferenceData> {
-  const o = (codes: string[]) => codes.map((c) => ({ code: c, label_en: c.replace(/_/g, ' '), label_te: null }));
+  const o = (codes: string[]) =>
+    codes.map((c) => ({ code: c, label_en: c.replace(/_/g, ' '), label_te: null }));
   return {
-    city: { id: 'city', name_en: 'Visakhapatnam', name_te: null, state: 'Andhra Pradesh', district: 'Visakhapatnam' },
+    city: {
+      id: 'city',
+      name_en: 'Visakhapatnam',
+      name_te: null,
+      state: 'Andhra Pradesh',
+      district: 'Visakhapatnam',
+    },
     localities: [
       { id: LOC_A, name_en: 'Gajuwaka', name_te: null, pincode: '530026' },
       { id: LOC_B, name_en: 'MVP Colony', name_te: null, pincode: '530017' },
     ],
     sectors: [{ id: SECTOR, slug: 'retail', label_en: 'Retail', label_te: null }],
     categories: [
-      { id: CAT_A, sector_id: SECTOR, slug: 'store-helper', label_en: 'Store helper', label_te: null },
+      {
+        id: CAT_A,
+        sector_id: SECTOR,
+        slug: 'store-helper',
+        label_en: 'Store helper',
+        label_te: null,
+      },
       { id: CAT_B, sector_id: SECTOR, slug: 'cashier', label_en: 'Cashier', label_te: null },
     ],
     options: {
@@ -174,6 +193,8 @@ export async function fetchReferenceData(): Promise<Real.ReferenceData> {
       shift: o(['day', 'night']),
       employment_type: o(['full_time', 'part_time']),
       skill: o(['cash_handling', 'packing']),
+      benefit: o(['meals', 'transport']),
+      report_reason: o(['suspicious', 'asks_for_money', 'other']),
     },
     settings: {
       cvMaxBytes: 5 * 1024 * 1024,
@@ -190,6 +211,117 @@ export async function requestAccountDeletion(reason: string) {
   db.calls.push(`requestAccountDeletion:${reason.trim()}`);
   db.deletion ??= { id: 'req-1', status: 'open', created_at: '2026-12-04T10:00:00Z' };
 }
+// ---------------- jobs ----------------
+export const JOB_IDS = { HELPER: 'job-helper', CASHIER: 'job-cashier', CLOSED: 'job-closed' };
+
+function job(over: Partial<Real.JobDetail> & { id: string; title: string }): Real.JobDetail {
+  return {
+    company_id: 'co-1',
+    company_name: 'Sample Mart',
+    company_verified: false,
+    sector_id: SECTOR,
+    category_id: CAT_A,
+    locality_id: LOC_A,
+    salary_min: 12000,
+    salary_max: 14000,
+    salary_period: 'month',
+    salary_disclosed: true,
+    employment_type_code: 'full_time',
+    shift_codes: ['day'],
+    experience_code: 'fresher',
+    vacancies: 2,
+    is_featured: false,
+    published_at: new Date(Date.now() - 86_400_000).toISOString(),
+    expires_at: new Date(Date.now() + 20 * 86_400_000).toISOString(),
+    application_deadline: null,
+    description: 'Help customers and keep shelves stocked.',
+    address_text: 'Near the bus stand',
+    education_min_code: 'class_10',
+    shift_timing: '9 AM – 6 PM',
+    working_hours: '8 hours a day',
+    benefit_codes: ['meals'],
+    benefits_other: null,
+    skill_codes: ['packing'],
+    ...over,
+  };
+}
+
+function sampleJobs() {
+  return [
+    { ...job({ id: JOB_IDS.HELPER, title: 'Store helper', is_featured: true }), live: true },
+    {
+      ...job({
+        id: JOB_IDS.CASHIER,
+        title: 'Cashier',
+        category_id: CAT_B,
+        locality_id: LOC_B,
+        company_name: 'Bright Retail',
+        company_verified: true,
+        salary_min: 16000,
+        salary_max: 18000,
+        published_at: new Date().toISOString(),
+      }),
+      live: true,
+    },
+    { ...job({ id: JOB_IDS.CLOSED, title: 'Old packer job' }), live: false },
+  ];
+}
+
+const card = ({ live: _live, ...j }: Real.JobDetail & { live: boolean }): Real.JobDetail => j;
+
+export async function searchJobs(
+  filters: Real.JobFilters,
+  sort: Real.JobSort,
+  limit: number,
+  offset: number,
+): Promise<Real.JobPage> {
+  db.calls.push(`searchJobs:${JSON.stringify(filters)}:${sort}`);
+  const q = filters.q?.toLowerCase();
+  const items = db.jobs
+    .filter((j) => j.live)
+    .filter((j) => !q || `${j.title} ${j.company_name}`.toLowerCase().includes(q))
+    .filter((j) => !filters.category_ids?.length || filters.category_ids.includes(j.category_id!))
+    .filter((j) => !filters.locality_ids?.length || filters.locality_ids.includes(j.locality_id!))
+    .filter((j) => !filters.salary_min || (j.salary_max ?? 0) >= filters.salary_min)
+    .sort((a, b) =>
+      sort === 'salary'
+        ? (b.salary_max ?? 0) - (a.salary_max ?? 0)
+        : sort === 'newest'
+          ? b.published_at.localeCompare(a.published_at)
+          : Number(b.is_featured) - Number(a.is_featured),
+    )
+    .map(card);
+  return { total: items.length, items: items.slice(offset, offset + limit) };
+}
+export async function getJob(id: string): Promise<Real.JobLookup> {
+  const j = db.jobs.find((x) => x.id === id);
+  const saved = db.saved.includes(id);
+  return j?.live ? { available: true, job: card(j), saved } : { available: false, saved };
+}
+export async function setJobSaved(id: string, saved: boolean) {
+  db.calls.push(`setJobSaved:${id}:${saved}`);
+  db.saved = db.saved.filter((x) => x !== id);
+  if (saved) db.saved.unshift(id);
+}
+export async function fetchSavedJobs(): Promise<Real.SavedJob[]> {
+  return db.saved.map((id) => {
+    const j = db.jobs.find((x) => x.id === id)!;
+    const savedAt = '2026-12-04T10:00:00Z';
+    return j.live
+      ? { ...card(j), available: true as const, saved_at: savedAt }
+      : {
+          id,
+          available: false as const,
+          saved_at: savedAt,
+          title: j.title,
+          company_name: j.company_name,
+        };
+  });
+}
+export async function reportJob(id: string, reason: string, description: string) {
+  db.reports.push(`${id}:${reason}:${description.trim()}`);
+}
+
 export async function uploadCv() {
   throw new ApiError('upload_failed');
 }

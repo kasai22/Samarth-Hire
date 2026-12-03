@@ -5,7 +5,7 @@ import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { StatusBar } from 'expo-status-bar';
 import type { ReactNode } from 'react';
 import { Image } from 'expo-image';
-import { KeyboardAvoidingView, Pressable, ScrollView, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 
@@ -263,5 +263,103 @@ export function FormScreen({
         </View>
       ) : null}
     </KeyboardAvoidingView>
+  );
+}
+
+/**
+ * DS BottomSheet: scrim, drag handle, title with close, scrolling body and a sticky footer.
+ * Used for filters and reports; Android back closes it.
+ */
+export function Sheet({
+  visible,
+  title,
+  onClose,
+  children,
+  footer,
+  testID,
+}: {
+  visible: boolean;
+  title: string;
+  onClose: () => void;
+  children: ReactNode;
+  footer?: ReactNode;
+  testID?: string;
+}) {
+  const { color, space, radius, size } = useTheme();
+  const insets = useSafeAreaInsets();
+  const t = useTranslations('common.actions');
+  return (
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+      <KeyboardAvoidingView behavior="height" style={{ flex: 1 }}>
+        <Pressable
+          accessibilityLabel={t('close')}
+          onPress={onClose}
+          style={{ flex: 1, backgroundColor: color.scrim }}
+        />
+        <View
+          testID={testID}
+          style={{
+            maxHeight: '92%',
+            backgroundColor: color.surface,
+            borderTopLeftRadius: radius.lg,
+            borderTopRightRadius: radius.lg,
+            paddingBottom: insets.bottom + space[3],
+          }}
+        >
+          <View style={{ alignItems: 'center', paddingTop: space[2] }}>
+            <View
+              style={{ width: 32, height: 4, borderRadius: 2, backgroundColor: color.border }}
+            />
+          </View>
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              paddingHorizontal: space[4],
+              paddingVertical: space[2],
+            }}
+          >
+            <Text variant="h3" accessibilityRole="header" style={{ flex: 1 }}>
+              {title}
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('close')}
+              onPress={onClose}
+              style={{
+                width: size.touchMin,
+                height: size.touchMin,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <Icon name="x" color={color.ink} />
+            </Pressable>
+          </View>
+          <ScrollView
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={{
+              paddingHorizontal: space[4],
+              gap: space[5],
+              paddingBottom: space[4],
+            }}
+          >
+            {children}
+          </ScrollView>
+          {footer ? (
+            <View
+              style={{
+                paddingHorizontal: space[4],
+                paddingTop: space[3],
+                borderTopWidth: 1,
+                borderTopColor: color.border,
+              }}
+            >
+              {footer}
+            </View>
+          ) : null}
+        </View>
+      </KeyboardAvoidingView>
+    </Modal>
   );
 }

@@ -23,13 +23,23 @@ jest.mock('expo-secure-store', () => ({
   deleteItemAsync: jest.fn(async () => {}),
 }));
 jest.mock('expo-crypto', () => ({}));
-jest.mock('expo-document-picker', () => ({ getDocumentAsync: jest.fn(async () => ({ canceled: true, assets: null })) }));
-jest.mock('expo-splash-screen', () => ({ preventAutoHideAsync: jest.fn(async () => true), hide: jest.fn() }));
+jest.mock('expo-document-picker', () => ({
+  getDocumentAsync: jest.fn(async () => ({ canceled: true, assets: null })),
+}));
+jest.mock('expo-splash-screen', () => ({
+  preventAutoHideAsync: jest.fn(async () => true),
+  hide: jest.fn(),
+}));
 jest.mock('expo-localization', () => ({ getLocales: () => [{ languageCode: 'en' }] }));
 jest.mock('expo-image', () => ({ Image: () => null }));
 jest.mock('react-native-svg', () => ({ SvgXml: () => null }));
 jest.mock('@/lib/env', () => ({
-  publicConfig: { configured: true, supabaseUrl: 'http://localhost:54321', supabaseKey: 'sb_publishable_test', appEnv: 'development' },
+  publicConfig: {
+    configured: true,
+    supabaseUrl: 'http://localhost:54321',
+    supabaseKey: 'sb_publishable_test',
+    appEnv: 'development',
+  },
 }));
 
 const APP_DIR = './src/app';
@@ -82,7 +92,10 @@ describe('signed out', () => {
 
 describe('signed in, profile incomplete', () => {
   it('resumes at the saved step and cannot open the marketplace by URL', async () => {
-    fake.__reset({ signedIn: true, profile: { full_name: 'Ravi', age_confirmed: true, onboarding_step: 'education' } });
+    fake.__reset({
+      signedIn: true,
+      profile: { full_name: 'Ravi', age_confirmed: true, onboarding_step: 'education' },
+    });
     await renderRouter(APP_DIR, { initialUrl: '/applications' });
     expect(await screen.findByText('Your education')).toBeTruthy();
     expect(screen.queryByRole('tab', { name: 'My Applications' })).toBeNull();
@@ -148,7 +161,9 @@ describe('signed in, profile incomplete', () => {
     expect(await screen.findByText('Did a friend invite you?')).toBeTruthy();
     await fireEvent.changeText(screen.getByTestId('referral-code'), 'zzzzzzz');
     await fireEvent.press(screen.getByTestId('apply-referral'));
-    expect(await screen.findByText("This code doesn't exist. Check it with your friend.")).toBeTruthy();
+    expect(
+      await screen.findByText("This code doesn't exist. Check it with your friend."),
+    ).toBeTruthy();
     await fireEvent.changeText(screen.getByTestId('referral-code'), fake.VALID_REFERRAL);
     await fireEvent.press(screen.getByTestId('apply-referral'));
     expect(await screen.findByText('Referred by Lakshmi')).toBeTruthy();
@@ -175,7 +190,10 @@ describe('signed in, profile incomplete', () => {
   });
 
   it('editing a section from Review returns to Review', async () => {
-    fake.__reset({ signedIn: true, profile: { ...fake.COMPLETE, completed_at: null, onboarding_step: 'review' } });
+    fake.__reset({
+      signedIn: true,
+      profile: { ...fake.COMPLETE, completed_at: null, onboarding_step: 'review' },
+    });
     await renderRouter(APP_DIR, { initialUrl: '/' });
     expect(await screen.findByText('Check your profile')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Edit: About you' }));
@@ -284,5 +302,89 @@ describe('My Profile (S2)', () => {
     expect(
       screen.getByText('The full privacy policy will be published here before launch.'),
     ).toBeTruthy();
+  });
+});
+
+describe('Find Jobs and job details (S4/S5)', () => {
+  beforeEach(() => fake.__reset({ signedIn: true, profile: fake.COMPLETE }));
+  const { HELPER, CASHIER, CLOSED } = fake.JOB_IDS;
+
+  it('lists live jobs (featured first) and searches by text', async () => {
+    await renderRouter(APP_DIR, { initialUrl: '/jobs' });
+    expect(await screen.findByTestId(`job-${HELPER}`)).toBeTruthy();
+    expect(screen.getByTestId(`job-${CASHIER}`)).toBeTruthy();
+    expect(screen.queryByTestId(`job-${CLOSED}`)).toBeNull();
+    expect(screen.getByText('2 jobs · Most relevant')).toBeTruthy();
+    expect(screen.getByText('₹12,000 – ₹14,000 / month')).toBeTruthy();
+
+    await fireEvent.changeText(screen.getByTestId('job-search'), 'cash');
+    await waitFor(() => expect(screen.queryByTestId(`job-${HELPER}`)).toBeNull());
+    expect(screen.getByTestId(`job-${CASHIER}`)).toBeTruthy();
+    expect(fake.db.calls).toContain('track:job_search_performed');
+  });
+
+  it('filters by area through the sheet, showing the match count before applying', async () => {
+    await renderRouter(APP_DIR, { initialUrl: '/jobs' });
+    await fireEvent.press(await screen.findByTestId('open-filters'));
+    expect(await screen.findByRole('button', { name: 'Show 2 jobs' })).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('filter-area'));
+    await fireEvent.press(await screen.findByRole('checkbox', { name: 'MVP Colony, 530017' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Show 1 job' }));
+    await waitFor(() => expect(screen.queryByTestId(`job-${HELPER}`)).toBeNull());
+    expect(screen.getByTestId(`job-${CASHIER}`)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Filters · 1' })).toBeTruthy();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Filters · 1' }));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Reset' }));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Show 2 jobs' }));
+    expect(await screen.findByTestId(`job-${HELPER}`)).toBeTruthy();
+  });
+
+  it('opens a job, saves it, and finds it under Saved', async () => {
+    await renderRouter(APP_DIR, { initialUrl: '/jobs' });
+    await fireEvent.press(await screen.findByTestId(`job-${CASHIER}`));
+    expect(await screen.findByText('About the job')).toBeTruthy();
+    expect(screen.getByText('Bright Retail')).toBeTruthy();
+    expect(screen.getByText(/never asks job seekers for money/)).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('toggle-save'));
+    expect(await screen.findByRole('button', { name: 'Remove from saved' })).toBeTruthy();
+    expect(fake.db.saved).toEqual([CASHIER]);
+    expect(fake.db.calls).toContain('track:job_viewed');
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Back' }));
+    await fireEvent.press(await screen.findByTestId('segment-saved'));
+    expect(await screen.findByTestId(`job-${CASHIER}`)).toBeTruthy();
+    expect(screen.queryByTestId(`job-${HELPER}`)).toBeNull();
+    await fireEvent.press(screen.getByTestId(`save-${CASHIER}`));
+    expect(await screen.findByText('No saved jobs yet')).toBeTruthy();
+    expect(fake.db.saved).toEqual([]);
+  });
+
+  it('a saved job that closed shows as no longer available, with Remove', async () => {
+    fake.db.saved = [CLOSED];
+    await renderRouter(APP_DIR, { initialUrl: '/jobs' });
+    await fireEvent.press(await screen.findByTestId('segment-saved'));
+    expect(await screen.findByText('No longer available')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Remove: Old packer job' }));
+    expect(await screen.findByText('No saved jobs yet')).toBeTruthy();
+  });
+
+  it('a closed job link shows the unavailable state, not the old details', async () => {
+    await renderRouter(APP_DIR, { initialUrl: `/job/${CLOSED}` });
+    expect(await screen.findByText('This job is no longer available')).toBeTruthy();
+    expect(screen.queryByText('Old packer job')).toBeNull();
+  });
+
+  it('reports a job with a reason', async () => {
+    await renderRouter(APP_DIR, { initialUrl: `/job/${HELPER}` });
+    await fireEvent.press(await screen.findByTestId('report-job'));
+    await fireEvent.press(await screen.findByTestId('send-report'));
+    expect(await screen.findByText('This field is required.')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('radio', { name: 'asks for money' }));
+    await fireEvent.changeText(screen.getByTestId('report-details'), 'Asked for a fee');
+    await fireEvent.press(screen.getByTestId('send-report'));
+    expect(await screen.findByText("Thanks. We'll review this job.")).toBeTruthy();
+    expect(fake.db.reports).toEqual([`${HELPER}:asks_for_money:Asked for a fee`]);
   });
 });

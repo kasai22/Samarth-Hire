@@ -8,7 +8,7 @@ import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto';
 import { pg_trgm } from '@electric-sql/pglite/contrib/pg_trgm';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const repoRoot = resolve(here, '../../..');
+export const repoRoot = resolve(here, '../../..');
 export const migrationsDir = join(repoRoot, 'supabase/migrations');
 
 export function migrationFiles(): string[] {
