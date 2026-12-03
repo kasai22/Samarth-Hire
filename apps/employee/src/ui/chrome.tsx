@@ -138,7 +138,10 @@ export function Screen({ children }: { children: ReactNode }) {
   );
 }
 
-/** Brand lockup (D-71): the confirmed logo on the cream canvas. Aspect ratio of the source file. */
+/** Aspect ratio of assets/images/samarth-logo-lockup.png (1600 × 498, transparent background). */
+const LOCKUP_RATIO = 1600 / 498;
+
+/** Primary logo (D-71): S mark, wordmark and tagline on a transparent background. */
 export function BrandLockup({ width = 280 }: { width?: number }) {
   const t = useTranslations('common');
   return (
@@ -146,7 +149,7 @@ export function BrandLockup({ width = 280 }: { width?: number }) {
       source={require('../../assets/images/samarth-logo-lockup.png')}
       accessibilityLabel={`${t('appName')}. ${t('tagline')}`}
       contentFit="contain"
-      style={{ width, height: width / 2 }}
+      style={{ width, height: width / LOCKUP_RATIO }}
     />
   );
 }
