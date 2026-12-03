@@ -107,6 +107,7 @@ export const TAXONOMY_KINDS = [
   'report_reason',
   'job_close_reason',
   'moderation_reason',
+  'education_stream',
 ] as const;
 export type TaxonomyKind = (typeof TAXONOMY_KINDS)[number];
 
@@ -116,5 +117,10 @@ export const CONSENT_PURPOSES = [
   'application_sharing_notice',
   'employer_terms',
   'future_database_discovery',
+  'age_18_plus',
 ] as const;
 export type ConsentPurpose = (typeof CONSENT_PURPOSES)[number];
+
+/** Referral attribution lifecycle (D-67). */
+export const REFERRAL_STATUSES = ['pending', 'eligible', 'held', 'rejected'] as const;
+export type ReferralStatus = (typeof REFERRAL_STATUSES)[number];

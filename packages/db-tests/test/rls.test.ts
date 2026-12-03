@@ -8,6 +8,7 @@ import {
   makeAdmin,
   makeApplication,
   makeCandidate,
+  makeCompleteCandidate,
   makeEmployer,
   makeJob,
   sectorId,
@@ -57,7 +58,7 @@ describe('baseline', () => {
     expect(r.rows).toEqual([]);
   });
 
-  it('anon can only read reference data, public settings and the public jobs view', async () => {
+  it('anon can only read reference data and public settings (no guest job browsing, D-65)', async () => {
     const r = await db.query<{ t: string; p: string }>(
       `select table_name t, privilege_type p from information_schema.role_table_grants
        where grantee = 'anon' and table_schema = 'public' order by 1, 2`,
@@ -69,7 +70,6 @@ describe('baseline', () => {
         'cities',
         'job_categories',
         'localities',
-        'public_jobs',
         'sectors',
         'taxonomy_options',
       ].sort(),
@@ -230,8 +230,9 @@ describe('job lifecycle is server-controlled', () => {
 });
 
 describe('public job discovery', () => {
-  it('anon sees active jobs only, without employer contact data', async () => {
-    await as(db, claims.anon, async (tx) => {
+  it('a completed candidate sees active jobs only, without employer contact data', async () => {
+    const viewer = await makeCompleteCandidate(db);
+    await as(db, claims.user(viewer), async (tx) => {
       const r = await rows<Record<string, unknown>>(tx, `select * from public.public_jobs`);
       const ids = r.map((x) => x.id);
       expect(ids).toContain(jobA);
@@ -246,8 +247,9 @@ describe('public job discovery', () => {
       ]) {
         expect(Object.keys(r[0]!)).not.toContain(col);
       }
-      await fails(tx, `select * from public.jobs`, [], /permission denied/);
-      await fails(tx, `select * from public.companies`, [], /permission denied/);
+      // Candidates read jobs only through the view: no rows from the base tables.
+      expect(await rows(tx, `select * from public.jobs`)).toEqual([]);
+      expect(await rows(tx, `select * from public.companies`)).toEqual([]);
     });
   });
 
@@ -257,7 +259,8 @@ describe('public job discovery', () => {
     await db.query(`update public.companies set account_status = 'suspended' where id = $1`, [
       e.companyId,
     ]);
-    await as(db, claims.anon, async (tx) => {
+    const viewer = await makeCompleteCandidate(db);
+    await as(db, claims.user(viewer), async (tx) => {
       expect(await rows(tx, `select 1 from public.public_jobs where id = $1`, [j])).toEqual([]);
     });
   });
@@ -507,6 +510,7 @@ describe('function privileges', () => {
     expect(r.rows.map((x) => x.f)).toEqual(
       [
         'app.are_taxonomy_codes(taxonomy_kind,text[])',
+        'app.can_browse_jobs()',
         'app.ctx(text)',
         'app.has_permission(text)',
         'app.is_active_user()',
@@ -516,6 +520,14 @@ describe('function privileges', () => {
         'app.is_taxonomy_code(taxonomy_kind,text)',
         'app.my_company_ids(boolean)',
         'app.my_role()',
+        // Candidate RPCs (employee S1); each checks the caller inside.
+        'activate_cv(uuid)',
+        'apply_referral_code(text)',
+        'complete_onboarding()',
+        'confirm_age_18_plus(boolean)',
+        'my_profile_status()',
+        'set_preferred_categories(uuid[])',
+        'track_event(text,jsonb,text,text)',
       ].sort(),
     );
   });

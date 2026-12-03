@@ -1,0 +1,435 @@
+// Every Supabase call the employee app makes lives here, so screens stay declarative and tests can
+// swap this module for an in-memory fake (src/__tests__/fake-api.ts). The database is the authority
+// for every rule (RLS + RPCs, supabase/migrations/*_onboarding.sql); nothing here grants access.
+import type { Session } from '@supabase/supabase-js';
+import { randomUUID } from 'expo-crypto';
+import { File, UploadType } from 'expo-file-system';
+import * as WebBrowser from 'expo-web-browser';
+
+import { publicConfig } from './env';
+import { supabase } from './supabase';
+
+// ---------------- types ----------------
+export type OnboardingStep =
+  | 'personal'
+  | 'location'
+  | 'education'
+  | 'preferences'
+  | 'experience'
+  | 'salary'
+  | 'cv'
+  | 'referral'
+  | 'review'
+  | 'done';
+
+export type ProfileStatus = {
+  complete: boolean;
+  onboarding_step: OnboardingStep;
+  missing: string[];
+};
+
+/** Columns of candidate_profiles the candidate may edit (column grants in the migrations). */
+export type ProfilePatch = Partial<{
+  full_name: string | null;
+  locality_id: string | null;
+  pincode: string | null;
+  education_code: string | null;
+  education_stream_code: string | null;
+  institution_name: string | null;
+  preferred_role: string | null;
+  employment_type_codes: string[];
+  preferred_locality_ids: string[];
+  experience_code: string | null;
+  experience_years: number | null;
+  previous_job_title: string | null;
+  previous_sector_id: string | null;
+  skill_codes: string[];
+  expected_salary_min: number | null;
+  expected_salary_max: number | null;
+  salary_period: 'month' | 'week' | 'day' | null;
+  availability_code: string | null;
+  available_from: string | null;
+  shift_codes: string[];
+  onboarding_step: OnboardingStep;
+}>;
+
+export type CvFile = {
+  id: string;
+  original_name: string;
+  size_bytes: number;
+  storage_path: string;
+  created_at: string;
+};
+
+export type Profile = Required<ProfilePatch> & {
+  user_id: string;
+  mobile_e164: string;
+  completed_at: string | null;
+  preferred_category_ids: string[];
+  age_confirmed: boolean;
+  cv: CvFile | null;
+  referral: { referrer_first_name: string | null } | null;
+};
+
+export type Option = { code: string; label_en: string; label_te: string | null };
+export type Locality = {
+  id: string;
+  name_en: string;
+  name_te: string | null;
+  pincode: string | null;
+};
+export type Sector = { id: string; slug: string; label_en: string; label_te: string | null };
+export type Category = Sector & { sector_id: string };
+export type City = {
+  id: string;
+  name_en: string;
+  name_te: string | null;
+  state: string;
+  district: string | null;
+};
+
+export type ReferenceData = {
+  city: City | null;
+  localities: Locality[];
+  sectors: Sector[];
+  categories: Category[];
+  options: Record<
+    | 'education'
+    | 'education_stream'
+    | 'experience_band'
+    | 'availability'
+    | 'shift'
+    | 'employment_type'
+    | 'skill',
+    Option[]
+  >;
+  settings: { cvMaxBytes: number; otpResendSeconds: number };
+};
+
+export type ReferralResult =
+  | { ok: true; referrer_first_name: string | null }
+  | {
+      ok: false;
+      error:
+        | 'invalid_referral_code'
+        | 'self_referral'
+        | 'already_referred'
+        | 'referral_window_closed'
+        | 'rate_limited';
+    };
+
+/** A failure with a stable code that screens turn into an i18n message (src/lib/errors.ts). */
+export class ApiError extends Error {
+  constructor(
+    public readonly code: string,
+    message?: string,
+  ) {
+    super(message ?? code);
+    this.name = 'ApiError';
+  }
+}
+
+// ---------------- helpers ----------------
+function db() {
+  if (!supabase) throw new ApiError('not_configured');
+  return supabase;
+}
+
+/** Normalises Supabase/PostgREST/auth errors into an ApiError with a stable code. */
+function raise(
+  err: { message?: string; code?: string; status?: number } | null | undefined,
+): never {
+  const message = err?.message ?? 'unknown';
+  // RPCs raise their codes as the exception message (e.g. 'profile_incomplete').
+  const known = /^[a-z_]+$/.test(message) ? message : null;
+  if (known) throw new ApiError(known, message);
+  if (
+    err?.code === 'over_sms_send_rate_limit' ||
+    err?.code === 'over_request_rate_limit' ||
+    err?.status === 429
+  )
+    throw new ApiError('rate_limited', message);
+  if (err?.code === 'otp_expired') throw new ApiError('otp_invalid', message);
+  if (err?.code === 'sms_send_failed' || err?.code === 'hook_payload_invalid')
+    throw new ApiError('sms_failed', message);
+  if (err?.code === 'phone_provider_disabled') throw new ApiError('not_configured', message);
+  if (/network|fetch|timeout/i.test(message)) throw new ApiError('network', message);
+  throw new ApiError('unknown', message);
+}
+
+async function uid(): Promise<string> {
+  const { data } = await db().auth.getSession();
+  const id = data.session?.user.id;
+  if (!id) throw new ApiError('signed_out');
+  return id;
+}
+
+// ---------------- session and OTP ----------------
+export async function getSession(): Promise<Session | null> {
+  if (!supabase) return null;
+  const { data } = await supabase.auth.getSession();
+  return data.session;
+}
+
+export function onSessionChange(cb: (session: Session | null) => void): () => void {
+  if (!supabase) return () => undefined;
+  const { data } = supabase.auth.onAuthStateChange((_event, session) => cb(session));
+  return () => data.subscription.unsubscribe();
+}
+
+/** Sends a 6-digit OTP by SMS. `phone` is E.164 (+91XXXXXXXXXX). */
+export async function sendOtp(phone: string): Promise<void> {
+  const { error } = await db().auth.signInWithOtp({ phone, options: { channel: 'sms' } });
+  if (error) raise(error);
+}
+
+export async function verifyOtp(phone: string, token: string): Promise<void> {
+  const { error } = await db().auth.verifyOtp({ phone, token, type: 'sms' });
+  if (error) raise(error);
+}
+
+export async function signOut(): Promise<void> {
+  if (!supabase) return;
+  await supabase.auth.signOut({ scope: 'local' });
+}
+
+// ---------------- profile and onboarding ----------------
+export async function fetchProfileStatus(): Promise<ProfileStatus> {
+  const { data, error } = await db().rpc('my_profile_status');
+  if (error) raise(error);
+  return data as ProfileStatus;
+}
+
+export async function fetchProfile(): Promise<Profile> {
+  const me = await uid();
+  const client = db();
+  const [profile, cats, cv, age, referral] = await Promise.all([
+    client.from('candidate_profiles').select('*').eq('user_id', me).single(),
+    client.from('candidate_preferred_categories').select('category_id').eq('candidate_id', me),
+    client
+      .from('candidate_files')
+      .select('id, original_name, size_bytes, storage_path, created_at')
+      .eq('candidate_id', me)
+      .eq('status', 'active')
+      .maybeSingle(),
+    client
+      .from('consents')
+      .select('granted')
+      .eq('user_id', me)
+      .eq('purpose', 'age_18_plus')
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+    client.from('referral_attributions').select('referrer_id').eq('referee_id', me).maybeSingle(),
+  ]);
+  for (const r of [profile, cats, cv, age, referral]) if (r.error) raise(r.error);
+  return {
+    ...(profile.data as Omit<
+      Profile,
+      'preferred_category_ids' | 'age_confirmed' | 'cv' | 'referral'
+    >),
+    preferred_category_ids: (cats.data ?? []).map((c: { category_id: string }) => c.category_id),
+    age_confirmed: (age.data as { granted: boolean } | null)?.granted === true,
+    cv: (cv.data as CvFile | null) ?? null,
+    // The referrer's name is shown once, right after applying the code; afterwards only "referred".
+    referral: referral.data ? { referrer_first_name: null } : null,
+  };
+}
+
+export async function updateProfile(patch: ProfilePatch): Promise<void> {
+  const me = await uid();
+  const { error } = await db().from('candidate_profiles').update(patch).eq('user_id', me);
+  if (error) raise(error);
+}
+
+export async function setPreferredCategories(ids: string[]): Promise<void> {
+  const { error } = await db().rpc('set_preferred_categories', { p_category_ids: ids });
+  if (error) raise(error);
+}
+
+export async function confirmAge(confirmed: boolean): Promise<void> {
+  const { error } = await db().rpc('confirm_age_18_plus', { p_confirmed: confirmed });
+  if (error) raise(error);
+}
+
+export async function applyReferralCode(code: string): Promise<ReferralResult> {
+  const { data, error } = await db().rpc('apply_referral_code', { p_code: code });
+  if (error) raise(error);
+  return data as ReferralResult;
+}
+
+export async function completeOnboarding(): Promise<{ referral_code: string }> {
+  const { data, error } = await db().rpc('complete_onboarding');
+  if (error) raise(error);
+  return data as { referral_code: string };
+}
+
+export async function setPreferredLanguage(locale: 'en' | 'te'): Promise<void> {
+  const me = await uid();
+  const { error } = await db()
+    .from('profiles')
+    .update({ preferred_language: locale })
+    .eq('user_id', me);
+  if (error) raise(error);
+}
+
+// ---------------- reference data ----------------
+export async function fetchReferenceData(): Promise<ReferenceData> {
+  const client = db();
+  const [cities, localities, sectors, categories, options, settings] = await Promise.all([
+    client
+      .from('cities')
+      .select('id, name_en, name_te, state, district')
+      .eq('is_launch_city', true),
+    client
+      .from('localities')
+      .select('id, name_en, name_te, pincode')
+      .order('sort_order')
+      .order('name_en'),
+    client.from('sectors').select('id, slug, label_en, label_te').order('sort_order'),
+    client
+      .from('job_categories')
+      .select('id, slug, sector_id, label_en, label_te')
+      .order('sort_order'),
+    client.from('taxonomy_options').select('kind, code, label_en, label_te').order('sort_order'),
+    client
+      .from('app_settings')
+      .select('key, value')
+      .in('key', ['cv.max_bytes', 'otp.resend_cooldown_seconds']),
+  ]);
+  for (const r of [cities, localities, sectors, categories, options, settings])
+    if (r.error) raise(r.error);
+  const byKind = {
+    education: [],
+    education_stream: [],
+    experience_band: [],
+    availability: [],
+    shift: [],
+    employment_type: [],
+    skill: [],
+  } as ReferenceData['options'];
+  for (const o of (options.data ?? []) as (Option & { kind: string })[]) {
+    if (o.kind in byKind) byKind[o.kind as keyof typeof byKind].push(o);
+  }
+  const setting = (key: string, fallback: number) => {
+    const v = (settings.data ?? []).find((s: { key: string }) => s.key === key)?.value;
+    return typeof v === 'number' ? v : fallback;
+  };
+  return {
+    city: ((cities.data ?? [])[0] as City | undefined) ?? null,
+    localities: (localities.data ?? []) as Locality[],
+    sectors: (sectors.data ?? []) as Sector[],
+    categories: (categories.data ?? []) as Category[],
+    options: byKind,
+    settings: {
+      cvMaxBytes: setting('cv.max_bytes', 5 * 1024 * 1024),
+      otpResendSeconds: setting('otp.resend_cooldown_seconds', 30),
+    },
+  };
+}
+
+// ---------------- CV (private bucket `candidate-files`) ----------------
+export type PickedFile = { uri: string; name: string; mimeType: string; sizeBytes: number };
+
+/**
+ * Uploads a CV with progress straight to private storage under {uid}/{fileId}.{ext}, then asks the
+ * database to activate it (which checks the object exists and retires the previous CV).
+ */
+export async function uploadCv(
+  file: PickedFile,
+  extension: string,
+  onProgress: (fraction: number) => void,
+): Promise<void> {
+  if (!publicConfig.configured) throw new ApiError('not_configured');
+  const client = db();
+  const { data } = await client.auth.getSession();
+  const session = data.session;
+  if (!session) throw new ApiError('signed_out');
+  const id = randomUUID();
+  const path = `${session.user.id}/${id}.${extension}`;
+  const insert = await client.from('candidate_files').insert({
+    id,
+    candidate_id: session.user.id,
+    storage_path: path,
+    original_name: file.name.slice(0, 200),
+    mime: file.mimeType,
+    size_bytes: file.sizeBytes,
+  });
+  if (insert.error) raise(insert.error);
+
+  const task = new File(file.uri).createUploadTask(
+    `${publicConfig.supabaseUrl}/storage/v1/object/candidate-files/${path}`,
+    {
+      httpMethod: 'POST',
+      uploadType: UploadType.BINARY_CONTENT,
+      mimeType: file.mimeType,
+      headers: {
+        authorization: `Bearer ${session.access_token}`,
+        apikey: publicConfig.supabaseKey,
+        'content-type': file.mimeType,
+        'x-upsert': 'false',
+      },
+      onProgress: ({ bytesSent, totalBytes }) => {
+        if (totalBytes > 0) onProgress(Math.min(1, bytesSent / totalBytes));
+      },
+    },
+  );
+  let result;
+  try {
+    result = await task.uploadAsync();
+  } catch {
+    throw new ApiError('network');
+  } finally {
+    task.release();
+  }
+  if (result.status < 200 || result.status >= 300) {
+    throw new ApiError(result.status === 413 ? 'file_too_large' : 'upload_failed');
+  }
+  const { error } = await client.rpc('activate_cv', { p_file_id: id });
+  if (error) raise(error);
+}
+
+/** Opens the candidate's own CV through a 60-second signed URL (never a public link). */
+export async function openCv(cv: CvFile): Promise<void> {
+  const { data, error } = await db()
+    .storage.from('candidate-files')
+    .createSignedUrl(cv.storage_path, 60);
+  if (error || !data) raise(error ?? { message: 'unknown' });
+  await WebBrowser.openBrowserAsync(data.signedUrl);
+}
+
+/**
+ * Removes the CV from the profile. The stored object is deleted too unless an application still
+ * uses it (storage policy, D-11) — then it stays for that employer only.
+ */
+export async function removeCv(cv: CvFile): Promise<void> {
+  const client = db();
+  const { error } = await client
+    .from('candidate_files')
+    .update({ status: 'deleted', deleted_at: new Date().toISOString() })
+    .eq('id', cv.id);
+  if (error) raise(error);
+  await client.storage.from('candidate-files').remove([cv.storage_path]);
+}
+
+// ---------------- analytics (fire and forget) ----------------
+export type TrackedEvent =
+  | 'onboarding_started'
+  | 'otp_verified'
+  | 'onboarding_step_completed'
+  | 'onboarding_completed'
+  | 'profile_updated'
+  | 'cv_uploaded'
+  | 'referral_code_applied'
+  | 'language_changed';
+
+export function track(
+  event: TrackedEvent,
+  props: Record<string, string | number | boolean> = {},
+): void {
+  if (!supabase) return;
+  void supabase.rpc('track_event', { p_event: event, p_props: props, p_app_version: '0.1.0' }).then(
+    () => undefined,
+    () => undefined,
+  );
+}

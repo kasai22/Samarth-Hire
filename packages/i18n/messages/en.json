@@ -171,5 +171,187 @@
     "skipToContent": "Skip to main content",
     "navOpen": "Open menu",
     "language": "Language"
+  },
+  "welcome": {
+    "title": "Find work. Build your future.",
+    "body": "Discover opportunities near you across healthcare, retail, hospitality, logistics and more.",
+    "getStarted": "Get Started"
+  },
+  "auth": {
+    "phone": {
+      "title": "Enter your mobile number",
+      "subtitle": "We'll send you a 6-digit code by SMS to confirm it's you.",
+      "label": "Mobile number",
+      "helper": "10 digits, without 0 or +91",
+      "sendOtp": "Send OTP",
+      "consent": "By continuing, you agree to Samarth's terms and privacy notice."
+    },
+    "otp": {
+      "title": "Enter the code",
+      "subtitle": "We sent a 6-digit code to {phone}.",
+      "label": "6-digit code",
+      "verify": "Verify",
+      "changeNumber": "Change number",
+      "resendIn": "Resend code in {seconds} s",
+      "resend": "Resend OTP",
+      "resent": "A new code has been sent."
+    }
+  },
+  "forms": {
+    "optional": "optional",
+    "search": "Search",
+    "noMatches": "Nothing matches. Try another word.",
+    "close": "Close",
+    "done": "Done",
+    "chosenOfMax": "{count} of {max} chosen",
+    "stepOf": "Step {current} of {total}"
+  },
+  "onboarding": {
+    "personal": {
+      "title": "About you",
+      "subtitle": "Employers see your name when you apply.",
+      "short": "About you",
+      "fullName": "Full name",
+      "fullNameHelper": "As on your ID card",
+      "adult": "I am 18 years or older",
+      "adultRequired": "You must be 18 or older to use Samarth."
+    },
+    "location": {
+      "title": "Where do you live?",
+      "subtitle": "We use this to show jobs near you.",
+      "short": "Location",
+      "state": "State",
+      "district": "District",
+      "city": "City",
+      "locality": "Locality",
+      "localityPlaceholder": "Choose your area",
+      "pincode": "PIN code",
+      "pincodeHelper": "Filled in from your area. Change it if it's different.",
+      "launchNote": "Samarth is available in Visakhapatnam first. More cities are coming.",
+      "noCity": "No city is open yet. Please try again later."
+    },
+    "education": {
+      "title": "Your education",
+      "subtitle": "Choose the highest class or course you completed.",
+      "short": "Education",
+      "highest": "Highest qualification",
+      "stream": "Stream or trade",
+      "streamPlaceholder": "Choose a stream",
+      "institution": "School, college or institute"
+    },
+    "preferences": {
+      "title": "What work do you want?",
+      "subtitle": "We'll recommend jobs that match.",
+      "short": "Job preferences",
+      "categories": "Job categories",
+      "categoriesPlaceholder": "Choose up to 5",
+      "role": "Preferred job role",
+      "rolePlaceholder": "For example: Delivery executive",
+      "employmentType": "Type of job",
+      "areas": "Where do you want to work?",
+      "areasPlaceholder": "Choose up to 5 areas"
+    },
+    "experience": {
+      "title": "Work experience",
+      "subtitle": "Freshers are welcome. You can skip past jobs.",
+      "short": "Experience",
+      "kind": "Experience",
+      "fresher": "Fresher",
+      "fresherHint": "Looking for my first job",
+      "experienced": "Experienced",
+      "experiencedHint": "I have worked before",
+      "band": "How long have you worked?",
+      "years": "Total years of experience",
+      "yearsInvalid": "Enter years between 0 and 60.",
+      "previousTitle": "Last job title",
+      "previousTitlePlaceholder": "For example: Store helper",
+      "previousIndustry": "Last industry",
+      "previousIndustryPlaceholder": "Choose an industry",
+      "skills": "Skills",
+      "skillsHelper": "Choose what you can do. This helps employers find a good match."
+    },
+    "salary": {
+      "title": "Pay and availability",
+      "subtitle": "Tell employers when you can start.",
+      "short": "Pay and availability",
+      "expected": "Expected salary",
+      "expectedHelper": "Leave empty if you're not sure.",
+      "frequency": "Paid per",
+      "per": {
+        "month": "Month",
+        "week": "Week",
+        "day": "Day"
+      },
+      "availability": "When can you start?",
+      "joiningDate": "Joining date",
+      "dateFormat": "Use the format DD/MM/YYYY.",
+      "shifts": "Preferred shifts"
+    },
+    "cv": {
+      "title": "Add your CV",
+      "subtitle": "A CV is optional. You can apply without one.",
+      "short": "CV",
+      "private": "Your CV is private",
+      "optional": "Only employers you apply to can see it.",
+      "dropzone": "PDF or Word file, up to {max} MB",
+      "choose": "Choose file",
+      "uploading": "Uploading your CV",
+      "view": "View CV",
+      "replace": "Replace CV",
+      "remove": "Remove CV",
+      "removeNote": "Employers you already applied to keep the CV you sent them.",
+      "skip": "Skip for now"
+    },
+    "referral": {
+      "title": "Did a friend invite you?",
+      "subtitle": "Enter their referral code. This is optional.",
+      "short": "Referral",
+      "code": "Referral code",
+      "helper": "7 letters and numbers, for example K7M2Q9P",
+      "apply": "Apply code",
+      "applied": "Referral code added",
+      "appliedBy": "Referred by {name}",
+      "skip": "Skip",
+      "errors": {
+        "invalid_referral_code": "This code doesn't exist. Check it with your friend.",
+        "self_referral": "You can't use your own code.",
+        "already_referred": "You've already added a referral code.",
+        "referral_window_closed": "Referral codes can only be added by new members while setting up their profile.",
+        "rate_limited": "Too many tries. Please try again in an hour."
+      }
+    },
+    "review": {
+      "title": "Check your profile",
+      "subtitle": "Make sure everything is right. You can change it later too.",
+      "edit": "Edit",
+      "notAdded": "Not added",
+      "mobile": "Mobile number",
+      "age": "Age",
+      "ageYes": "18 or older",
+      "finish": "Finish",
+      "incomplete": "Some required details are missing. Please complete them."
+    },
+    "done": {
+      "title": "You're all set!",
+      "body": "Your profile is ready. Start exploring jobs near you.",
+      "cta": "Explore jobs"
+    }
+  },
+  "errors": {
+    "network": "No internet connection. Check your data or Wi-Fi and try again.",
+    "rate_limited": "Too many tries. Please wait a few minutes and try again.",
+    "otp_invalid": "That code is wrong or has expired. Check the SMS or request a new code.",
+    "sms_failed": "We couldn't send the SMS right now. Please try again in a minute.",
+    "not_configured": "Sign-in is not set up in this version of the app yet.",
+    "signed_out": "You've been signed out. Please sign in again.",
+    "not_a_candidate": "This number belongs to an employer or staff account. Use a different number.",
+    "profile_incomplete": "Some required details are missing. Please complete them.",
+    "file_too_large": "This file is too large. Choose a smaller file.",
+    "upload_failed": "The upload didn't finish. Please try again.",
+    "file_not_uploaded": "The upload didn't finish. Please try again.",
+    "file_not_found": "We couldn't find that file. Please upload it again.",
+    "too_many_categories": "Choose up to 5 categories.",
+    "unknown_category": "One of the categories is no longer available. Please choose again.",
+    "unknown": "Something went wrong. Your information is safe. Please try again."
   }
 }

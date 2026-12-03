@@ -41,18 +41,21 @@ function fill(
   return out;
 }
 
+/** Overlays a (possibly partial) translation on the English catalog, reporting each fallback. */
+export function withEnglishFallback(
+  translation: unknown,
+  onMissing: (key: string) => void = () => {},
+): Messages {
+  return fill(en, translation as Record<string, unknown>, '', onMissing) as Messages;
+}
+
 /**
  * Messages for a locale, with English fallback for any untranslated key.
  * `onMissing` lets apps log missing keys for correction (PRD §19 "log missing localization key").
  */
 export function getMessages(locale: Locale, onMissing: (key: string) => void = () => {}): Messages {
   if (locale === 'en') return en;
-  return fill(
-    en,
-    te as TeMessages as unknown as Record<string, unknown>,
-    '',
-    onMissing,
-  ) as Messages;
+  return withEnglishFallback(te as TeMessages, onMissing);
 }
 
 export { en as englishMessages };

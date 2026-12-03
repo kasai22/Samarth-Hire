@@ -6,9 +6,9 @@
 --  * Prices are the PRD's proposed pilot hypotheses, exclusive of 18% GST (D-07), configurable by admin.
 
 -- ---------------- geography ----------------
-insert into public.cities (slug, name_en, state, is_active, is_launch_city)
-values ('visakhapatnam', 'Visakhapatnam', 'Andhra Pradesh', true, true)
-on conflict (slug) do nothing;
+insert into public.cities (slug, name_en, state, district, is_active, is_launch_city)
+values ('visakhapatnam', 'Visakhapatnam', 'Andhra Pradesh', 'Visakhapatnam', true, true)
+on conflict (slug) do update set district = excluded.district;
 
 insert into public.localities (city_id, name_en, pincode, sort_order)
 select c.id, l.name, l.pin, l.ord
@@ -92,7 +92,7 @@ on conflict (slug) do nothing;
 insert into public.taxonomy_options (kind, code, label_en, sort_order, meta) values
   ('education', 'none', 'No formal schooling', 10, '{"rank":0}'),
   ('education', 'class_10', '10th', 20, '{"rank":1}'),
-  ('education', 'class_12', '12th', 30, '{"rank":2}'),
+  ('education', 'class_12', 'Intermediate (12th)', 30, '{"rank":2}'),
   ('education', 'iti', 'ITI', 40, '{"rank":2}'),
   ('education', 'diploma', 'Diploma', 50, '{"rank":3}'),
   ('education', 'graduate', 'Graduate', 60, '{"rank":4}'),
@@ -164,7 +164,18 @@ insert into public.taxonomy_options (kind, code, label_en, sort_order, meta) val
   ('moderation_reason', 'misleading_pay', 'Misleading pay', 40, '{}'),
   ('moderation_reason', 'discriminatory', 'Discriminatory content', 50, '{}'),
   ('moderation_reason', 'duplicate', 'Duplicate', 60, '{}'),
-  ('moderation_reason', 'policy_violation', 'Other policy violation', 70, '{}')
+  ('moderation_reason', 'policy_violation', 'Other policy violation', 70, '{}'),
+  -- Education stream / trade ("education category" in the employee brief).
+  ('education_stream', 'general', 'General / no stream', 10, '{}'),
+  ('education_stream', 'science', 'Science (MPC / BiPC)', 20, '{}'),
+  ('education_stream', 'commerce', 'Commerce (CEC / MEC)', 30, '{}'),
+  ('education_stream', 'arts', 'Arts / Humanities', 40, '{}'),
+  ('education_stream', 'iti_trade', 'ITI trade (electrician, fitter…)', 50, '{}'),
+  ('education_stream', 'engineering', 'Engineering / Polytechnic', 60, '{}'),
+  ('education_stream', 'health_nursing', 'Health / Nursing / Pharmacy', 70, '{}'),
+  ('education_stream', 'computers', 'Computers / IT', 80, '{}'),
+  ('education_stream', 'hotel_management', 'Hotel management / Catering', 90, '{}'),
+  ('education_stream', 'other', 'Other', 100, '{}')
 on conflict (kind, code) do nothing;
 
 -- ---------------- posting packages (PRD §10.4) ----------------

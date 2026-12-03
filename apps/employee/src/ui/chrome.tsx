@@ -4,7 +4,8 @@ import type { IconName } from '@samarth/design-tokens';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { StatusBar } from 'expo-status-bar';
 import type { ReactNode } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Image } from 'expo-image';
+import { KeyboardAvoidingView, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 
@@ -134,5 +135,130 @@ export function Screen({ children }: { children: ReactNode }) {
     >
       {children}
     </ScrollView>
+  );
+}
+
+/** Brand lockup (D-71): the confirmed logo on the cream canvas. Aspect ratio of the source file. */
+export function BrandLockup({ width = 280 }: { width?: number }) {
+  const t = useTranslations('common');
+  return (
+    <Image
+      source={require('../../assets/images/samarth-logo-lockup.png')}
+      accessibilityLabel={`${t('appName')}. ${t('tagline')}`}
+      contentFit="contain"
+      style={{ width, height: width / 2 }}
+    />
+  );
+}
+
+/** Screen 1: splash shown while the session and profile state load. */
+export function BrandSplash() {
+  const { color } = useTheme();
+  return (
+    <View
+      testID="brand-splash"
+      style={{
+        flex: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: color.surfaceCanvas,
+      }}
+    >
+      <StatusBar style="dark" />
+      <BrandLockup width={300} />
+    </View>
+  );
+}
+
+/**
+ * Full-screen form layout for sign-in and onboarding: back button, optional progress, title,
+ * scrolling body and a sticky footer for the primary action (one per screen).
+ */
+export function FormScreen({
+  title,
+  subtitle,
+  onBack,
+  progress,
+  children,
+  footer,
+}: {
+  title: string;
+  subtitle?: string;
+  onBack?: () => void;
+  progress?: ReactNode;
+  children: ReactNode;
+  footer?: ReactNode;
+}) {
+  const { name, color, space, size } = useTheme();
+  const insets = useSafeAreaInsets();
+  const t = useTranslations('common.actions');
+  return (
+    <KeyboardAvoidingView
+      behavior="height"
+      style={{ flex: 1, backgroundColor: color.surfaceCanvas }}
+    >
+      <StatusBar style={name === 'dark' ? 'light' : 'dark'} />
+      <View
+        style={{
+          paddingTop: insets.top,
+          paddingHorizontal: space[2],
+          minHeight: size.appbarH + insets.top,
+          flexDirection: 'row',
+          alignItems: 'center',
+        }}
+      >
+        {onBack ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('back')}
+            onPress={onBack}
+            style={{
+              width: size.touchMin,
+              height: size.touchMin,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Icon name="arrow-left" color={color.ink} />
+          </Pressable>
+        ) : null}
+      </View>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{
+          paddingHorizontal: space[4],
+          paddingBottom: space[6],
+          gap: space[5],
+        }}
+      >
+        {progress}
+        <View style={{ gap: space[2] }}>
+          <Text variant="h1" accessibilityRole="header">
+            {title}
+          </Text>
+          {subtitle ? (
+            <Text variant="body" tone="inkMuted">
+              {subtitle}
+            </Text>
+          ) : null}
+        </View>
+        {children}
+      </ScrollView>
+      {footer ? (
+        <View
+          style={{
+            paddingHorizontal: space[4],
+            paddingTop: space[3],
+            paddingBottom: insets.bottom + space[3],
+            gap: space[2],
+            backgroundColor: color.surface,
+            borderTopWidth: 1,
+            borderTopColor: color.border,
+          }}
+        >
+          {footer}
+        </View>
+      ) : null}
+    </KeyboardAvoidingView>
   );
 }

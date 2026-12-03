@@ -1,175 +1,357 @@
 {
   "common": {
-    "appName": null,
-    "tagline": null,
+    "appName": "సమర్థ్",
+    "tagline": "పని. అవకాశం. ప్రగతి.",
     "languageName": {
       "en": "English",
       "te": "తెలుగు"
     },
     "actions": {
-      "continue": null,
-      "retry": null,
-      "cancel": null,
-      "close": null,
-      "back": null,
-      "saveChanges": null,
-      "signOut": null,
-      "signIn": null
+      "continue": "కొనసాగించండి",
+      "retry": "మళ్ళీ ప్రయత్నించండి",
+      "cancel": "రద్దు చేయండి",
+      "close": "మూసివేయండి",
+      "back": "వెనుకకు",
+      "saveChanges": "మార్పులు సేవ్ చేయండి",
+      "signOut": "సైన్ అవుట్",
+      "signIn": "సైన్ ఇన్"
     },
     "states": {
-      "loading": null,
-      "offlineTitle": null,
-      "offlineBody": null,
-      "errorTitle": null,
-      "errorBody": null,
-      "notFoundTitle": null,
-      "notFoundBody": null
+      "loading": "లోడ్ అవుతోంది…",
+      "offlineTitle": "మీరు ఆఫ్‌లైన్‌లో ఉన్నారు",
+      "offlineBody": "మీ మొబైల్ డేటా లేదా Wi-Fi చూడండి. మీరు తిరిగి ఆన్‌లైన్‌కి వచ్చినప్పుడు మేము రిఫ్రెష్ చేస్తాం.",
+      "errorTitle": "ఏదో పొరపాటు జరిగింది",
+      "errorBody": "దీన్ని లోడ్ చేయలేకపోయాం. మీ సమాచారం సురక్షితంగా ఉంది. దయచేసి మళ్ళీ ప్రయత్నించండి.",
+      "notFoundTitle": "పేజీ కనబడలేదు",
+      "notFoundBody": "ఈ పేజీ లేదు లేదా వేరే చోటికి మారింది."
     },
-    "salaryNotDisclosed": null
+    "salaryNotDisclosed": "జీతం వెల్లడించలేదు"
   },
   "validation": {
-    "required": null,
-    "tooLong": null,
-    "tooShort": null,
-    "invalidMobile": null,
-    "invalidEmail": null,
-    "weakPassword": null,
-    "invalidOption": null,
-    "positiveInteger": null,
-    "salaryRange": null,
-    "salaryRequired": null,
-    "deadlinePast": null,
-    "invalidDate": null,
-    "pincode": null,
-    "atLeastOne": null,
-    "fileType": null,
-    "fileSize": null,
-    "prohibitedContent": null,
-    "noteRequired": null
+    "required": "ఈ వివరం తప్పనిసరి.",
+    "tooLong": "ఇది చాలా పొడవుగా ఉంది. దయచేసి తగ్గించండి.",
+    "tooShort": "ఇది చాలా చిన్నదిగా ఉంది. కొంచెం ఎక్కువ రాయండి.",
+    "invalidMobile": "10 అంకెల మొబైల్ నంబర్ నమోదు చేయండి.",
+    "invalidEmail": "name@company.com లాంటి ఈమెయిల్ చిరునామా నమోదు చేయండి.",
+    "weakPassword": "అక్షరాలు, అంకెలతో కనీసం 10 అక్షరాలు వాడండి.",
+    "invalidOption": "జాబితా నుండి ఒకటి ఎంచుకోండి.",
+    "positiveInteger": "1 లేదా అంతకంటే ఎక్కువ పూర్ణ సంఖ్య నమోదు చేయండి.",
+    "salaryRange": "గరిష్ఠ జీతం కనీస జీతానికి సమానంగా లేదా ఎక్కువగా ఉండాలి.",
+    "salaryRequired": "జీతం నమోదు చేయండి, లేదా చూపించకూడదని నిర్ధారించండి.",
+    "deadlinePast": "ఈరోజు లేదా తర్వాతి తేదీని ఎంచుకోండి.",
+    "invalidDate": "సరైన తేదీ నమోదు చేయండి.",
+    "pincode": "6 అంకెల పిన్ కోడ్ నమోదు చేయండి.",
+    "atLeastOne": "కనీసం ఒకటి ఎంచుకోండి.",
+    "fileType": "PDF లేదా Word ఫైల్ వాడండి.",
+    "fileSize": "ఈ ఫైల్ చాలా పెద్దది. 5 MB కంటే చిన్న ఫైల్ వాడండి.",
+    "prohibitedContent": "ఉద్యోగ ప్రకటనలు అభ్యర్థుల నుండి డబ్బు అడగకూడదు. ఫీజు లేదా డిపాజిట్ అభ్యర్థనను తీసివేయండి.",
+    "noteRequired": "మార్పుకు కారణం చిన్నగా రాయండి."
   },
   "status": {
     "application": {
-      "applied": null,
-      "shortlisted": null,
-      "contacted": null,
-      "interview_scheduled": null,
-      "selected": null,
-      "rejected": null,
-      "rejectedCandidate": null
+      "applied": "దరఖాస్తు చేశారు",
+      "shortlisted": "షార్ట్‌లిస్ట్ అయ్యారు",
+      "contacted": "సంప్రదించారు",
+      "interview_scheduled": "ఇంటర్వ్యూ ఖరారైంది",
+      "selected": "ఎంపికయ్యారు",
+      "rejected": "తిరస్కరించారు",
+      "rejectedCandidate": "ఎంపిక కాలేదు"
     },
     "job": {
-      "draft": null,
-      "payment_pending": null,
-      "active": null,
-      "paused": null,
-      "closed": null,
-      "expired": null,
-      "suspended": null,
-      "removed": null
+      "draft": "డ్రాఫ్ట్",
+      "payment_pending": "చెల్లింపు కోసం వేచి ఉంది",
+      "active": "లైవ్",
+      "paused": "నిలిపివేశారు",
+      "closed": "మూసివేశారు",
+      "expired": "గడువు ముగిసింది",
+      "suspended": "సమర్థ్ దాచింది",
+      "removed": "తొలగించారు"
     }
   },
   "employee": {
     "language": {
-      "title": null,
-      "body": null
+      "title": "మీ భాషను ఎంచుకోండి",
+      "body": "దీన్ని తర్వాత సెట్టింగ్స్‌లో మార్చుకోవచ్చు."
     },
     "tabs": {
-      "home": null,
-      "findJobs": null,
-      "myApplications": null,
-      "myProfile": null
+      "home": "హోమ్",
+      "findJobs": "ఉద్యోగాలు వెతకండి",
+      "myApplications": "నా దరఖాస్తులు",
+      "myProfile": "నా ప్రొఫైల్"
     },
     "home": {
-      "title": null,
-      "body": null,
-      "findJobs": null
+      "title": "మీ దగ్గర్లో పని వెతకండి",
+      "body": "విశాఖపట్నం అంతటా డెలివరీ, షాపులు, సెక్యూరిటీ, హౌస్‌కీపింగ్ మరియు మరిన్ని ఉద్యోగాలు.",
+      "findJobs": "ఉద్యోగాలు వెతకండి"
     },
     "jobs": {
-      "title": null,
-      "emptyTitle": null,
-      "emptyBody": null
+      "title": "విశాఖపట్నంలో ఉద్యోగాలు",
+      "emptyTitle": "ఇంకా చూపించడానికి ఉద్యోగాలు లేవు",
+      "emptyBody": "ప్రతిరోజూ కొత్త ఉద్యోగాలు వస్తాయి. త్వరలో మళ్ళీ చూడండి."
     },
     "applications": {
-      "title": null,
-      "emptyTitle": null,
-      "emptyBody": null,
-      "browseJobs": null
+      "title": "నా దరఖాస్తులు",
+      "emptyTitle": "ఇంకా దరఖాస్తులు లేవు",
+      "emptyBody": "మీరు ఉద్యోగానికి దరఖాస్తు చేసినప్పుడు, దాని పురోగతిని ఇక్కడ చూడవచ్చు.",
+      "browseJobs": "ఉద్యోగాలు చూడండి"
     },
     "saved": {
-      "title": null,
-      "emptyTitle": null,
-      "emptyBody": null
+      "title": "సేవ్ చేసిన ఉద్యోగాలు",
+      "emptyTitle": "సేవ్ చేసిన ఉద్యోగాలు లేవు",
+      "emptyBody": "మీకు నచ్చిన ఉద్యోగాలను సేవ్ చేస్తే తర్వాత త్వరగా కనుగొనవచ్చు."
     },
     "profile": {
-      "title": null,
-      "guestTitle": null,
-      "guestBody": null,
-      "language": null,
-      "signedIn": null,
-      "version": null
+      "title": "నా ప్రొఫైల్",
+      "guestTitle": "మీ ప్రొఫైల్ తయారు చేయడానికి సైన్ ఇన్ చేయండి",
+      "guestBody": "మీ మొబైల్ నంబర్ మాత్రమే చాలు. CV ఐచ్ఛికం.",
+      "language": "భాష",
+      "signedIn": "మీరు సైన్ ఇన్ అయ్యారు",
+      "version": "వెర్షన్ {version} · {environment}"
     }
   },
   "employer": {
     "nav": {
-      "dashboard": null,
-      "jobs": null,
-      "postJob": null,
-      "applicants": null,
-      "billing": null,
-      "company": null,
-      "candidateDatabase": null,
-      "account": null,
-      "support": null,
-      "soon": null
+      "dashboard": "డాష్‌బోర్డ్",
+      "jobs": "ఉద్యోగాలు",
+      "postJob": "ఉద్యోగం పోస్ట్ చేయండి",
+      "applicants": "దరఖాస్తుదారులు",
+      "billing": "ప్లాన్‌లు & బిల్లింగ్",
+      "company": "కంపెనీ ప్రొఫైల్",
+      "candidateDatabase": "అభ్యర్థుల డేటాబేస్",
+      "account": "ఖాతా",
+      "support": "సహాయం & మద్దతు",
+      "soon": "త్వరలో"
     },
     "dashboard": {
-      "title": null,
-      "emptyTitle": null,
-      "emptyBody": null
+      "title": "డాష్‌బోర్డ్",
+      "emptyTitle": "మీ మొదటి ఉద్యోగాన్ని పోస్ట్ చేయండి",
+      "emptyBody": "విశాఖపట్నంలోని స్థానిక అభ్యర్థులను చేరుకోండి. డ్రాఫ్ట్ సేవ్ చేసి, సిద్ధమైనప్పుడు చెల్లించవచ్చు."
     },
     "candidateDatabase": {
-      "title": null,
-      "soonTitle": null,
-      "soonBody": null
+      "title": "అభ్యర్థుల డేటాబేస్",
+      "soonTitle": "అభ్యర్థుల శోధన — త్వరలో",
+      "soonBody": "ప్రస్తుతం మీ ఉద్యోగాలకు దరఖాస్తు చేసినవారిని మాత్రమే చూడగలరు. ఇతర అభ్యర్థులను వెతకడం ఇంకా అందుబాటులో లేదు."
     },
-    "brandSuffix": null,
+    "brandSuffix": "యజమానుల కోసం",
     "signIn": {
-      "title": null,
-      "body": null
+      "title": "యజమానుల కోసం సమర్థ్‌లో సైన్ ఇన్ చేయండి",
+      "body": "విశాఖపట్నంలో ఉద్యోగాలు పోస్ట్ చేసి దరఖాస్తుదారులను నిర్వహించండి."
     }
   },
   "admin": {
     "nav": {
-      "dashboard": null,
-      "candidates": null,
-      "employers": null,
-      "jobs": null,
-      "reports": null,
-      "orders": null,
-      "analytics": null,
-      "taxonomy": null,
-      "packages": null,
-      "content": null,
-      "admins": null,
-      "audit": null,
-      "dataRequests": null,
-      "groupOperate": null,
-      "groupConfigure": null
+      "dashboard": "డాష్‌బోర్డ్",
+      "candidates": "అభ్యర్థులు",
+      "employers": "యజమానులు",
+      "jobs": "ఉద్యోగాలు",
+      "reports": "ఫిర్యాదులు",
+      "orders": "ఆర్డర్లు & చెల్లింపులు",
+      "analytics": "విశ్లేషణలు",
+      "taxonomy": "వర్గీకరణ",
+      "packages": "ప్యాకేజీలు & ధరలు",
+      "content": "కంటెంట్",
+      "admins": "అడ్మిన్ వినియోగదారులు",
+      "audit": "ఆడిట్ లాగ్",
+      "dataRequests": "డేటా అభ్యర్థనలు",
+      "groupOperate": "నిర్వహణ",
+      "groupConfigure": "కాన్ఫిగరేషన్"
     },
     "dashboard": {
-      "title": null
+      "title": "సమీక్ష"
     },
     "signIn": {
-      "title": null,
-      "body": null
+      "title": "సమర్థ్ అడ్మిన్",
+      "body": "ఆహ్వానించబడిన సమర్థ్ సిబ్బందికి మాత్రమే. ప్రతి చర్య నమోదవుతుంది."
     },
-    "brandSuffix": null
+    "brandSuffix": "అడ్మిన్"
   },
   "shell": {
-    "comingInSlice": null,
-    "configRequired": null,
-    "skipToContent": null,
-    "navOpen": null,
-    "language": null
+    "comingInSlice": "ఈ స్క్రీన్ రాబోయే బిల్డ్ దశలో వస్తుంది.",
+    "configRequired": "ఈ వాతావరణంలో సైన్-ఇన్ ఇంకా సెటప్ కాలేదు.",
+    "skipToContent": "ప్రధాన కంటెంట్‌కు వెళ్ళండి",
+    "navOpen": "మెనూ తెరవండి",
+    "language": "భాష"
+  },
+  "welcome": {
+    "title": "పని వెతకండి. మీ భవిష్యత్తు నిర్మించుకోండి.",
+    "body": "ఆరోగ్య సంరక్షణ, రిటైల్, హాస్పిటాలిటీ, లాజిస్టిక్స్ మరియు మరిన్ని రంగాల్లో మీ దగ్గర్లోని అవకాశాలను కనుగొనండి.",
+    "getStarted": "ప్రారంభించండి"
+  },
+  "auth": {
+    "phone": {
+      "title": "మీ మొబైల్ నంబర్ నమోదు చేయండి",
+      "subtitle": "ఇది మీరేనని నిర్ధారించడానికి SMS ద్వారా 6 అంకెల కోడ్ పంపుతాం.",
+      "label": "మొబైల్ నంబర్",
+      "helper": "10 అంకెలు, 0 లేదా +91 లేకుండా",
+      "sendOtp": "OTP పంపండి",
+      "consent": "కొనసాగడం ద్వారా, మీరు సమర్థ్ నిబంధనలు మరియు గోప్యతా ప్రకటనకు అంగీకరిస్తున్నారు."
+    },
+    "otp": {
+      "title": "కోడ్ నమోదు చేయండి",
+      "subtitle": "{phone} కి 6 అంకెల కోడ్ పంపాం.",
+      "label": "6 అంకెల కోడ్",
+      "verify": "ధృవీకరించండి",
+      "changeNumber": "నంబర్ మార్చండి",
+      "resendIn": "{seconds} సెకన్లలో కోడ్ మళ్ళీ పంపవచ్చు",
+      "resend": "OTP మళ్ళీ పంపండి",
+      "resent": "కొత్త కోడ్ పంపాం."
+    }
+  },
+  "forms": {
+    "optional": "ఐచ్ఛికం",
+    "search": "వెతకండి",
+    "noMatches": "ఏదీ సరిపోలలేదు. వేరే పదం ప్రయత్నించండి.",
+    "close": "మూసివేయండి",
+    "done": "పూర్తయింది",
+    "chosenOfMax": "{max} లో {count} ఎంచుకున్నారు",
+    "stepOf": "దశ {current} / {total}"
+  },
+  "onboarding": {
+    "personal": {
+      "title": "మీ గురించి",
+      "subtitle": "మీరు దరఖాస్తు చేసినప్పుడు యజమానులు మీ పేరు చూస్తారు.",
+      "short": "మీ గురించి",
+      "fullName": "పూర్తి పేరు",
+      "fullNameHelper": "మీ ID కార్డులో ఉన్నట్లు",
+      "adult": "నా వయస్సు 18 సంవత్సరాలు లేదా అంతకంటే ఎక్కువ",
+      "adultRequired": "సమర్థ్ వాడటానికి మీ వయస్సు 18 లేదా అంతకంటే ఎక్కువ ఉండాలి."
+    },
+    "location": {
+      "title": "మీరు ఎక్కడ ఉంటారు?",
+      "subtitle": "మీ దగ్గర్లోని ఉద్యోగాలు చూపించడానికి దీన్ని వాడతాం.",
+      "short": "ప్రాంతం",
+      "state": "రాష్ట్రం",
+      "district": "జిల్లా",
+      "city": "నగరం",
+      "locality": "ప్రాంతం / కాలనీ",
+      "localityPlaceholder": "మీ ప్రాంతాన్ని ఎంచుకోండి",
+      "pincode": "పిన్ కోడ్",
+      "pincodeHelper": "మీ ప్రాంతం నుండి నింపాం. వేరుగా ఉంటే మార్చండి.",
+      "launchNote": "సమర్థ్ ముందుగా విశాఖపట్నంలో అందుబాటులో ఉంది. మరిన్ని నగరాలు త్వరలో.",
+      "noCity": "ఇంకా ఏ నగరమూ అందుబాటులో లేదు. దయచేసి తర్వాత ప్రయత్నించండి."
+    },
+    "education": {
+      "title": "మీ చదువు",
+      "subtitle": "మీరు పూర్తి చేసిన అత్యున్నత తరగతి లేదా కోర్సును ఎంచుకోండి.",
+      "short": "చదువు",
+      "highest": "అత్యున్నత విద్యార్హత",
+      "stream": "విభాగం లేదా ట్రేడ్",
+      "streamPlaceholder": "విభాగాన్ని ఎంచుకోండి",
+      "institution": "పాఠశాల, కళాశాల లేదా సంస్థ"
+    },
+    "preferences": {
+      "title": "మీకు ఎలాంటి పని కావాలి?",
+      "subtitle": "సరిపోయే ఉద్యోగాలను మేము సూచిస్తాం.",
+      "short": "ఉద్యోగ ప్రాధాన్యతలు",
+      "categories": "ఉద్యోగ వర్గాలు",
+      "categoriesPlaceholder": "5 వరకు ఎంచుకోండి",
+      "role": "ఇష్టమైన ఉద్యోగ పాత్ర",
+      "rolePlaceholder": "ఉదాహరణకు: డెలివరీ ఎగ్జిక్యూటివ్",
+      "employmentType": "ఉద్యోగ రకం",
+      "areas": "మీరు ఎక్కడ పని చేయాలనుకుంటున్నారు?",
+      "areasPlaceholder": "5 ప్రాంతాల వరకు ఎంచుకోండి"
+    },
+    "experience": {
+      "title": "పని అనుభవం",
+      "subtitle": "ఫ్రెషర్లకు స్వాగతం. గత ఉద్యోగాల వివరాలు దాటవేయవచ్చు.",
+      "short": "అనుభవం",
+      "kind": "అనుభవం",
+      "fresher": "ఫ్రెషర్",
+      "fresherHint": "నా మొదటి ఉద్యోగం కోసం చూస్తున్నాను",
+      "experienced": "అనుభవం ఉంది",
+      "experiencedHint": "నేను ఇంతకు ముందు పని చేశాను",
+      "band": "మీరు ఎంత కాలం పని చేశారు?",
+      "years": "మొత్తం అనుభవ సంవత్సరాలు",
+      "yearsInvalid": "0 నుండి 60 మధ్య సంవత్సరాలు నమోదు చేయండి.",
+      "previousTitle": "చివరి ఉద్యోగ పేరు",
+      "previousTitlePlaceholder": "ఉదాహరణకు: స్టోర్ హెల్పర్",
+      "previousIndustry": "చివరి పరిశ్రమ",
+      "previousIndustryPlaceholder": "పరిశ్రమను ఎంచుకోండి",
+      "skills": "నైపుణ్యాలు",
+      "skillsHelper": "మీరు చేయగలిగేవి ఎంచుకోండి. యజమానులు సరైన వ్యక్తిని కనుగొనడానికి ఇది సహాయపడుతుంది."
+    },
+    "salary": {
+      "title": "జీతం మరియు లభ్యత",
+      "subtitle": "మీరు ఎప్పుడు చేరగలరో యజమానులకు చెప్పండి.",
+      "short": "జీతం మరియు లభ్యత",
+      "expected": "ఆశించే జీతం",
+      "expectedHelper": "ఖచ్చితంగా తెలియకపోతే ఖాళీగా వదిలేయండి.",
+      "frequency": "చెల్లింపు ప్రతి",
+      "per": {
+        "month": "నెల",
+        "week": "వారం",
+        "day": "రోజు"
+      },
+      "availability": "మీరు ఎప్పుడు చేరగలరు?",
+      "joiningDate": "చేరే తేదీ",
+      "dateFormat": "DD/MM/YYYY ఫార్మాట్ వాడండి.",
+      "shifts": "ఇష్టమైన షిఫ్టులు"
+    },
+    "cv": {
+      "title": "మీ CV జోడించండి",
+      "subtitle": "CV ఐచ్ఛికం. CV లేకుండానే దరఖాస్తు చేయవచ్చు.",
+      "short": "CV",
+      "private": "మీ CV ప్రైవేట్‌గా ఉంటుంది",
+      "optional": "మీరు దరఖాస్తు చేసిన యజమానులు మాత్రమే చూడగలరు.",
+      "dropzone": "PDF లేదా Word ఫైల్, {max} MB వరకు",
+      "choose": "ఫైల్ ఎంచుకోండి",
+      "uploading": "మీ CV అప్‌లోడ్ అవుతోంది",
+      "view": "CV చూడండి",
+      "replace": "CV మార్చండి",
+      "remove": "CV తీసివేయండి",
+      "removeNote": "మీరు ఇప్పటికే దరఖాస్తు చేసిన యజమానుల దగ్గర మీరు పంపిన CV ఉంటుంది.",
+      "skip": "ప్రస్తుతానికి దాటవేయండి"
+    },
+    "referral": {
+      "title": "స్నేహితులు మిమ్మల్ని ఆహ్వానించారా?",
+      "subtitle": "వారి రిఫరల్ కోడ్ నమోదు చేయండి. ఇది ఐచ్ఛికం.",
+      "short": "రిఫరల్",
+      "code": "రిఫరల్ కోడ్",
+      "helper": "7 అక్షరాలు మరియు అంకెలు, ఉదాహరణకు K7M2Q9P",
+      "apply": "కోడ్ వర్తింపజేయండి",
+      "applied": "రిఫరల్ కోడ్ జోడించబడింది",
+      "appliedBy": "{name} మిమ్మల్ని రిఫర్ చేశారు",
+      "skip": "దాటవేయండి",
+      "errors": {
+        "invalid_referral_code": "ఈ కోడ్ లేదు. మీ స్నేహితునితో సరిచూసుకోండి.",
+        "self_referral": "మీ స్వంత కోడ్ వాడలేరు.",
+        "already_referred": "మీరు ఇప్పటికే రిఫరల్ కోడ్ జోడించారు.",
+        "referral_window_closed": "కొత్త సభ్యులు ప్రొఫైల్ సెటప్ చేసేటప్పుడు మాత్రమే రిఫరల్ కోడ్ జోడించగలరు.",
+        "rate_limited": "చాలా సార్లు ప్రయత్నించారు. దయచేసి గంట తర్వాత ప్రయత్నించండి."
+      }
+    },
+    "review": {
+      "title": "మీ ప్రొఫైల్ సరిచూసుకోండి",
+      "subtitle": "అన్నీ సరిగ్గా ఉన్నాయో చూడండి. తర్వాత కూడా మార్చుకోవచ్చు.",
+      "edit": "మార్చండి",
+      "notAdded": "జోడించలేదు",
+      "mobile": "మొబైల్ నంబర్",
+      "age": "వయస్సు",
+      "ageYes": "18 లేదా అంతకంటే ఎక్కువ",
+      "finish": "పూర్తి చేయండి",
+      "incomplete": "కొన్ని తప్పనిసరి వివరాలు లేవు. దయచేసి పూర్తి చేయండి."
+    },
+    "done": {
+      "title": "అంతా సిద్ధం!",
+      "body": "మీ ప్రొఫైల్ సిద్ధంగా ఉంది. మీ దగ్గర్లోని ఉద్యోగాలను చూడటం ప్రారంభించండి.",
+      "cta": "ఉద్యోగాలు చూడండి"
+    }
+  },
+  "errors": {
+    "network": "ఇంటర్నెట్ కనెక్షన్ లేదు. మీ డేటా లేదా Wi-Fi చూసి మళ్ళీ ప్రయత్నించండి.",
+    "rate_limited": "చాలా సార్లు ప్రయత్నించారు. కొన్ని నిమిషాలు ఆగి మళ్ళీ ప్రయత్నించండి.",
+    "otp_invalid": "ఆ కోడ్ తప్పు లేదా గడువు ముగిసింది. SMS చూడండి లేదా కొత్త కోడ్ అడగండి.",
+    "sms_failed": "ప్రస్తుతం SMS పంపలేకపోయాం. ఒక నిమిషం తర్వాత ప్రయత్నించండి.",
+    "not_configured": "ఈ యాప్ వెర్షన్‌లో సైన్-ఇన్ ఇంకా సెటప్ కాలేదు.",
+    "signed_out": "మీరు సైన్ అవుట్ అయ్యారు. దయచేసి మళ్ళీ సైన్ ఇన్ చేయండి.",
+    "not_a_candidate": "ఈ నంబర్ యజమాని లేదా సిబ్బంది ఖాతాకు చెందినది. వేరే నంబర్ వాడండి.",
+    "profile_incomplete": "కొన్ని తప్పనిసరి వివరాలు లేవు. దయచేసి పూర్తి చేయండి.",
+    "file_too_large": "ఈ ఫైల్ చాలా పెద్దది. చిన్న ఫైల్ ఎంచుకోండి.",
+    "upload_failed": "అప్‌లోడ్ పూర్తి కాలేదు. దయచేసి మళ్ళీ ప్రయత్నించండి.",
+    "file_not_uploaded": "అప్‌లోడ్ పూర్తి కాలేదు. దయచేసి మళ్ళీ ప్రయత్నించండి.",
+    "file_not_found": "ఆ ఫైల్ కనబడలేదు. దయచేసి మళ్ళీ అప్‌లోడ్ చేయండి.",
+    "too_many_categories": "5 వర్గాల వరకు ఎంచుకోండి.",
+    "unknown_category": "ఒక వర్గం ఇప్పుడు అందుబాటులో లేదు. దయచేసి మళ్ళీ ఎంచుకోండి.",
+    "unknown": "ఏదో పొరపాటు జరిగింది. మీ సమాచారం సురక్షితంగా ఉంది. దయచేసి మళ్ళీ ప్రయత్నించండి."
   }
 }

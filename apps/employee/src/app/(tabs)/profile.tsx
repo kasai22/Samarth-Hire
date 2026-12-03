@@ -1,64 +1,57 @@
-// My Profile: language choice, sign-in state and build information. OTP sign-in and the
-// candidate profile form arrive with slice S1.
+// My Profile (signed in and complete — the gate guarantees it): who is signed in, language, sign out.
+// Section editors, CV management, privacy and help arrive with slice S2.
 import Constants from 'expo-constants';
-import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
+import { formatPhone } from '@/lib/format';
 import { publicConfig } from '@/lib/env';
-import { supabase } from '@/lib/supabase';
+import { useSession } from '@/lib/session';
+import { useProfile } from '@/features/onboarding/hooks';
 import { useTheme } from '@/providers/AppProviders';
 import { Screen } from '@/ui/chrome';
-import { Banner, EmptyState, LanguageSwitch, Text } from '@/ui/primitives';
-
-function useSignedIn(): boolean {
-  const [signedIn, setSignedIn] = useState(false);
-  useEffect(() => {
-    if (!supabase) return;
-    void supabase.auth.getSession().then(({ data }) => setSignedIn(Boolean(data.session)));
-    const { data } = supabase.auth.onAuthStateChange((_event, session) =>
-      setSignedIn(Boolean(session)),
-    );
-    return () => data.subscription.unsubscribe();
-  }, []);
-  return signedIn;
-}
+import { Button, LanguageSwitch, Text } from '@/ui/primitives';
 
 export default function MyProfileScreen() {
   const t = useTranslations();
   const { color, space, radius } = useTheme();
-  const signedIn = useSignedIn();
+  const { signOut } = useSession();
+  const profile = useProfile();
+  const card = {
+    gap: space[3],
+    padding: space[4],
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: color.border,
+    backgroundColor: color.surface,
+  } as const;
   return (
     <Screen>
-      {!publicConfig.configured ? (
-        <Banner tone="warning" icon="alert-triangle" title={t('shell.configRequired')} />
-      ) : null}
+      <View style={card}>
+        <Text variant="h2" accessibilityRole="header">
+          {profile.data?.full_name ?? ' '}
+        </Text>
+        {profile.data ? (
+          <Text variant="body" tone="inkMuted">
+            {formatPhone(profile.data.mobile_e164)}
+          </Text>
+        ) : null}
+      </View>
 
-      {signedIn ? (
-        <Text variant="h3">{t('employee.profile.signedIn')}</Text>
-      ) : (
-        <EmptyState
-          icon="user"
-          title={t('employee.profile.guestTitle')}
-          body={t('employee.profile.guestBody')}
-        />
-      )}
-
-      <View
-        style={{
-          gap: space[3],
-          padding: space[4],
-          borderRadius: radius.lg,
-          borderWidth: 1,
-          borderColor: color.border,
-          backgroundColor: color.surface,
-        }}
-      >
+      <View style={card}>
         <Text variant="label" accessibilityRole="header">
           {t('employee.profile.language')}
         </Text>
         <LanguageSwitch />
       </View>
+
+      <Button
+        variant="danger"
+        icon="logout"
+        label={t('common.actions.signOut')}
+        onPress={() => void signOut()}
+        testID="sign-out"
+      />
 
       <Text variant="caption" tone="inkSubtle" style={{ textAlign: 'center' }}>
         {t('employee.profile.version', {

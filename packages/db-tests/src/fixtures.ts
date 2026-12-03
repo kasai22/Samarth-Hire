@@ -100,3 +100,42 @@ export const claims = {
   }),
   anon: { role: 'anon' as const },
 };
+
+export async function categoryId(db: PGlite, slug?: string): Promise<string> {
+  const r = await db.query<{ id: string }>(
+    slug
+      ? `select id from public.job_categories where slug = $1`
+      : `select id from public.job_categories where is_active order by sort_order limit 1`,
+    slug ? [slug] : [],
+  );
+  return r.rows[0]!.id;
+}
+
+/** Fills every required profile field (D-65) without finishing onboarding. */
+export async function fillRequiredProfile(db: PGlite, userId: string): Promise<void> {
+  await db.query(
+    `update public.candidate_profiles set full_name = 'Test Candidate', locality_id = $2,
+       education_code = 'class_10', experience_code = 'fresher', availability_code = 'immediately'
+     where user_id = $1`,
+    [userId, await localityId(db)],
+  );
+  await db.query(
+    `insert into public.candidate_preferred_categories (candidate_id, category_id) values ($1, $2)`,
+    [userId, await categoryId(db)],
+  );
+  await db.query(
+    `insert into public.consents (user_id, purpose, version, granted) values ($1, 'age_18_plus', 'v1', true)`,
+    [userId],
+  );
+}
+
+/** A candidate who has finished onboarding and can use the marketplace. */
+export async function makeCompleteCandidate(db: PGlite): Promise<string> {
+  const id = await makeCandidate(db);
+  await fillRequiredProfile(db, id);
+  await db.query(
+    `update public.candidate_profiles set completed_at = now(), onboarding_step = 'done' where user_id = $1`,
+    [id],
+  );
+  return id;
+}

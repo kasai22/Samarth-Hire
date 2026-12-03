@@ -4,6 +4,7 @@ import { ICON_BODIES, type IconName, type TypeStyleName } from '@samarth/design-
 import { LOCALES, type Locale } from '@samarth/i18n';
 import type { ReactNode } from 'react';
 import {
+  ActivityIndicator,
   Pressable,
   Text as RNText,
   View,
@@ -43,45 +44,82 @@ export function Icon({ name, size = 24, color }: { name: IconName; size?: number
   );
 }
 
-/** sm-btn: primary (one per screen) or secondary; lg = 52px, the Android candidate size. */
+/**
+ * sm-btn: primary (one per screen), secondary, ghost (low-emphasis, e.g. "Skip", "Resend OTP") or
+ * danger; lg = 52px, the Android candidate size. Loading keeps the label for screen readers and
+ * blocks double taps.
+ */
 export function Button({
   label,
   onPress,
   variant = 'primary',
   icon,
+  loading = false,
+  disabled = false,
+  testID,
 }: {
   label: string;
   onPress: () => void;
-  variant?: 'primary' | 'secondary';
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
   icon?: IconName;
+  loading?: boolean;
+  disabled?: boolean;
+  testID?: string;
 }) {
   const { color, size, space, radius } = useTheme();
-  const fg = variant === 'primary' ? color.onBrand : color.brandGreen;
+  const inactive = disabled || loading;
+  const palette = {
+    primary: {
+      fg: color.onBrand,
+      bg: color.brandGreen,
+      pressed: color.brandGreenPressed,
+      border: color.brandGreen,
+    },
+    secondary: {
+      fg: color.brandGreen,
+      bg: color.surface,
+      pressed: color.green050,
+      border: color.brandGreen,
+    },
+    ghost: {
+      fg: color.brandGreen,
+      bg: 'transparent',
+      pressed: color.green050,
+      border: 'transparent',
+    },
+    danger: { fg: color.danger, bg: color.surface, pressed: color.dangerBg, border: color.danger },
+  }[variant];
+  const fg = disabled ? color.disabledFg : palette.fg;
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled: inactive, busy: loading }}
+      disabled={inactive}
       onPress={onPress}
+      testID={testID}
       style={({ pressed }) => ({
         minHeight: size.controlLg,
         paddingHorizontal: space[6],
         borderRadius: radius.md,
         borderWidth: 1,
-        borderColor: color.brandGreen,
-        backgroundColor:
-          variant === 'primary'
-            ? pressed
-              ? color.brandGreenPressed
-              : color.brandGreen
-            : pressed
-              ? color.green050
-              : color.surface,
+        borderColor: disabled ? color.disabledBg : palette.border,
+        backgroundColor: disabled
+          ? color.disabledBg
+          : pressed && !inactive
+            ? palette.pressed
+            : palette.bg,
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
         gap: space[2],
       })}
     >
-      {icon ? <Icon name={icon} size={size.iconMd} color={fg} /> : null}
+      {loading ? (
+        <ActivityIndicator color={fg} />
+      ) : icon ? (
+        <Icon name={icon} size={size.iconMd} color={fg} />
+      ) : null}
       <Text variant="button" style={{ color: fg }}>
         {label}
       </Text>
@@ -89,14 +127,14 @@ export function Button({
   );
 }
 
-/** sm-banner (info / warning / danger): persistent system message at the top of the content. */
+/** sm-banner (info / success / warning / danger): persistent system message at the top of the content. */
 export function Banner({
   tone,
   icon,
   title,
   body,
 }: {
-  tone: 'info' | 'warning' | 'danger';
+  tone: 'info' | 'success' | 'warning' | 'danger';
   icon: IconName;
   title: string;
   body?: string;
@@ -104,6 +142,7 @@ export function Banner({
   const { color, space, radius } = useTheme();
   const palette = {
     info: { bg: color.infoBg, fg: color.info },
+    success: { bg: color.successBg, fg: color.success },
     warning: { bg: color.gold100, fg: color.goldText },
     danger: { bg: color.dangerBg, fg: color.danger },
   }[tone];

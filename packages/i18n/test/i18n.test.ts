@@ -1,15 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import { APPLICATION_STATUSES, JOB_STATUSES, msg } from '@samarth/shared';
-import { englishMessages, getMessages } from '../src';
+import { englishMessages, getMessages, withEnglishFallback } from '../src';
 
 describe('i18n', () => {
-  it('falls back to English for pending Telugu strings and reports the key', () => {
+  it('falls back to English for pending strings and reports the key', () => {
     const missing: string[] = [];
-    const te = getMessages('te', (k) => missing.push(k));
-    expect(te.common.languageName.te).toBe('తెలుగు');
-    expect(te.validation.required).toBe(englishMessages.validation.required);
+    const partial = { common: { languageName: { te: 'తెలుగు' } }, validation: { required: null } };
+    const msgs = withEnglishFallback(partial, (k) => missing.push(k));
+    expect(msgs.common.languageName.te).toBe('తెలుగు');
+    expect(msgs.validation.required).toBe(englishMessages.validation.required);
     expect(missing).toContain('validation.required');
     expect(missing).not.toContain('common.languageName.te');
+  });
+
+  it('has a Telugu string for every key (machine-translated pending review, D-70)', () => {
+    const missing: string[] = [];
+    getMessages('te', (k) => missing.push(k));
+    expect(missing).toEqual([]);
   });
 
   it('has a message for every shared validation key', () => {

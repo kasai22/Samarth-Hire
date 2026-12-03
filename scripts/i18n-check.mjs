@@ -4,7 +4,8 @@
  *  - Missing or extra keys → fail (always).
  *  - Keys whose Telugu value is null are "pending native review" (D-43): reported;
  *    with --strict (go-live gate) they fail too.
- * Telugu strings must come from a native reviewer, never machine translation (Design System voice rules).
+ * Telugu is machine-drafted for now (D-70, amends D-43); every string still needs native review before
+ * release — tracked in packages/i18n/TELUGU_REVIEW.md.
  */
 import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';

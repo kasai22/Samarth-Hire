@@ -17,6 +17,7 @@ import {
   ORDER_TRANSITIONS,
   PACKAGE_KINDS,
   PERMISSIONS,
+  REFERRAL_STATUSES,
   REPORT_STATUSES,
   REPORT_TARGETS,
   ROLE_PERMISSIONS,
@@ -69,6 +70,7 @@ describe('enum parity (packages/shared ↔ Postgres)', () => {
     actor_kind: ACTOR_KINDS,
     taxonomy_kind: TAXONOMY_KINDS,
     consent_purpose: CONSENT_PURPOSES,
+    referral_status: REFERRAL_STATUSES,
   };
   for (const [sqlName, tsValues] of Object.entries(map)) {
     it(sqlName, async () => {
