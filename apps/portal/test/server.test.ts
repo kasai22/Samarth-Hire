@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { assertNoPublicSecrets, parseServerEnv } from '@/lib/env';
+import { assertNoPublicSecrets, isPublicSupabaseKey, parseServerEnv } from '@/lib/env';
 import { redact, REDACTED } from '@/lib/redact';
 import { gateFor, sessionUserFromClaims } from '@/lib/session';
 import { adminNavFor } from '@/lib/nav';
@@ -37,6 +37,24 @@ describe('server env', () => {
       /NEXT_PUBLIC_/,
     );
     expect(() => assertNoPublicSecrets({ NEXT_PUBLIC_SUPABASE_ANON_KEY: 'x' })).not.toThrow();
+  });
+});
+
+describe('supabase key placement', () => {
+  const jwt = (role: string) =>
+    `eyJhbGciOiJIUzI1NiJ9.${Buffer.from(JSON.stringify({ role })).toString('base64url')}.sig`;
+  it('accepts only publishable/anon keys for the browser', () => {
+    expect(isPublicSupabaseKey('sb_publishable_abc123')).toBe(true);
+    expect(isPublicSupabaseKey(jwt('anon'))).toBe(true);
+    expect(isPublicSupabaseKey('sb_secret_abc123')).toBe(false);
+    expect(isPublicSupabaseKey(jwt('service_role'))).toBe(false);
+    expect(isPublicSupabaseKey('https://example.supabase.co')).toBe(false);
+  });
+  it('accepts only secret keys as the service-role key', () => {
+    expect(() => parseServerEnv({ SUPABASE_SERVICE_ROLE_KEY: 'sb_secret_x' })).not.toThrow();
+    expect(() => parseServerEnv({ SUPABASE_SERVICE_ROLE_KEY: jwt('service_role') })).not.toThrow();
+    expect(() => parseServerEnv({ SUPABASE_SERVICE_ROLE_KEY: 'sb_publishable_x' })).toThrow();
+    expect(() => parseServerEnv({ SUPABASE_SERVICE_ROLE_KEY: jwt('anon') })).toThrow();
   });
 });
 

@@ -2,9 +2,38 @@
 // server values are validated lazily so `next build` and tests never need secrets.
 import { z } from 'zod';
 
+/** Role claim of a legacy JWT-format Supabase key, or null if it is not a JWT. */
+function jwtRole(key: string): string | null {
+  const payload = key.split('.')[1];
+  if (!key.startsWith('eyJ') || !payload) return null;
+  try {
+    const json = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/'))) as {
+      role?: unknown;
+    };
+    return typeof json.role === 'string' ? json.role : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The browser-visible Supabase key must be the PUBLISHABLE key (sb_publishable_…) or the legacy
+ * anon JWT. A secret/service-role key here would ship to every browser, so it is refused outright.
+ */
+export function isPublicSupabaseKey(key: string): boolean {
+  if (key.startsWith('sb_publishable_')) return true;
+  return jwtRole(key) === 'anon';
+}
+
 const publicSchema = z.object({
   NEXT_PUBLIC_SUPABASE_URL: z.url().optional(),
-  NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(20).optional(),
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: z
+    .string()
+    .refine(isPublicSupabaseKey, {
+      message:
+        'NEXT_PUBLIC_SUPABASE_ANON_KEY must be the Supabase publishable key (sb_publishable_…) or the anon JWT — never a secret/service-role key or a URL',
+    })
+    .optional(),
   NEXT_PUBLIC_APP_ORIGIN: z.url().default('http://localhost:3000'),
   NEXT_PUBLIC_ADMIN_ORIGIN: z.url().default('http://admin.localhost:3000'),
 });
@@ -29,7 +58,16 @@ const optionalSecret = z.string().min(1).optional();
 export const serverSchema = z
   .object({
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
-    SUPABASE_SERVICE_ROLE_KEY: optionalSecret,
+    SUPABASE_SERVICE_ROLE_KEY: z
+      .string()
+      .refine(
+        (k) => k.startsWith('sb_secret_') || (k.startsWith('eyJ') && !isPublicSupabaseKey(k)),
+        {
+          message:
+            'SUPABASE_SERVICE_ROLE_KEY must be the Supabase secret key (sb_secret_…) or service_role JWT',
+        },
+      )
+      .optional(),
     // Payments: only the fake provider and Razorpay TEST mode exist in this codebase.
     PAYMENT_PROVIDER: z.enum(['fake', 'razorpay_test']).default('fake'),
     RAZORPAY_KEY_ID: z
