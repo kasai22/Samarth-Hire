@@ -526,10 +526,13 @@ describe('function privileges', () => {
         'app.my_role()',
         // Candidate RPCs (employee S1); each checks the caller inside.
         'activate_cv(uuid)',
+        'apply_to_job(uuid,uuid)',
         'apply_referral_code(text)',
         'complete_onboarding()',
         'confirm_age_18_plus(boolean)',
         'get_public_job(uuid)',
+        'my_application(uuid)',
+        'my_applications()',
         'my_profile_status()',
         'my_saved_jobs()',
         'report_job(uuid,text,text)',

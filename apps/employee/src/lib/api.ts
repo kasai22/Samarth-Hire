@@ -391,6 +391,87 @@ export async function reportJob(id: string, reason: string, description: string)
   if (!r.ok) throw new ApiError(r.error ?? 'unknown');
 }
 
+// ---------------- applications (S6, supabase/migrations/*_apply.sql) ----------------
+export type ApplicationStatus =
+  'applied' | 'shortlisted' | 'contacted' | 'interview_scheduled' | 'selected' | 'rejected';
+
+/** One of the candidate's applications, as listed in My Applications. */
+export type ApplicationSummary = {
+  id: string;
+  job_id: string;
+  status: ApplicationStatus;
+  applied_at: string;
+  status_changed_at: string;
+  interview_at: string | null;
+  job_title: string;
+  company_name: string;
+  company_verified: boolean;
+  locality_id: string | null;
+  category_id: string | null;
+  /** Whether the job still takes applications. */
+  job_open: boolean;
+};
+
+/** What the employer received, frozen when the candidate applied (codes resolved in the app). */
+export type ApplicationSnapshot = {
+  full_name: string | null;
+  mobile_e164: string;
+  locality_id: string | null;
+  education_code: string | null;
+  experience_code: string | null;
+  skill_codes: string[];
+  skills_other: string[];
+  availability_code: string | null;
+  available_from: string | null;
+  expected_salary_min: number | null;
+  expected_salary_max: number | null;
+  salary_period: 'month' | 'week' | 'day' | null;
+  salary_undisclosed: boolean;
+  cv: { file_id: string; name: string } | null;
+};
+
+export type ApplicationDetail = ApplicationSummary & {
+  interview_location: string | null;
+  interview_note: string | null;
+  snapshot: ApplicationSnapshot;
+  history: { status: ApplicationStatus; at: string }[];
+};
+
+/** A fresh idempotency key for one apply attempt. */
+export function newRequestKey(): string {
+  return randomUUID();
+}
+
+export type ApplyResult = { existing: boolean; application: ApplicationSummary };
+
+/**
+ * Sends an application with the current profile and CV. `key` must stay the same for retries of
+ * one attempt so a double tap or a timeout can never create two applications.
+ * Errors: profile_incomplete | job_closed | rate_limited | invalid_request.
+ */
+export async function applyToJob(jobId: string, key: string): Promise<ApplyResult> {
+  const { data, error } = await db().rpc('apply_to_job', {
+    p_job_id: jobId,
+    p_idempotency_key: key,
+  });
+  if (error) raise(error);
+  const r = data as { ok: boolean; error?: string } & Partial<ApplyResult>;
+  if (!r.ok || !r.application) throw new ApiError(r.error ?? 'unknown');
+  return { existing: !!r.existing, application: r.application };
+}
+
+export async function fetchApplications(): Promise<ApplicationSummary[]> {
+  const { data, error } = await db().rpc('my_applications');
+  if (error) raise(error);
+  return (data ?? []) as ApplicationSummary[];
+}
+
+export async function fetchApplication(id: string): Promise<ApplicationDetail | null> {
+  const { data, error } = await db().rpc('my_application', { p_id: id });
+  if (error) raise(error);
+  return (data ?? null) as ApplicationDetail | null;
+}
+
 // ---------------- account (EMP-020, D-45) ----------------
 /** The candidate's open account-deletion request, if any (RLS: own rows only). */
 export async function fetchDeletionRequest(): Promise<DeletionRequest | null> {
@@ -588,7 +669,8 @@ export type TrackedEvent =
   | 'job_filter_applied'
   | 'job_viewed'
   | 'job_saved'
-  | 'job_unsaved';
+  | 'job_unsaved'
+  | 'application_started';
 
 export function track(
   event: TrackedEvent,

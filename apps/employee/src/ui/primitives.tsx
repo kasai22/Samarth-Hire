@@ -322,3 +322,54 @@ export function ListRow({
     </Pressable>
   );
 }
+
+/** Segmented control (pill tabs) for switching lists in place, e.g. All / Saved, Active / Closed. */
+export function Segments<V extends string>({
+  value,
+  options,
+  onChange,
+}: {
+  value: V;
+  options: { value: V; label: string }[];
+  onChange: (v: V) => void;
+}) {
+  const { color, space, radius } = useTheme();
+  return (
+    <View
+      accessibilityRole="tablist"
+      style={{
+        flexDirection: 'row',
+        padding: 4,
+        gap: 4,
+        borderRadius: radius.pill,
+        backgroundColor: color.surfaceSunken,
+      }}
+    >
+      {options.map((o) => {
+        const selected = o.value === value;
+        return (
+          <Pressable
+            key={o.value}
+            accessibilityRole="tab"
+            accessibilityState={{ selected }}
+            onPress={() => onChange(o.value)}
+            testID={`segment-${o.value}`}
+            style={{
+              flex: 1,
+              minHeight: 40,
+              alignItems: 'center',
+              justifyContent: 'center',
+              paddingHorizontal: space[3],
+              borderRadius: radius.pill,
+              backgroundColor: selected ? color.surface : 'transparent',
+            }}
+          >
+            <Text variant="label" style={{ color: selected ? color.brandGreen : color.inkMuted }}>
+              {o.label}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}

@@ -1,15 +1,18 @@
-// Job detail (E-04, brief §8): everything the employer published, a no-fees safety note, save,
-// share and report. A job that is no longer listed shows a neutral "no longer available" state
-// (never the old details). Applying arrives with slice S6.
+// Job detail (E-04, brief §8): everything the employer published, a no-fees safety note, share and
+// report. The footer leads with Apply Now (or Applied / Job closed) and keeps Save beside it. A job
+// that is no longer listed shows a neutral "no longer available" state (never the old details).
 import * as Linking from 'expo-linking';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Share, View } from 'react-native';
+import { ActivityIndicator, Pressable, Share, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import * as api from '@/lib/api';
 import { toDisplayDate } from '@/lib/format';
+import { ApplySheet } from '@/features/applications/ApplySheet';
+import { useApplyState } from '@/features/applications/hooks';
 import { useJob, useJobText, useToggleSaved } from '@/features/jobs/hooks';
+import { AppliedStatus, ApplyAction } from '@/features/jobs/JobCard';
 import { ReportSheet } from '@/features/jobs/ReportSheet';
 import { useErrorMessage, useLabel, useReferenceData } from '@/features/onboarding/hooks';
 import { useTheme } from '@/providers/AppProviders';
@@ -34,12 +37,14 @@ function Row({ label, value }: { label: string; value: string | null | undefined
 
 function Detail({ job, saved }: { job: api.JobDetail; saved: boolean }) {
   const t = useTranslations('employee.jobs');
-  const { color, space } = useTheme();
+  const { color, space, radius, size } = useTheme();
   const label = useLabel();
   const message = useErrorMessage();
   const reference = useReferenceData().data;
   const { salary, posted } = useJobText();
   const toggle = useToggleSaved();
+  const applyState = useApplyState()(job);
+  const [applying, setApplying] = useState(false);
   const [reporting, setReporting] = useState(false);
   const [reported, setReported] = useState(false);
 
@@ -79,14 +84,31 @@ function Detail({ job, saved }: { job: api.JobDetail; saved: boolean }) {
       subtitle={job.company_name}
       onBack={back}
       footer={
-        <Button
-          variant={saved ? 'secondary' : 'primary'}
-          icon="bookmark"
-          label={saved ? t('card.unsave') : t('card.save')}
-          loading={toggle.isPending}
-          testID="toggle-save"
-          onPress={() => toggle.mutate({ job, saved: !saved })}
-        />
+        <View style={{ flexDirection: 'row', gap: space[2] }}>
+          <View style={{ flex: 1 }}>
+            <ApplyAction job={job} state={applyState} onApply={() => setApplying(true)} />
+          </View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={saved ? t('card.unsave') : t('card.save')}
+            accessibilityState={{ selected: saved, disabled: toggle.isPending }}
+            disabled={toggle.isPending}
+            onPress={() => toggle.mutate({ job, saved: !saved })}
+            testID="toggle-save"
+            style={({ pressed }) => ({
+              width: size.controlLg,
+              height: size.controlLg,
+              alignItems: 'center',
+              justifyContent: 'center',
+              borderRadius: radius.md,
+              borderWidth: 1,
+              borderColor: color.brandGreen,
+              backgroundColor: saved || pressed ? color.green050 : color.surface,
+            })}
+          >
+            <Icon name="bookmark" color={saved ? color.brandGreen : color.inkMuted} />
+          </Pressable>
+        </View>
       }
     >
       {toggle.error ? (
@@ -172,6 +194,7 @@ function Detail({ job, saved }: { job: api.JobDetail; saved: boolean }) {
           onPress={() => setReporting(true)}
         />
       </View>
+      {applying ? <ApplySheet job={job} onClose={() => setApplying(false)} /> : null}
       {reporting ? (
         <ReportSheet
           jobId={job.id}
@@ -194,6 +217,7 @@ export default function JobDetailScreen() {
   const message = useErrorMessage();
   const job = useJob(id);
   const toggle = useToggleSaved();
+  const applyState = useApplyState()({ id });
 
   if (job.isPending) {
     return (
@@ -217,7 +241,18 @@ export default function JobDetailScreen() {
             job.error ? (
               <Button label={tc('actions.retry')} onPress={() => void job.refetch()} />
             ) : (
-              <View style={{ gap: 8 }}>
+              <View style={{ gap: 8, alignSelf: 'stretch' }}>
+                {applyState.kind === 'applied' ? (
+                  <AppliedStatus application={applyState.application} />
+                ) : (
+                  <Button
+                    label={t('card.closed')}
+                    icon="lock"
+                    disabled
+                    onPress={() => undefined}
+                    testID="job-closed"
+                  />
+                )}
                 {job.data.saved ? (
                   <Button
                     variant="secondary"
@@ -226,7 +261,11 @@ export default function JobDetailScreen() {
                     onPress={() => toggle.mutate({ job: { id }, saved: false })}
                   />
                 ) : null}
-                <Button label={t('detail.backToJobs')} onPress={() => router.replace('/jobs')} />
+                <Button
+                  variant="secondary"
+                  label={t('detail.backToJobs')}
+                  onPress={() => router.replace('/jobs')}
+                />
               </View>
             )
           }

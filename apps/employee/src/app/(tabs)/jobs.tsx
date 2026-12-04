@@ -1,6 +1,5 @@
 // Find Jobs (E-02, brief §6–7): search, filters & sort, paged results, and Saved jobs as a second
 // segment (no fifth tab, D-61). Results come from search_jobs (gated server-side, D-65).
-import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
@@ -22,11 +21,12 @@ import {
   useSavedJobs,
   useToggleSaved,
 } from '@/features/jobs/hooks';
-import { JobCard } from '@/features/jobs/JobCard';
+import { AppliedStatus, JobCard } from '@/features/jobs/JobCard';
+import { useAppliedJobs } from '@/features/applications/hooks';
 import { useErrorMessage } from '@/features/onboarding/hooks';
 import { useLocale, useTheme } from '@/providers/AppProviders';
 import { textStyle } from '@/theme/theme';
-import { Button, EmptyState, Icon, Text } from '@/ui/primitives';
+import { Button, EmptyState, Icon, Segments, Text } from '@/ui/primitives';
 
 type Segment = 'all' | 'saved';
 
@@ -38,8 +38,6 @@ function useDebounced<T>(value: T, ms: number): T {
   }, [value, ms]);
   return v;
 }
-
-const openJob = (id: string) => router.push({ pathname: '/job/[id]', params: { id } });
 
 function SearchBox({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   const t = useTranslations('employee.jobs');
@@ -93,49 +91,6 @@ function SearchBox({ value, onChange }: { value: string; onChange: (v: string) =
   );
 }
 
-function Segments({ value, onChange }: { value: Segment; onChange: (s: Segment) => void }) {
-  const t = useTranslations('employee.jobs.segments');
-  const { color, space, radius } = useTheme();
-  return (
-    <View
-      accessibilityRole="tablist"
-      style={{
-        flexDirection: 'row',
-        padding: 4,
-        gap: 4,
-        borderRadius: radius.pill,
-        backgroundColor: color.surfaceSunken,
-      }}
-    >
-      {(['all', 'saved'] as const).map((s) => {
-        const selected = s === value;
-        return (
-          <Pressable
-            key={s}
-            accessibilityRole="tab"
-            accessibilityState={{ selected }}
-            onPress={() => onChange(s)}
-            testID={`segment-${s}`}
-            style={{
-              flex: 1,
-              minHeight: 40,
-              alignItems: 'center',
-              justifyContent: 'center',
-              paddingHorizontal: space[3],
-              borderRadius: radius.pill,
-              backgroundColor: selected ? color.surface : 'transparent',
-            }}
-          >
-            <Text variant="label" style={{ color: selected ? color.brandGreen : color.inkMuted }}>
-              {t(s)}
-            </Text>
-          </Pressable>
-        );
-      })}
-    </View>
-  );
-}
-
 function SavedList() {
   const t = useTranslations('employee.jobs');
   const tc = useTranslations('common');
@@ -143,6 +98,7 @@ function SavedList() {
   const message = useErrorMessage();
   const saved = useSavedJobs();
   const toggle = useToggleSaved();
+  const applied = useAppliedJobs();
   if (saved.isPending)
     return <ActivityIndicator color={color.brandGreen} style={{ marginTop: space[8] }} />;
   if (saved.error) {
@@ -166,15 +122,12 @@ function SavedList() {
             key={j.id}
             job={j}
             saved
-            onPress={() => openJob(j.id)}
             onToggleSaved={() => toggle.mutate({ job: j, saved: false })}
           />
         ) : (
           <View
             key={j.id}
             style={{
-              flexDirection: 'row',
-              alignItems: 'center',
               gap: space[3],
               padding: space[4],
               borderRadius: radius.lg,
@@ -183,24 +136,37 @@ function SavedList() {
               backgroundColor: color.surfaceSunken,
             }}
           >
-            <View style={{ flex: 1, gap: 2 }}>
-              <Text variant="label" tone="inkMuted" numberOfLines={1}>
-                {j.title ?? '—'}
-              </Text>
-              <Text variant="bodySm" tone="inkSubtle" numberOfLines={1}>
-                {j.company_name}
-              </Text>
-              <Text variant="caption" tone="inkSubtle">
-                {t('saved.unavailable')}
-              </Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[3] }}>
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text variant="label" tone="inkMuted" numberOfLines={1}>
+                  {j.title ?? '—'}
+                </Text>
+                <Text variant="bodySm" tone="inkSubtle" numberOfLines={1}>
+                  {j.company_name}
+                </Text>
+                <Text variant="caption" tone="inkSubtle">
+                  {t('saved.unavailable')}
+                </Text>
+              </View>
+              <Button
+                variant="ghost"
+                icon="trash"
+                label={t('saved.remove')}
+                accessibilityLabel={`${t('saved.remove')}: ${j.title ?? ''}`}
+                onPress={() => toggle.mutate({ job: j, saved: false })}
+              />
             </View>
-            <Button
-              variant="ghost"
-              icon="trash"
-              label={t('saved.remove')}
-              accessibilityLabel={`${t('saved.remove')}: ${j.title ?? ''}`}
-              onPress={() => toggle.mutate({ job: j, saved: false })}
-            />
+            {applied.get(j.id) ? (
+              <AppliedStatus application={applied.get(j.id)!} />
+            ) : (
+              <Button
+                label={t('card.closed')}
+                icon="lock"
+                disabled
+                onPress={() => undefined}
+                testID={`closed-${j.id}`}
+              />
+            )}
           </View>
         ),
       )}
@@ -234,7 +200,11 @@ export default function FindJobsScreen() {
   const header = (
     <View style={{ gap: space[3], paddingBottom: space[3] }}>
       <SearchBox value={text} onChange={setText} />
-      <Segments value={segment} onChange={setSegment} />
+      <Segments
+        value={segment}
+        onChange={setSegment}
+        options={(['all', 'saved'] as const).map((v) => ({ value: v, label: t(`segments.${v}`) }))}
+      />
       {segment === 'all' ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space[2] }}>
           <Text
@@ -305,7 +275,6 @@ export default function FindJobsScreen() {
           <JobCard
             job={item}
             saved={savedIds.has(item.id)}
-            onPress={() => openJob(item.id)}
             onToggleSaved={() => toggle.mutate({ job: item, saved: !savedIds.has(item.id) })}
           />
         )}

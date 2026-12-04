@@ -64,6 +64,7 @@ export const db = {
   jobs: [] as (Real.JobDetail & { live: boolean })[],
   saved: [] as string[],
   reports: [] as string[],
+  applications: [] as (Real.ApplicationDetail & { key: string })[],
   listeners: new Set<Listener>(),
 };
 
@@ -75,6 +76,7 @@ export function __reset(opts: { signedIn?: boolean; profile?: Partial<Real.Profi
   db.jobs = sampleJobs();
   db.saved = [];
   db.reports = [];
+  db.applications = [];
   db.listeners.clear();
 }
 
@@ -320,6 +322,81 @@ export async function fetchSavedJobs(): Promise<Real.SavedJob[]> {
 }
 export async function reportJob(id: string, reason: string, description: string) {
   db.reports.push(`${id}:${reason}:${description.trim()}`);
+}
+
+// ---------------- applications ----------------
+let keyCounter = 0;
+export function newRequestKey() {
+  keyCounter += 1;
+  return `key-${keyCounter}`;
+}
+const summary = ({
+  key: _k,
+  snapshot: _s,
+  history: _h,
+  interview_location: _l,
+  interview_note: _n,
+  ...a
+}: Real.ApplicationDetail & { key: string }): Real.ApplicationSummary => ({
+  ...a,
+  job_open: !!db.jobs.find((j) => j.id === a.job_id)?.live,
+});
+/** Mirrors apply_to_job: same key → same application; same job → existing; closed → job_closed. */
+export async function applyToJob(jobId: string, key: string): Promise<Real.ApplyResult> {
+  db.calls.push(`applyToJob:${jobId}`);
+  const byKey = db.applications.find((a) => a.key === key);
+  if (byKey) return { existing: false, application: summary(byKey) };
+  const byJob = db.applications.find((a) => a.job_id === jobId);
+  if (byJob) return { existing: true, application: summary(byJob) };
+  const j = db.jobs.find((x) => x.id === jobId);
+  if (!j?.live) throw new ApiError('job_closed');
+  const now = new Date().toISOString();
+  const p = db.profile;
+  const app: Real.ApplicationDetail & { key: string } = {
+    key,
+    id: `app-${jobId}`,
+    job_id: jobId,
+    status: 'applied',
+    applied_at: now,
+    status_changed_at: now,
+    interview_at: null,
+    interview_location: null,
+    interview_note: null,
+    job_title: j.title,
+    company_name: j.company_name,
+    company_verified: j.company_verified,
+    locality_id: j.locality_id,
+    category_id: j.category_id,
+    job_open: true,
+    snapshot: {
+      full_name: p.full_name,
+      mobile_e164: p.mobile_e164,
+      locality_id: p.locality_id,
+      education_code: p.education_code,
+      experience_code: p.experience_code,
+      skill_codes: p.skill_codes,
+      skills_other: [],
+      availability_code: p.availability_code,
+      available_from: p.available_from,
+      expected_salary_min: p.expected_salary_min,
+      expected_salary_max: p.expected_salary_max,
+      salary_period: p.salary_period,
+      salary_undisclosed: false,
+      cv: p.cv ? { file_id: p.cv.id, name: p.cv.original_name } : null,
+    },
+    history: [{ status: 'applied', at: now }],
+  };
+  db.applications.unshift(app);
+  return { existing: false, application: summary(app) };
+}
+export async function fetchApplications(): Promise<Real.ApplicationSummary[]> {
+  return db.applications.map(summary);
+}
+export async function fetchApplication(id: string): Promise<Real.ApplicationDetail | null> {
+  const a = db.applications.find((x) => x.id === id);
+  if (!a) return null;
+  const { key: _k, ...rest } = a;
+  return { ...rest, job_open: summary(a).job_open };
 }
 
 export async function uploadCv() {

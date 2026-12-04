@@ -171,7 +171,7 @@ describe('signed in, profile incomplete', () => {
 
     // Review shows what was entered, then Finish
     expect(await screen.findByText('Check your profile')).toBeTruthy();
-    expect(screen.getByText('Asha Kumari')).toBeTruthy();
+    expect(await screen.findByText('Asha Kumari')).toBeTruthy();
     expect(screen.getByText('Gajuwaka')).toBeTruthy();
     expect(screen.getByText('Store helper')).toBeTruthy();
     await fireEvent.press(screen.getByTestId('finish'));
@@ -386,5 +386,120 @@ describe('Find Jobs and job details (S4/S5)', () => {
     await fireEvent.press(screen.getByTestId('send-report'));
     expect(await screen.findByText("Thanks. We'll review this job.")).toBeTruthy();
     expect(fake.db.reports).toEqual([`${HELPER}:asks_for_money:Asked for a fee`]);
+  });
+});
+
+describe('Apply and My Applications (S6)', () => {
+  beforeEach(() => fake.__reset({ signedIn: true, profile: fake.COMPLETE }));
+  const { HELPER, CASHIER, CLOSED } = fake.JOB_IDS;
+
+  it('every card leads with Apply Now, then View job details, with Save as the bookmark', async () => {
+    await renderRouter(APP_DIR, { initialUrl: '/jobs' });
+    for (const id of [HELPER, CASHIER]) {
+      expect(await screen.findByTestId(`apply-${id}`)).toBeTruthy();
+      expect(screen.getByTestId(`view-${id}`)).toBeTruthy();
+      expect(screen.getByTestId(`save-${id}`)).toBeTruthy();
+    }
+    expect(screen.getByRole('button', { name: 'Apply for Cashier' })).toBeTruthy();
+    await fireEvent.press(screen.getByTestId(`view-${CASHIER}`));
+    expect(await screen.findByText('About the job')).toBeTruthy();
+    expect(fake.db.calls.filter((c) => c.startsWith('applyToJob'))).toEqual([]);
+  });
+
+  it('applies from a card after showing what the employer will see; the card then shows Applied', async () => {
+    await renderRouter(APP_DIR, { initialUrl: '/jobs' });
+    await fireEvent.press(await screen.findByTestId(`apply-${HELPER}`));
+    expect(
+      await screen.findByText('Sample Mart will see these details from your profile:'),
+    ).toBeTruthy();
+    expect(await screen.findByText('Asha Kumari')).toBeTruthy();
+    expect(screen.getByText('+91 99999 00001')).toBeTruthy();
+    expect(screen.getByText('No CV attached')).toBeTruthy();
+    expect(fake.db.calls).toContain('track:application_started');
+
+    await fireEvent.press(screen.getByTestId('send-application'));
+    expect(await screen.findByText('Application sent')).toBeTruthy();
+    expect(fake.db.calls.filter((c) => c.startsWith('applyToJob'))).toEqual([
+      `applyToJob:${HELPER}`,
+    ]);
+    await fireEvent.press(screen.getByTestId('apply-done'));
+
+    expect(await screen.findByTestId(`applied-${HELPER}`)).toBeTruthy();
+    expect(screen.queryByTestId(`apply-${HELPER}`)).toBeNull();
+    expect(screen.getByTestId(`apply-${CASHIER}`)).toBeTruthy();
+  });
+
+  it('applies from the job detail and follows it in My Applications', async () => {
+    await renderRouter(APP_DIR, { initialUrl: `/job/${CASHIER}` });
+    await fireEvent.press(await screen.findByTestId(`apply-${CASHIER}`));
+    await screen.findByText('Asha Kumari');
+    await fireEvent.press(screen.getByTestId('send-application'));
+    await fireEvent.press(await screen.findByTestId('view-applications'));
+
+    expect(await screen.findByTestId(`application-${CASHIER}`)).toBeTruthy();
+    expect(screen.getByText('Applied')).toBeTruthy();
+    expect(screen.getByRole('tab', { name: 'Active (1)' })).toBeTruthy();
+    await fireEvent.press(screen.getByTestId(`application-${CASHIER}`));
+    expect(await screen.findByText('Progress')).toBeTruthy();
+    expect(screen.getByText('What you sent')).toBeTruthy();
+    expect(
+      screen.getByText('Only the employer can update this status. New updates appear here.'),
+    ).toBeTruthy();
+  });
+
+  it('a second attempt on the same job returns the existing application, never a duplicate', async () => {
+    await fake.applyToJob(HELPER, 'earlier-key');
+    await renderRouter(APP_DIR, { initialUrl: `/job/${HELPER}` });
+    expect(await screen.findByTestId(`applied-${HELPER}`)).toBeTruthy();
+    expect(screen.queryByTestId(`apply-${HELPER}`)).toBeNull();
+    const again = await fake.applyToJob(HELPER, 'another-key');
+    expect(again.existing).toBe(true);
+    expect(fake.db.applications).toHaveLength(1);
+  });
+
+  it('a job that closes before sending shows Job closed and is not applied to', async () => {
+    await renderRouter(APP_DIR, { initialUrl: '/jobs' });
+    await fireEvent.press(await screen.findByTestId(`apply-${HELPER}`));
+    await screen.findByText('Asha Kumari');
+    fake.db.jobs.find((j) => j.id === HELPER)!.live = false;
+    await fireEvent.press(screen.getByTestId('send-application'));
+    expect(await screen.findByText('This job is no longer accepting applications.')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('apply-close'));
+    expect(await screen.findByTestId(`closed-${HELPER}`)).toBeTruthy();
+    expect(screen.queryByTestId(`apply-${HELPER}`)).toBeNull();
+    expect(fake.db.applications).toEqual([]);
+  });
+
+  it('closed jobs offer a disabled Job closed instead of Apply', async () => {
+    fake.db.saved = [CLOSED];
+    await renderRouter(APP_DIR, { initialUrl: '/jobs' });
+    await fireEvent.press(await screen.findByTestId('segment-saved'));
+    const closed = await screen.findByTestId(`closed-${CLOSED}`);
+    expect(closed.props.accessibilityState).toMatchObject({ disabled: true });
+
+    await renderRouter(APP_DIR, { initialUrl: `/job/${CLOSED}` });
+    expect(await screen.findByTestId('job-closed')).toBeTruthy();
+  });
+
+  it('a job past its last date to apply shows Job closed on the card', async () => {
+    fake.db.jobs.find((j) => j.id === CASHIER)!.application_deadline = '2020-01-01';
+    await renderRouter(APP_DIR, { initialUrl: '/jobs' });
+    expect(await screen.findByTestId(`closed-${CASHIER}`)).toBeTruthy();
+    expect(screen.getByTestId(`apply-${HELPER}`)).toBeTruthy();
+  });
+
+  it('My Applications: empty state, then Active and Closed with read-only statuses', async () => {
+    await renderRouter(APP_DIR, { initialUrl: '/applications' });
+    expect(await screen.findByText('No applications yet')).toBeTruthy();
+
+    await fake.applyToJob(HELPER, 'k1');
+    await fake.applyToJob(CASHIER, 'k2');
+    fake.db.applications.find((a) => a.job_id === CASHIER)!.status = 'rejected';
+    await renderRouter(APP_DIR, { initialUrl: '/applications' });
+    expect(await screen.findByTestId(`application-${HELPER}`)).toBeTruthy();
+    expect(screen.queryByTestId(`application-${CASHIER}`)).toBeNull();
+    await fireEvent.press(screen.getByTestId('segment-closed'));
+    expect(await screen.findByTestId(`application-${CASHIER}`)).toBeTruthy();
+    expect(screen.getByText('Not selected')).toBeTruthy();
   });
 });

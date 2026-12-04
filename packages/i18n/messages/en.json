@@ -140,7 +140,13 @@
           "month": "month",
           "week": "week",
           "day": "day"
-        }
+        },
+        "apply": "Apply Now",
+        "applyA11y": "Apply for {title}",
+        "viewDetails": "View job details",
+        "appliedOn": "Applied · {date}",
+        "appliedA11y": "You applied for {title} on {date}. View application",
+        "closed": "Job closed"
       },
       "saved": {
         "emptyTitle": "No saved jobs yet",
@@ -186,7 +192,38 @@
       "title": "My applications",
       "emptyTitle": "No applications yet",
       "emptyBody": "When you apply for a job, you can follow its progress here.",
-      "browseJobs": "Browse jobs"
+      "browseJobs": "Browse jobs",
+      "segments": {
+        "active": "Active ({count})",
+        "closed": "Closed ({count})"
+      },
+      "appliedOn": "Applied {date}",
+      "activeEmptyTitle": "No active applications",
+      "activeEmptyBody": "Apply for more jobs to see them here.",
+      "closedEmptyTitle": "No closed applications",
+      "closedEmptyBody": "Applications move here when the employer decides or the job closes.",
+      "status": {
+        "applied": "Applied",
+        "shortlisted": "Shortlisted",
+        "contacted": "Contacted",
+        "interview_scheduled": "Interview scheduled",
+        "selected": "Selected",
+        "rejected": "Not selected"
+      },
+      "detail": {
+        "timeline": "Progress",
+        "statusNote": "Only the employer can update this status. New updates appear here.",
+        "sent": "What you sent",
+        "interview": "Interview",
+        "interviewAt": "When",
+        "interviewLocation": "Where",
+        "interviewNote": "Note from the employer",
+        "viewJob": "View job",
+        "jobClosed": "This job has stopped taking applications. The employer can still update your application.",
+        "ended": "The employer chose other candidates for this job. Keep applying — new jobs are added every day.",
+        "selected": "Congratulations! The employer has selected you. They will contact you with the next steps.",
+        "notFound": "Application not found"
+      }
     },
     "saved": {
       "title": "Saved jobs",
@@ -293,6 +330,31 @@
       "submit": "Request deletion",
       "requested": "Deletion requested",
       "requestedBody": "We received your request on {date}. Our team will contact you. To keep your account, contact us before then."
+    },
+    "apply": {
+      "title": "Apply for this job",
+      "intro": "{company} will see these details from your profile:",
+      "name": "Name",
+      "mobile": "Mobile number",
+      "area": "Area",
+      "education": "Education",
+      "experience": "Experience",
+      "skills": "Skills",
+      "expectedPay": "Expected pay",
+      "payPrivate": "Prefer not to say",
+      "availability": "Can join",
+      "cv": "CV",
+      "noCv": "No CV attached",
+      "addCvHint": "Tip: add a CV from My Profile to stand out for future jobs.",
+      "notice": "Only {company} will see these details, for this job. Your mobile number is shared so they can call you.",
+      "free": "Applying is always free. Never pay anyone to get a job.",
+      "send": "Send application",
+      "sentTitle": "Application sent",
+      "sentBody": "{company} will review your profile. Follow updates in My Applications.",
+      "alreadyTitle": "You've already applied",
+      "alreadyBody": "You applied for this job on {date}. Follow updates in My Applications.",
+      "viewApplications": "View my applications",
+      "done": "Done"
     }
   },
   "employer": {
@@ -544,6 +606,8 @@
     "saved_limit": "You can save up to 200 jobs. Remove some to save more.",
     "description_required": "Add a few words about the problem.",
     "invalid_reason": "Choose a reason.",
-    "job_not_found": "This job is no longer available."
+    "job_not_found": "This job is no longer available.",
+    "job_closed": "This job is no longer accepting applications.",
+    "invalid_request": "Something went wrong. Please try again."
   }
 }
