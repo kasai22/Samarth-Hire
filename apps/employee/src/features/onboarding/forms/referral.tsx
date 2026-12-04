@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { useTranslations } from 'use-intl';
 
 import * as api from '@/lib/api';
+import { clearPendingReferral, pendingReferral } from '@/lib/referral-link';
 import { PROFILE_KEY, useErrorMessage, useStepSave } from '@/features/onboarding/hooks';
 import { StepFrame, WithProfileData, type StepData } from '@/features/onboarding/StepScreen';
 import { TextField } from '@/ui/forms';
@@ -16,14 +17,15 @@ function ReferralForm({ profile }: StepData) {
   const message = useErrorMessage();
   const queryClient = useQueryClient();
   const save = useStepSave('referral');
-  // A code captured from a referral link (S7) arrives as a route param.
+  // A code from a referral link arrives as a route param or was kept by the /r/{code} landing.
   const { code: linkCode } = useLocalSearchParams<{ code?: string }>();
-  const [code, setCode] = useState((linkCode ?? '').toUpperCase());
+  const [code, setCode] = useState(() => (linkCode ?? pendingReferral() ?? '').toUpperCase());
   const [applied, setApplied] = useState<{ name: string | null } | null>(null);
   const apply = useMutation({
     mutationFn: (c: string) => api.applyReferralCode(c),
     onSuccess: async (r) => {
       if (r.ok) {
+        clearPendingReferral();
         setApplied({ name: r.referrer_first_name });
         api.track('referral_code_applied');
         await queryClient.invalidateQueries({ queryKey: PROFILE_KEY });
@@ -51,7 +53,11 @@ function ReferralForm({ profile }: StepData) {
           loading={save.isPending}
           disabled={apply.isPending}
           testID="continue"
-          onPress={() => save.mutate(async () => undefined)}
+          onPress={() =>
+            save.mutate(async () => {
+              clearPendingReferral();
+            })
+          }
         />
       }
     >

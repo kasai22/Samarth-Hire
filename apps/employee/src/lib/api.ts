@@ -419,6 +419,62 @@ export async function fetchHomeFeed(): Promise<HomeFeed> {
   return data as HomeFeed;
 }
 
+// ---------------- rewards (S7, supabase/migrations/*_rewards.sql, D-67/D-74) ----------------
+export type RewardEntryType =
+  'referral_earned' | 'block_unlocked' | 'payout_requested' | 'payout_rejected' | 'payout_paid';
+export type PayoutStatus = 'requested' | 'approved' | 'rejected' | 'paid';
+
+/** Everything on the Samarth Rewards dashboard. Amounts are rupees, computed on the server only. */
+export type Rewards = {
+  code: string;
+  rules: { amount_per_referral: number; block_size: number; hold_days: number; min_payout: number };
+  counts: {
+    shared: number;
+    joined: number;
+    completed: number;
+    eligible: number;
+    in_review: number;
+  };
+  progress: { in_block: number; remaining: number; next_unlock_at: string | null };
+  balances: { earned: number; pending: number; available: number; in_review: number; paid: number };
+  history: { type: RewardEntryType; amount: number; at: string; block_no: number | null }[];
+  payouts: {
+    id: string;
+    amount: number;
+    status: PayoutStatus;
+    upi: string;
+    requested_at: string;
+    reviewed_at: string | null;
+    paid_at: string | null;
+    note: string | null;
+  }[];
+  open_payout: boolean;
+};
+
+export async function fetchRewards(): Promise<Rewards> {
+  const { data, error } = await db().rpc('my_rewards');
+  if (error) raise(error);
+  return data as Rewards;
+}
+
+/** Counts one share of the referral code ("Total invited"). Never fails the share itself. */
+export async function recordReferralShare(): Promise<void> {
+  const { error } = await db().rpc('record_referral_share');
+  if (error) raise(error);
+}
+
+/**
+ * Asks for a payout of the whole available balance. Nothing is transferred automatically: finance
+ * reviews it and pays outside the app. Errors: invalid_upi | payout_pending | nothing_to_withdraw.
+ */
+export async function requestPayout(upiId: string): Promise<{ id: string; amount: number }> {
+  const { data, error } = await db().rpc('request_payout', { p_upi_id: upiId });
+  if (error) raise(error);
+  const r = data as { ok: boolean; error?: string; id?: string; amount?: number };
+  if (!r.ok || !r.id) throw new ApiError(r.error ?? 'unknown');
+  return { id: r.id, amount: r.amount ?? 0 };
+}
+
 // ---------------- applications (S6, supabase/migrations/*_apply.sql) ----------------
 export type ApplicationStatus =
   'applied' | 'shortlisted' | 'contacted' | 'interview_scheduled' | 'selected' | 'rejected';
@@ -698,7 +754,8 @@ export type TrackedEvent =
   | 'job_viewed'
   | 'job_saved'
   | 'job_unsaved'
-  | 'application_started';
+  | 'application_started'
+  | 'referral_link_shared';
 
 export function track(
   event: TrackedEvent,

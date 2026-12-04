@@ -113,10 +113,9 @@
         "title": "REFER {count} FRIENDS. EARN {amount}.",
         "body": "Earn {amount} for every friend who joins with your code and completes their profile.",
         "yourCode": "Your code: {code}",
-        "invite": "Invite friends",
-        "shareMessage": "Join me on Samarth to find jobs near you. Use my referral code {code} when you sign up.",
-        "shareMessageNoCode": "Join me on Samarth to find jobs near you.",
-        "terms": "Rewards are confirmed by Samarth after checks. Terms apply."
+        "invite": "Invite on WhatsApp",
+        "terms": "Rewards are confirmed by Samarth after checks. Terms apply.",
+        "viewRewards": "My rewards"
       }
     },
     "jobs": {
@@ -289,7 +288,8 @@
       "cvNone": "Not added",
       "privacy": "Privacy",
       "help": "Help",
-      "deleteAccount": "Delete account"
+      "deleteAccount": "Delete account",
+      "rewards": "Samarth Rewards"
     },
     "privacy": {
       "title": "Privacy",
@@ -390,6 +390,80 @@
       "alreadyBody": "You applied for this job on {date}. Follow updates in My Applications.",
       "viewApplications": "View my applications",
       "done": "Done"
+    },
+    "rewards": {
+      "title": "Samarth Rewards",
+      "hero": "REFER {count} FRIENDS. EARN {amount}.",
+      "heroBody": "Earn {per} for every friend who signs up with your code and completes their profile. Every {count} friends unlock {amount}.",
+      "yourCode": "Your referral code",
+      "shareWhatsApp": "Share on WhatsApp",
+      "shareOther": "More ways to share",
+      "shareMessage": "Join me on Samarth to find jobs near you. Sign up with my referral code {code}: {link}",
+      "shareMessageNoCode": "Join me on Samarth to find jobs near you.",
+      "progressTitle": "Your progress",
+      "progress": "{done} / {total} eligible referrals",
+      "remaining": "{count, plural, one {Refer # more friend to unlock {amount}.} other {Refer # more friends to unlock {amount}.}}",
+      "unlocksOn": "{amount} unlocks on {date}.",
+      "balanceTitle": "Your rewards",
+      "balance": {
+        "pending": "Pending",
+        "available": "Unlocked",
+        "inReview": "Payout in review",
+        "paid": "Paid"
+      },
+      "balanceHelp": "Pending rewards unlock in blocks after a {days}-day check. Paid shows only payments Samarth has confirmed.",
+      "requestPayout": "Request payout",
+      "minPayout": "You can request a payout once you have at least {amount} unlocked.",
+      "payoutOpen": "Your payout request of {amount} is being reviewed.",
+      "countsTitle": "Your referrals",
+      "counts": {
+        "shared": "Times shared",
+        "joined": "Joined with your code",
+        "completed": "Completed their profile",
+        "eligible": "Eligible referrals"
+      },
+      "inReviewNote": "{count, plural, one {# referral is} other {# referrals are}} being checked by our team.",
+      "historyTitle": "Reward history",
+      "historyEmpty": "No rewards yet. Share your code to get started.",
+      "entry": {
+        "referral_earned": "Friend completed their profile",
+        "block_unlocked": "Reward unlocked (block {block})",
+        "payout_requested": "Payout requested",
+        "payout_rejected": "Payout returned to your balance",
+        "payout_paid": "Payout paid"
+      },
+      "payoutsTitle": "Payout history",
+      "payoutsEmpty": "No payout requests yet.",
+      "requestedOn": "Requested {date}",
+      "paidOn": "Paid {date}",
+      "rejectedReason": "Reason: {note}",
+      "payoutStatus": {
+        "requested": "In review",
+        "approved": "Approved",
+        "rejected": "Not approved",
+        "paid": "Paid"
+      },
+      "rulesTitle": "How it works",
+      "rules": {
+        "rule1": "A friend counts when they sign up with your code, verify their mobile number and complete their profile. Clicks and sign-ups alone don't count.",
+        "rule2": "You earn {per} for each friend who counts. Every {count} friends unlock {amount}.",
+        "rule3": "Rewards unlock after a {days}-day check. Unusual activity is reviewed by our team first.",
+        "rule4": "You can't refer yourself or people who already use Samarth.",
+        "rule5": "Payouts go to your UPI ID after review. Samarth never asks you for money."
+      },
+      "payout": {
+        "title": "Request payout",
+        "amount": "Amount",
+        "upi": "UPI ID",
+        "upiHelper": "For example name@okaxis. Use a UPI ID in your own name.",
+        "invalidUpi": "Enter a valid UPI ID, like name@okaxis.",
+        "confirm": "This UPI ID is mine and in my name.",
+        "confirmRequired": "Please confirm the UPI ID is yours.",
+        "submit": "Request {amount}",
+        "sentTitle": "Request sent",
+        "sentBody": "Your payout request of {amount} has been sent.",
+        "manual": "Our team reviews every payout and pays it to your UPI ID. It shows as Paid only after the payment is confirmed."
+      }
     }
   },
   "employer": {
@@ -429,6 +503,7 @@
       "jobs": "Jobs",
       "reports": "Reports",
       "orders": "Orders & payments",
+      "rewards": "Samarth Rewards",
       "analytics": "Analytics",
       "taxonomy": "Taxonomy",
       "packages": "Packages & pricing",
@@ -441,6 +516,67 @@
     },
     "dashboard": {
       "title": "Overview"
+    },
+    "rewards": {
+      "title": "Samarth Rewards",
+      "manualNotice": "Samarth never sends money automatically. Pay approved requests outside Samarth, then mark them paid with the payment reference. Candidates see an amount as paid only after that.",
+      "queueTitle": "Payout requests ({count})",
+      "queueEmpty": "No payout requests are waiting.",
+      "flagsTitle": "Referrals held for review ({count})",
+      "flagsEmpty": "No referrals are held for review.",
+      "historyTitle": "Recent payout decisions",
+      "historyEmpty": "No payouts have been paid or rejected yet.",
+      "col": {
+        "candidate": "Candidate",
+        "amount": "Amount",
+        "upi": "UPI ID",
+        "requested": "Requested",
+        "status": "Status",
+        "action": "Action",
+        "referrer": "Referrer",
+        "referee": "Referred candidate",
+        "reason": "Reason",
+        "flagged": "Held on",
+        "decided": "Decided",
+        "detail": "Reference or note"
+      },
+      "eligible": "{count, plural, one {# eligible referral} other {# eligible referrals}}",
+      "openFlags": "{count, plural, one {# referral held} other {# referrals held}}",
+      "status": {
+        "requested": "Requested",
+        "approved": "Approved, to pay",
+        "rejected": "Rejected",
+        "paid": "Paid"
+      },
+      "flag": {
+        "burst": "Many referrals in 24 hours",
+        "cluster": "Many referrals from one PIN code",
+        "monthly_cap": "Over the monthly limit"
+      },
+      "note": "Note",
+      "reference": "Payment reference (UTR)",
+      "approve": "Approve",
+      "reject": "Reject",
+      "markPaid": "Mark paid",
+      "clear": "Clear and credit",
+      "confirmFraud": "Reject referral",
+      "done": {
+        "approve": "Payout approved. Pay it outside Samarth, then mark it paid.",
+        "reject": "Payout rejected. The amount is back in the candidate's balance.",
+        "paid": "Payout marked as paid.",
+        "clear": "Referral cleared and credited.",
+        "confirm": "Referral rejected."
+      },
+      "errors": {
+        "invalid_request": "That request was not valid. Refresh and try again.",
+        "note_required": "Add a note explaining the decision.",
+        "reference_required": "Enter the payment reference (up to 100 characters).",
+        "not_found": "That item no longer exists.",
+        "invalid_state": "That item has already been handled. Refresh to see its status.",
+        "forbidden": "Your role cannot review rewards.",
+        "unavailable": "The database is not configured in this environment.",
+        "unknown": "Something went wrong. Try again."
+      }
     },
     "signIn": {
       "title": "Samarth admin",
@@ -643,6 +779,9 @@
     "invalid_reason": "Choose a reason.",
     "job_not_found": "This job is no longer available.",
     "job_closed": "This job is no longer accepting applications.",
-    "invalid_request": "Something went wrong. Please try again."
+    "invalid_request": "Something went wrong. Please try again.",
+    "invalid_upi": "Enter a valid UPI ID, like name@okaxis.",
+    "payout_pending": "You already have a payout request in review.",
+    "nothing_to_withdraw": "You don't have enough unlocked rewards for a payout yet."
   }
 }

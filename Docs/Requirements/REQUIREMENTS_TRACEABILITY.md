@@ -32,6 +32,7 @@ Canonical IDs = PRD (D-03). Screens = §1. Slices S1–S10 = IMPLEMENTATION_PLAN
 | E-18 | Help & policies `/help` (S2) | ListItem, Link (external docs) | — | EMP-020, PID support |
 | E-19 | Delete account `/account` (S2; sign out stays on My Profile, change number via support) | ListItem (change number, request deletion, sign out), Dialog destructive | deletion requested | EMP-020, 021 |
 | E-20 | Home dashboard `(tabs)/index` (S3) | AppBar brand, SearchField, ProgressBar (profile strength), stat tiles (Saved jobs, Jobs open now), JobCard rows (Apply-first, D-72) with match reasons, category chips with counts, Samarth Rewards banner | loading / ready / empty per section / error with retry | brief §5, EMP-009 |
+| E-21 | Samarth Rewards `(manage)/rewards` (S7) + referral link `r/[code]` | AppBar contextual, hero card, referral code with WhatsApp and Share buttons, ProgressBar (eligible referrals in the current block), stat tiles (pending, unlocked, in review, paid; shared, joined, completed, eligible), reward and payout history, rules, BottomSheet payout request (UPI field, confirm checkbox) | loading / error with retry / no history / payout below minimum (disabled) / payout open (banner) / payout sent | brief §9, EMP-023 |
 
 ### 1.2 Employer web (`apps/portal` `(auth)` + `(employer)`, app host)
 | ID | Screen / route | DS components | Key states | PRD refs |
@@ -75,6 +76,7 @@ Canonical IDs = PRD (D-03). Screens = §1. Slices S1–S10 = IMPLEMENTATION_PLAN
 | A-17 | Admin users & roles | invite (super admin), role change, deactivate | active / inactive / invited | ADMIN-002 |
 | A-18 | Audit log | DataTable filters (actor, action, target, date) | — | ADMIN-013 |
 | A-19 | Data requests | DataTable, handle dialog | open / completed | ADMIN-004 |
+| A-20 | Samarth Rewards `/rewards` (finance, super admin) | Banner (manual payment notice), DataTable payout queue with Approve / Reject (note) / Mark paid (reference), held referrals with Clear / Reject (note), recent decisions | requested / approved / paid / rejected; flags open | ADMIN-016 |
 
 ---
 
@@ -104,7 +106,8 @@ Canonical IDs = PRD (D-03). Screens = §1. Slices S1–S10 = IMPLEMENTATION_PLAN
 | EMP-019 | Must | Report job (suspicious, misleading, duplicate, inappropriate) | BR-013, PID EMP-11 | E-17 | `submit_report` (dedupe, rate limit), reasons taxonomy | DB report_dedupe_and_rate_limit; E2E-M report_job | S5 | Built (S5): `report_job` (taxonomy reasons, "other" needs details, one open report per person/job, 10/day, audited) + report sheet. Admin review queue UI is portal scope. Evidence: discovery.test report_job, app-shell report test |
 | EMP-020 | Must | Review/update profile; account/help; privacy explanation | BR-015, PRD §20 | E-13, E-14, E-16, E-18, E-19 | profile RLS; `request_account_deletion`; sharing notice + consent record | E2E-M edit_profile; DB deletion_request_creates_record; M privacy copy review | S2 | Built (S2): My Profile with strength + next step, six section editors (shared onboarding forms, edit mode), CV manager, language, Privacy (`/privacy`), Help (`/help`, support.contact), Delete account → `request_account_deletion` (admin queue, account stays active, D-45). Evidence: db-tests profile.test (5), app-shell `My Profile (S2)` (5), strength.test (3). Privacy copy needs legal review (M) |
 | EMP-021 | Must | Logout, invalidate local session | — | E-13, E-19 | `signOut({scope:'local'})` + device token disable | U logout_clears_secure_store; E2E-M logout_returns_guest | S1 | Planned |
-| EMP-022 | Must | Personalised Home dashboard (brief §5): greeting, name, location, search, profile completion, recommended, recent, near you, popular categories, featured, saved shortcut, rewards banner | brief §5 | E-20 | `home_feed` RPC (gated, definer): transparent rule-based recommendations with reasons (category, area, education, experience, skills, job type, shift; weights in `app_settings`, D-73) | DB home.test (5); app-shell "Home dashboard (S3)" (7); U home helpers | S3 | Built (S3): every section has loading / empty / ready / error states; search, categories, "See all" and Saved hand off to Find Jobs. Rewards banner shows the referral code and shares it (ledger and dashboard in S7) |
+| EMP-022 | Must | Personalised Home dashboard (brief §5): greeting, name, location, search, profile completion, recommended, recent, near you, popular categories, featured, saved shortcut, rewards banner | brief §5 | E-20 | `home_feed` RPC (gated, definer): transparent rule-based recommendations with reasons (category, area, education, experience, skills, job type, shift; weights in `app_settings`, D-73) | DB home.test (5); app-shell "Home dashboard (S3)" (7); U home helpers | S3 | Built (S3): every section has loading / empty / ready / error states; search, categories, "See all" and Saved hand off to Find Jobs. Rewards banner invites on WhatsApp and opens the Rewards dashboard (EMP-023) |
+| EMP-023 | Must | Samarth Rewards (brief §9): unique code and link, WhatsApp / native share, progress to the next ₹100, counts, pending / unlocked / in review / paid balances, reward and payout history, payout request | brief §9, D-67, D-74 | E-21, E-07 | `referral_codes`, `referral_attributions`, append-only `reward_ledger`, `payout_requests`, `referral_flags`; trigger on profile completion; `my_rewards`, `record_referral_share`, `request_payout`; hourly unlock job | DB rewards.test (9); app-shell "Samarth Rewards (S7)" (7) | S7 | Built (S7): amounts and thresholds from `app_settings`, all crediting in SQL; burst / PIN cluster / monthly cap hold referrals for review; 7-day hold before unlock; one open payout request; "Paid" only after finance marks it paid. Referral link pre-fills onboarding (C-7). Numbers need Business/Finance confirmation (D-74) |
 
 ### 2.2 Employer web (EMPLOYER)
 | PRD ID | Pri | Requirement (short) | Cross-ref | Screens | Backend / domain | Tests | Slice | Status |
@@ -149,6 +152,7 @@ Canonical IDs = PRD (D-03). Screens = §1. Slices S1–S10 = IMPLEMENTATION_PLAN
 | ADMIN-013 | Must | Audit high-impact actions | PLT-05 | A-18 | `audit.audit_log` triggers + RPC writes | DB audit_append_only; DB key_actions_write_audit | S1, S9 | Planned |
 | ADMIN-014 | Should | Prohibited content/report categories + policy links | D-38 | A-16 | taxonomy kinds + `app_settings` | E2E-W new_report_reason_in_app | S9 | Planned |
 | ADMIN-015 | Could | Support issue handling | D-37 | — | — | — | — | **Deferred** |
+| ADMIN-016 | Must (D-67) | Review Samarth Rewards payouts and held referrals; record manual payments | brief §9, D-67, D-74 | A-20 | `rewards.manage` (finance, super admin); `admin_payout_requests`, `admin_review_payout`, `admin_mark_payout_paid`, `admin_referral_flags`, `admin_review_referral_flag` (state checks, notes, audit) | DB rewards.test payout / flag / access tests; U portal rewards-admin form parsing (5), nav permission | S7 | Built (S7): server actions run as the admin (aal2 JWT, never the service role); no money moves from Samarth |
 
 ---
 
@@ -211,7 +215,7 @@ Canonical IDs = PRD (D-03). Screens = §1. Slices S1–S10 = IMPLEMENTATION_PLAN
 
 ## 6. Analytics event catalog (unified — D-42)
 
-Employee brief events (S1, D-65..D-71) go through `public.track_event`: an allowlist of names, PII-like keys dropped server-side, a salted user hash instead of the user id, and rate limiting. Emitted now: `onboarding_started`, `otp_verified`, `onboarding_step_completed` {step}, `onboarding_completed`, `cv_uploaded`, `referral_code_applied`, `language_changed`. They map to the `employee_signup_*` / `profile_*` rows below for reporting.
+Employee brief events (S1, D-65..D-71) go through `public.track_event`: an allowlist of names, PII-like keys dropped server-side, a salted user hash instead of the user id, and rate limiting. Emitted now: `onboarding_started`, `otp_verified`, `onboarding_step_completed` {step}, `onboarding_completed`, `cv_uploaded`, `referral_code_applied`, `referral_link_shared` (S7, no payload), `language_changed`. They map to the `employee_signup_*` / `profile_*` rows below for reporting.
 
 | Event (canonical) | Alias (other doc) | Emitted from | Allowed props |
 |---|---|---|---|

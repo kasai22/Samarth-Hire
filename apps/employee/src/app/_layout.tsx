@@ -59,7 +59,7 @@ function useGateTransitions(gate: Gate) {
     const from = previous.current;
     previous.current = gate.kind;
     const top = segments[0] ?? '';
-    if (top === '+not-found' || ALLOWED[gate.kind].includes(top)) return;
+    if (top === '+not-found' || top === 'r' || ALLOWED[gate.kind].includes(top)) return;
     const target =
       gate.kind === 'signedOut'
         ? '/welcome'
@@ -109,6 +109,7 @@ function RootStack() {
       <Stack.Protected guard={gate.kind === 'signedOut'}>
         <Stack.Screen name="(auth)" />
       </Stack.Protected>
+      <Stack.Screen name="r/[code]" />
       <Stack.Screen name="+not-found" />
     </Stack>
   );

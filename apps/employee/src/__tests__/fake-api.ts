@@ -66,6 +66,7 @@ export const db = {
   reports: [] as string[],
   applications: [] as (Real.ApplicationDetail & { key: string })[],
   homeError: false,
+  rewards: null as unknown as Real.Rewards,
   listeners: new Set<Listener>(),
 };
 
@@ -79,6 +80,7 @@ export function __reset(opts: { signedIn?: boolean; profile?: Partial<Real.Profi
   db.reports = [];
   db.applications = [];
   db.homeError = false;
+  db.rewards = sampleRewards();
   db.listeners.clear();
 }
 
@@ -356,6 +358,61 @@ export async function fetchHomeFeed(): Promise<Real.HomeFeed> {
     categories: [...counts].map(([id, jobs]) => ({ id, jobs })),
     rewards: { code: REFERRAL_CODE, amount_per_referral: 20, block_size: 5 },
   };
+}
+
+// ---------------- rewards ----------------
+export function sampleRewards(over: Partial<Real.Rewards> = {}): Real.Rewards {
+  return {
+    code: REFERRAL_CODE,
+    rules: { amount_per_referral: 20, block_size: 5, hold_days: 7, min_payout: 100 },
+    counts: { shared: 3, joined: 6, completed: 5, eligible: 4, in_review: 0 },
+    progress: { in_block: 4, remaining: 1, next_unlock_at: null },
+    balances: { earned: 180, pending: 80, available: 100, in_review: 0, paid: 0 },
+    history: [
+      { type: 'block_unlocked', amount: 100, at: '2026-12-01T10:00:00Z', block_no: 1 },
+      { type: 'referral_earned', amount: 20, at: '2026-11-20T10:00:00Z', block_no: null },
+    ],
+    payouts: [],
+    open_payout: false,
+    ...over,
+  };
+}
+export async function fetchRewards(): Promise<Real.Rewards> {
+  return db.rewards;
+}
+export async function recordReferralShare() {
+  db.calls.push('recordReferralShare');
+  db.rewards = {
+    ...db.rewards,
+    counts: { ...db.rewards.counts, shared: db.rewards.counts.shared + 1 },
+  };
+}
+/** Mirrors request_payout's checks on the in-memory balances. */
+export async function requestPayout(upi: string) {
+  db.calls.push(`requestPayout:${upi}`);
+  const r = db.rewards;
+  if (!/^[a-z0-9._-]{2,128}@[a-z][a-z0-9]{1,63}$/.test(upi)) throw new ApiError('invalid_upi');
+  if (r.open_payout) throw new ApiError('payout_pending');
+  const amount = r.balances.available;
+  if (amount < r.rules.min_payout) throw new ApiError('nothing_to_withdraw');
+  db.rewards = {
+    ...r,
+    open_payout: true,
+    balances: { ...r.balances, available: 0, in_review: amount },
+    payouts: [
+      {
+        id: 'payout-1',
+        amount,
+        status: 'requested',
+        upi: `${upi.slice(0, 2)}***@${upi.split('@')[1]}`,
+        requested_at: new Date().toISOString(),
+        reviewed_at: null,
+        paid_at: null,
+        note: null,
+      },
+    ],
+  };
+  return { id: 'payout-1', amount };
 }
 
 // ---------------- applications ----------------

@@ -162,7 +162,9 @@ describe('session claims', () => {
 it('shows admins only the navigation their role permits', () => {
   const analyst = adminNavFor('analyst').map((i) => i.href);
   expect(analyst).toEqual(['/', '/analytics']);
-  expect(adminNavFor('super_admin')).toHaveLength(13);
+  expect(adminNavFor('super_admin')).toHaveLength(14);
+  expect(adminNavFor('finance').map((i) => i.href)).toContain('/rewards');
+  expect(adminNavFor('operations').map((i) => i.href)).not.toContain('/rewards');
   expect(adminNavFor('finance').map((i) => i.href)).toContain('/packages');
   expect(adminNavFor('finance').map((i) => i.href)).not.toContain('/candidates');
 });

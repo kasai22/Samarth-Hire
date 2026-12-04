@@ -2,13 +2,13 @@
 // saved-jobs shortcut, then job sections from home_feed — recommended (with the reasons), featured,
 // near you, popular categories, recently posted — and the Samarth Rewards banner. Every section has
 // loading, empty, success and error states; all jobs come from Supabase.
+import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import {
   ActivityIndicator,
   Pressable,
   RefreshControl,
   ScrollView,
-  Share,
   useWindowDimensions,
   View,
 } from 'react-native';
@@ -27,6 +27,7 @@ import {
   useReferenceData,
 } from '@/features/onboarding/hooks';
 import { openSection, profileStrength } from '@/features/profile/strength';
+import { useShareReferral } from '@/features/rewards/hooks';
 import { useTheme } from '@/providers/AppProviders';
 import { ProgressBar } from '@/ui/forms';
 import { Button, Icon, Text } from '@/ui/primitives';
@@ -181,13 +182,7 @@ function RewardsBanner({ rewards }: { rewards: api.HomeFeed['rewards'] | undefin
   const { color, space, radius } = useTheme();
   const per = rewards?.amount_per_referral ?? 20;
   const block = rewards?.block_size ?? 5;
-  const invite = () => {
-    const code = rewards?.code;
-    void Share.share({
-      // Code only: the samarth://r/{code} link opens once referral capture ships (S7, C-7).
-      message: code ? t('shareMessage', { code }) : t('shareMessageNoCode'),
-    });
-  };
+  const share = useShareReferral();
   return (
     <View
       testID="rewards-banner"
@@ -213,8 +208,21 @@ function RewardsBanner({ rewards }: { rewards: api.HomeFeed['rewards'] | undefin
           {t('yourCode', { code: rewards.code })}
         </Text>
       ) : null}
-      <View style={{ alignSelf: 'flex-start' }}>
-        <Button variant="secondary" icon="share" label={t('invite')} onPress={invite} />
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space[2] }}>
+        <Button
+          variant="secondary"
+          icon="send"
+          label={t('invite')}
+          onPress={() => void share(rewards?.code, 'whatsapp')}
+          testID="home-invite"
+        />
+        <Button
+          variant="secondary"
+          icon="star"
+          label={t('viewRewards')}
+          onPress={() => router.push('/rewards')}
+          testID="open-rewards"
+        />
       </View>
       <Text variant="caption" tone="onBrand">
         {t('terms')}

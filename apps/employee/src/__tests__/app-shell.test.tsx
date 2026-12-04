@@ -2,6 +2,7 @@
 // of the profile-completion gate (D-65), the sign-in screens, onboarding resume and the full
 // onboarding journey (brief §3), and the marketplace shell once complete.
 import { fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
+import { Linking, Share } from 'react-native';
 
 import * as fake from './fake-api';
 
@@ -586,5 +587,103 @@ describe('Home dashboard (S3)', () => {
     expect(screen.getByText(/No jobs in your areas right now/)).toBeTruthy();
     expect(screen.getByText(/No open jobs right now/)).toBeTruthy();
     expect(screen.getByText('No new jobs this week.')).toBeTruthy();
+  });
+});
+
+describe('Samarth Rewards (S7)', () => {
+  beforeEach(() => fake.__reset({ signedIn: true, profile: fake.COMPLETE }));
+
+  it('opens from My Profile and shows the code, progress, balances and history', async () => {
+    await renderRouter(APP_DIR, { initialUrl: '/profile' });
+    await fireEvent.press(await screen.findByTestId('open-rewards'));
+    expect(await screen.findByText('REFER 5 FRIENDS. EARN ₹100.')).toBeTruthy();
+    expect(screen.getByTestId('referral-code-value').props.children).toBe(fake.REFERRAL_CODE);
+    expect(screen.getByText('4 / 5 eligible referrals')).toBeTruthy();
+    expect(screen.getByText('Refer 1 more friend to unlock ₹100.')).toBeTruthy();
+    expect(screen.getByLabelText('Pending: ₹80')).toBeTruthy();
+    expect(screen.getByLabelText('Unlocked: ₹100')).toBeTruthy();
+    expect(screen.getByLabelText('Paid: ₹0')).toBeTruthy();
+    expect(screen.getByLabelText('Eligible referrals: 4')).toBeTruthy();
+    expect(screen.getByText('Reward unlocked (block 1)')).toBeTruthy();
+  });
+
+  it('shares the code on WhatsApp with the referral link and counts the share', async () => {
+    const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    await renderRouter(APP_DIR, { initialUrl: '/rewards' });
+    await fireEvent.press(await screen.findByTestId('share-whatsapp'));
+    await waitFor(() => expect(fake.db.calls).toContain('recordReferralShare'));
+    const url = open.mock.calls[0]![0] as string;
+    expect(url.startsWith('https://wa.me/?text=')).toBe(true);
+    const text = decodeURIComponent(url.split('text=')[1]!);
+    expect(text).toContain(fake.REFERRAL_CODE);
+    expect(text).toContain(`/r/${fake.REFERRAL_CODE}`);
+    expect(fake.db.calls).toContain('track:referral_link_shared');
+    expect(await screen.findByLabelText('Times shared: 4')).toBeTruthy();
+    open.mockRestore();
+  });
+
+  it('a dismissed native share is not counted', async () => {
+    const share = jest
+      .spyOn(Share, 'share')
+      .mockResolvedValue({ action: Share.dismissedAction, activityType: undefined });
+    await renderRouter(APP_DIR, { initialUrl: '/rewards' });
+    await fireEvent.press(await screen.findByTestId('share-native'));
+    await waitFor(() => expect(share).toHaveBeenCalled());
+    expect(fake.db.calls).not.toContain('recordReferralShare');
+    share.mockRestore();
+  });
+
+  it('requests a payout to a UPI ID; it shows in review, never as paid', async () => {
+    await renderRouter(APP_DIR, { initialUrl: '/rewards' });
+    await fireEvent.press(await screen.findByTestId('request-payout'));
+    expect(await screen.findByTestId('upi-id')).toBeTruthy();
+    await fireEvent.changeText(screen.getByTestId('upi-id'), 'asha');
+    await fireEvent.press(screen.getByTestId('submit-payout'));
+    expect(await screen.findAllByText('Enter a valid UPI ID, like name@okaxis.')).toBeTruthy();
+    expect(screen.getByText('Please confirm the UPI ID is yours.')).toBeTruthy();
+    expect(fake.db.calls.some((c) => c.startsWith('requestPayout'))).toBe(false);
+
+    await fireEvent.changeText(screen.getByTestId('upi-id'), 'asha@okaxis');
+    await fireEvent.press(screen.getByTestId('confirm-upi'));
+    await fireEvent.press(screen.getByTestId('submit-payout'));
+    expect(await screen.findByText('Your payout request of ₹100 has been sent.')).toBeTruthy();
+    expect(fake.db.calls).toContain('requestPayout:asha@okaxis');
+    await fireEvent.press(screen.getByTestId('payout-done'));
+
+    expect(await screen.findByText('Your payout request of ₹100 is being reviewed.')).toBeTruthy();
+    expect(screen.queryByTestId('request-payout')).toBeNull();
+    expect(screen.getByLabelText('Payout in review: ₹100')).toBeTruthy();
+    expect(screen.getByLabelText('Paid: ₹0')).toBeTruthy();
+    expect(screen.getByTestId('payout-requested')).toBeTruthy();
+  });
+
+  it('payout is unavailable below the minimum unlocked amount', async () => {
+    fake.db.rewards = fake.sampleRewards({
+      balances: { earned: 60, pending: 60, available: 0, in_review: 0, paid: 0 },
+      progress: { in_block: 3, remaining: 2, next_unlock_at: null },
+    });
+    await renderRouter(APP_DIR, { initialUrl: '/rewards' });
+    const button = await screen.findByTestId('request-payout');
+    expect(button.props.accessibilityState).toMatchObject({ disabled: true });
+    expect(
+      screen.getByText('You can request a payout once you have at least ₹100 unlocked.'),
+    ).toBeTruthy();
+    expect(screen.getByText('Refer 2 more friends to unlock ₹100.')).toBeTruthy();
+  });
+
+  it("Home's banner opens the rewards dashboard", async () => {
+    await renderRouter(APP_DIR, { initialUrl: '/' });
+    await fireEvent.press(await screen.findByTestId('open-rewards'));
+    expect(await screen.findByText('Your referral code')).toBeTruthy();
+  });
+
+  it('a referral link keeps the code for the onboarding referral step', async () => {
+    fake.__reset({
+      signedIn: true,
+      profile: { ...fake.COMPLETE, completed_at: null, onboarding_step: 'referral' },
+    });
+    await renderRouter(APP_DIR, { initialUrl: `/r/${fake.VALID_REFERRAL}` });
+    const field = await screen.findByTestId('referral-code');
+    expect(field.props.value).toBe(fake.VALID_REFERRAL);
   });
 });

@@ -131,6 +131,12 @@ function ProfileBody({ profile, reference }: StepData) {
           <LanguageSwitch />
         </View>
         <ListRow
+          icon="star"
+          label={t('employee.profile.rewards')}
+          onPress={() => router.push('/rewards')}
+          testID="open-rewards"
+        />
+        <ListRow
           icon="shield-check"
           label={t('employee.profile.privacy')}
           onPress={() => router.push('/privacy')}

@@ -43,6 +43,7 @@ export const ADMIN_SECTIONS = [
   'jobs',
   'reports',
   'orders',
+  'rewards',
   'analytics',
   'taxonomy',
   'packages',
@@ -102,6 +103,13 @@ export const ADMIN_NAV: AdminNavItem[] = [
     labelKey: 'admin.nav.orders',
     icon: 'credit-card',
     permission: 'payments.read',
+    group: 'operate',
+  },
+  {
+    href: '/rewards',
+    labelKey: 'admin.nav.rewards',
+    icon: 'star',
+    permission: 'rewards.manage',
     group: 'operate',
   },
   {
