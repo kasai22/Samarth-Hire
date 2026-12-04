@@ -37,6 +37,9 @@ test('the role is set only in app_metadata', () => {
   });
   assert.equal(t.app_metadata.synthetic_test, true);
   assert.equal(t.password, 'x');
+  const withNonce = buildUserPayload({ email: 'a@example.org', name: 'A', nonce: 'f'.repeat(64) });
+  assert.equal(withNonce.user_metadata.admin_provisioning_nonce, 'f'.repeat(64));
+  assert.equal('role' in withNonce.user_metadata, false);
   assert.throws(() => buildUserPayload({ email: 'nope', name: 'X' }), /email/);
   assert.throws(() => buildUserPayload({ email: 'a@b.co', name: ' ' }), /name/);
 });

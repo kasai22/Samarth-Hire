@@ -90,3 +90,93 @@ describe('single Admin access (D-109)', () => {
     expect(await rpc(id, `select public.admin_me() as r`)).toEqual({ is_admin: false });
   });
 });
+
+describe('Admin provisioning through the Auth admin API (D-108)', () => {
+  const NONCE = 'n'.repeat(40);
+  // What GoTrue's admin "create user" does: INSERT with provider-only app_metadata, then UPDATE it.
+  const goTrueCreate = async (
+    email: string,
+    nonce: string | null,
+    appRole: string | null = 'admin',
+  ) => {
+    const id = await createAuthUser(db, {
+      email,
+      appMeta: { provider: 'email', providers: ['email'] },
+      userMeta: nonce
+        ? { full_name: 'Samarth Admin', admin_provisioning_nonce: nonce }
+        : { full_name: 'X' },
+    });
+    if (appRole) {
+      await db.query(
+        `update auth.users set raw_app_meta_data = raw_app_meta_data || jsonb_build_object('role', $2::text) where id = $1`,
+        [id, appRole],
+      );
+    }
+    return id;
+  };
+  const roleOf = async (id: string) =>
+    (
+      await db.query<{ r: string }>(`select role::text r from public.profiles where user_id = $1`, [
+        id,
+      ])
+    ).rows[0]!.r;
+  const claim = (email: string, nonce = NONCE, expires = `now() + interval '15 minutes'`) =>
+    db.query(
+      `insert into public.admin_provisioning (email, nonce, expires_at) values ($1, $2, ${expires})`,
+      [email, nonce],
+    );
+
+  it('without a claim, app_metadata set after the insert does not create an admin (the hosted failure)', async () => {
+    const id = await goTrueCreate('no.claim@example.test', NONCE);
+    expect(await roleOf(id)).toBe('employer');
+  });
+
+  it('a matching claim creates the Admin and is consumed', async () => {
+    await claim('first.admin@example.test');
+    const id = await goTrueCreate('First.Admin@example.test', NONCE);
+    expect(await roleOf(id)).toBe('admin');
+    const au = await db.query<{ r: string; a: boolean; m: boolean }>(
+      `select admin_role::text r, is_active a, mfa_required m from public.admin_users where user_id = $1`,
+      [id],
+    );
+    expect(au.rows[0]).toEqual({ r: 'admin', a: true, m: true });
+    expect((await db.query(`select 1 from public.admin_provisioning`)).rows).toHaveLength(0);
+    const again = await goTrueCreate('second.try@example.test', NONCE);
+    expect(await roleOf(again)).toBe('employer');
+  });
+
+  it('a wrong nonce, another email or an expired claim never grants the role', async () => {
+    await claim('target.admin@example.test');
+    expect(await roleOf(await goTrueCreate('target.admin.x@example.test', NONCE))).toBe('employer');
+    // Public sign-up with a guessed key: the trigger sees the wrong nonce.
+    expect(
+      await roleOf(await goTrueCreate('target.admin@example.test', 'x'.repeat(40), null)),
+    ).toBe('employer');
+    await db.query(`delete from public.admin_provisioning`);
+    await claim('late.admin@example.test', NONCE, `now() - interval '1 second'`);
+    expect(await roleOf(await goTrueCreate('late.admin@example.test', NONCE))).toBe('employer');
+    await db.query(`delete from public.admin_provisioning`);
+  });
+
+  it('clients can neither read nor write claims nor call the claim function', async () => {
+    const emp = await makeEmployer(db);
+    await as(db, claims.user(emp.userId), async (tx) => {
+      await rejects(tx.query(`select * from public.admin_provisioning`), /permission denied/);
+    });
+    await as(db, claims.user(emp.userId), async (tx) => {
+      await rejects(
+        tx.query(
+          `insert into public.admin_provisioning (email, nonce) values ('me@example.test', $1)`,
+          [NONCE],
+        ),
+        /permission denied/,
+      );
+    });
+    await as(db, claims.user(emp.userId), async (tx) => {
+      await rejects(
+        tx.query(`select app.claim_admin_provisioning('me@example.test', $1)`, [NONCE]),
+        /permission denied/,
+      );
+    });
+  });
+});

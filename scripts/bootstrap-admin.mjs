@@ -72,7 +72,7 @@ export function generatePassword() {
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** The Auth Admin API body. The role lives only in app_metadata. */
-export function buildUserPayload({ email, name, password, testAccount }) {
+export function buildUserPayload({ email, name, password, testAccount, nonce }) {
   if (!EMAIL.test(email ?? '')) throw new Error('--email must be an email address');
   const fullName = (name ?? '').trim().slice(0, 80);
   if (!fullName) throw new Error('--name is required');
@@ -84,7 +84,9 @@ export function buildUserPayload({ email, name, password, testAccount }) {
       bootstrap: true,
       ...(testAccount ? { synthetic_test: true } : {}),
     },
-    user_metadata: { full_name: fullName },
+    // The one-time provisioning nonce is what the role trigger checks (D-108); see the migration
+    // 20261205001100. It is removed from user_metadata once the account exists.
+    user_metadata: { full_name: fullName, ...(nonce ? { admin_provisioning_nonce: nonce } : {}) },
   };
   if (password) body.password = password;
   return body;
@@ -148,22 +150,53 @@ async function main() {
   }
 
   const password = passwordFile ? generatePassword() : undefined;
+  const nonce = randomBytes(32).toString('hex');
   const payload = buildUserPayload({
     email: args.email,
     name: args.name,
     password,
     testAccount: Boolean(passwordFile),
+    nonce,
   });
-  const created = await call('/auth/v1/admin/users', {
+  const claimEmail = payload.email.toLowerCase();
+  const dropClaim = () =>
+    call(`/rest/v1/admin_provisioning?email=eq.${encodeURIComponent(claimEmail)}`, {
+      method: 'DELETE',
+    });
+  await dropClaim();
+  const claim = await call('/rest/v1/admin_provisioning', {
     method: 'POST',
-    body: JSON.stringify(payload),
+    headers: { prefer: 'return=minimal' },
+    body: JSON.stringify({ email: claimEmail, nonce }),
   });
+  if (claim.status !== 201) {
+    throw new Error(
+      `could not register the provisioning claim (HTTP ${claim.status}); is migration 20261205001100 applied?`,
+    );
+  }
+  let created;
+  try {
+    created = await call('/auth/v1/admin/users', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  } finally {
+    await dropClaim();
+  }
   if (created.status !== 200) {
     throw new Error(
       `Auth refused the account (HTTP ${created.status} ${created.body?.error_code ?? created.body?.code ?? ''})`,
     );
   }
   const userId = created.body.id;
+  const cleared = await call(`/auth/v1/admin/users/${userId}`, {
+    method: 'PUT',
+    body: JSON.stringify({ user_metadata: { admin_provisioning_nonce: null } }),
+  });
+  if (cleared.status !== 200)
+    console.warn(
+      `note: could not clear the used nonce from user_metadata (HTTP ${cleared.status}); it is single-use and already consumed.`,
+    );
 
   const row = await call(
     `/rest/v1/admin_users?user_id=eq.${userId}&select=admin_role,is_active,mfa_required`,
