@@ -64,6 +64,9 @@ export async function registerEmployer(_prev: FormState, form: FormData): Promis
     if (key === 'auth.errors.weakPassword') {
       return { status: 'error', fields: { password: 'validation.weakPassword' }, values };
     }
+    if (key === 'validation.invalidEmail') {
+      return { status: 'error', fields: { email: key }, values };
+    }
     // An existing address gets the same answer as a new one (no account enumeration).
     if (key !== 'auth.errors.accountExists') {
       logger.warn('auth.sign_up_failed', { code: error.code, status: error.status });

@@ -23,6 +23,9 @@ export function authErrorKey(error: AuthErrorLike): string {
       return 'auth.errors.emailNotConfirmed';
     case 'weak_password':
       return 'auth.errors.weakPassword';
+    // Supabase refuses addresses whose domain cannot receive mail (e.g. example.com).
+    case 'email_address_invalid':
+      return 'validation.invalidEmail';
     case 'user_already_exists':
     case 'email_exists':
       return 'auth.errors.accountExists';

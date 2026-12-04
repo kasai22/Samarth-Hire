@@ -117,6 +117,7 @@ describe('auth error mapping (no enumeration, no provider text)', () => {
     expect(authErrorKey({ code: 'user_not_found' })).toBe('auth.errors.invalidCredentials');
     expect(authErrorKey({ code: 'email_not_confirmed' })).toBe('auth.errors.emailNotConfirmed');
     expect(authErrorKey({ status: 429 })).toBe('errors.rate_limited');
+    expect(authErrorKey({ code: 'email_address_invalid', status: 400 })).toBe('validation.invalidEmail');
     expect(authErrorKey({ code: 'over_email_send_rate_limit' })).toBe('errors.rate_limited');
     expect(authErrorKey({ code: 'phone_exists' })).toBe('auth.errors.phoneTaken');
     expect(authErrorKey({ code: 'x', message: 'Error sending SMS' })).toBe('auth.errors.smsUnavailable');
