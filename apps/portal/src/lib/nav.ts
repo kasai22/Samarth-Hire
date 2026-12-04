@@ -10,7 +10,7 @@ import {
 } from '@samarth/shared';
 
 /** Employer sections still served by the placeholder page (removed as each phase lands). */
-export const EMPLOYER_SECTIONS = ['jobs', 'post-job', 'applicants', 'billing', 'support'] as const;
+export const EMPLOYER_SECTIONS = ['applicants', 'billing', 'support'] as const;
 export type EmployerSection = (typeof EMPLOYER_SECTIONS)[number];
 
 export interface EmployerNavItem {
@@ -25,7 +25,7 @@ export const EMPLOYER_NAV: { main: EmployerNavItem[]; account: EmployerNavItem[]
   main: [
     { href: '/dashboard', labelKey: 'employer.nav.dashboard', icon: 'home' },
     { href: '/jobs', labelKey: 'employer.nav.jobs', icon: 'briefcase' },
-    { href: '/post-job', labelKey: 'employer.nav.postJob', icon: 'plus', permission: 'jobs.create' },
+    { href: '/jobs/new', labelKey: 'employer.nav.postJob', icon: 'plus', permission: 'jobs.create' },
     {
       href: '/applicants',
       labelKey: 'employer.nav.applicants',

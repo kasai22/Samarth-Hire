@@ -144,7 +144,7 @@ describe('employer navigation by permission (D-76)', () => {
     const hrefs = [...hm.main, ...hm.account].map((i) => i.href);
     expect(hrefs).toContain('/applicants');
     expect(hrefs).not.toContain('/billing');
-    expect(hrefs).not.toContain('/post-job');
+    expect(hrefs).not.toContain('/jobs/new');
   });
 });
 

@@ -57,8 +57,21 @@ const DB_FIELD_CODES: Record<string, string> = {
   required: 'validation.required',
   invalid: 'validation.invalidOption',
   too_long: 'validation.tooLong',
+  too_short: 'validation.tooShort',
   launch_area: 'validation.launchArea',
+  range: 'validation.outOfRange',
+  past: 'validation.deadlinePast',
+  prohibited: 'validation.prohibitedContent',
+  category_sector: 'validation.categorySector',
+  salary_required: 'validation.salaryRequired',
+  salary_range: 'validation.salaryRange',
+  confirm: 'validation.confirmRequired',
+  locked: 'validation.lockedAfterApplications',
+  extend_only: 'validation.deadlineExtendOnly',
 };
+
+/** i18n key for one database field error code. */
+export const dbFieldMessage = (code: string): string => DB_FIELD_CODES[code] ?? 'validation.invalidOption';
 
 const snakeToCamel = (s: string) => s.replace(/_([a-z])/g, (_, c: string) => c.toUpperCase());
 
@@ -66,7 +79,7 @@ const snakeToCamel = (s: string) => s.replace(/_([a-z])/g, (_, c: string) => c.t
 export function dbFieldErrors(fields: Record<string, string> | undefined): FieldErrors {
   const out: FieldErrors = {};
   for (const [k, code] of Object.entries(fields ?? {})) {
-    out[snakeToCamel(k)] = DB_FIELD_CODES[code] ?? 'validation.invalidOption';
+    out[snakeToCamel(k)] = dbFieldMessage(code);
   }
   return out;
 }

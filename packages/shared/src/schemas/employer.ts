@@ -105,6 +105,12 @@ const jobFields = {
   skillCodes: z.array(code).max(20).default([]),
   applicationDeadline: isoDate,
   noCandidateFeesConfirmed: z.literal(true, { error: msg.required }),
+  // Brief §6 additions (E4). Contact details stay with the employer team and admins (D-87).
+  responsibilities: nonBlankText(2000).nullable().optional(),
+  qualifications: nonBlankText(2000).nullable().optional(),
+  contactName: nonBlankText(80).nullable().optional(),
+  contactPhone: indianMobile.nullable().optional(),
+  contactEmail: email.nullable().optional(),
 };
 
 /** Drafts may be incomplete (EMPLOYER-006) but each present field must be well-formed. */
@@ -128,7 +134,7 @@ export const jobPublishableSchema = z.object(jobFields).superRefine((v, ctx) => 
   if (v.applicationDeadline < todayIst()) {
     ctx.addIssue({ code: 'custom', message: msg.deadlinePast, path: ['applicationDeadline'] });
   }
-  for (const field of ['title', 'description', 'benefitsOther'] as const) {
+  for (const field of ['title', 'description', 'benefitsOther', 'responsibilities', 'qualifications'] as const) {
     const value = v[field];
     if (typeof value === 'string' && findProhibitedContent(value)) {
       ctx.addIssue({ code: 'custom', message: msg.prohibitedContent, path: [field] });

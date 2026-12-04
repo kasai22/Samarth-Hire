@@ -331,23 +331,17 @@ describe('permission-based access to jobs, applicants and billing', () => {
     const emp = await makeEmployer(db);
     const hm = await addMember(db, emp.companyId, 'hiring_manager');
     const rec = await addMember(db, emp.companyId, 'recruiter');
-    const insert = `insert into public.jobs (company_id, title, created_by) values ($1, 'Warehouse helper', $2) returning id`;
-    await as(db, claims.user(hm), async (tx) => {
-      await expect(tx.query(insert, [emp.companyId, hm])).rejects.toThrow(/row-level security/);
-    });
-    const recJob = await as(
-      db,
-      claims.user(rec),
-      async (tx) => (await rows<{ id: string }>(tx, insert, [emp.companyId, rec]))[0]!.id,
-      { commit: true },
-    );
+    const create = `select public.save_job(null, '{"title":"Warehouse helper"}'::jsonb) as r`;
+    await rejects(rpc(hm, create), /forbidden/);
+    const recJob = (await rpc(rec, create)).job_id as string;
     const ownerDraft = await makeJob(db, emp);
-    // The recruiter edits their own draft but not the owner's.
-    await as(db, claims.user(rec), async (tx) => {
-      const own = await tx.query(`update public.jobs set title = 'Warehouse picker' where id = $1`, [recJob]);
-      expect(own.affectedRows).toBe(1);
-      const other = await tx.query(`update public.jobs set title = 'Changed' where id = $1`, [ownerDraft]);
-      expect(other.affectedRows).toBe(0);
+    // The recruiter edits their own draft but not the owner's (which they cannot even see).
+    expect(await rpc(rec, `select public.save_job($1, '{"title":"Warehouse picker"}'::jsonb) as r`, [recJob])).toMatchObject({
+      ok: true,
+    });
+    expect(await rpc(rec, `select public.save_job($1, '{"title":"Changed"}'::jsonb) as r`, [ownerDraft])).toMatchObject({
+      ok: false,
+      error: 'not_found',
     });
   });
 

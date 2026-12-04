@@ -13,6 +13,7 @@ import {
   FULFILMENT_STATUSES,
   JOB_STATUSES,
   JOB_TRANSITIONS,
+  JOB_LOCKED_AFTER_APPLICATIONS,
   LANGUAGES,
   ORDER_EXCEPTIONS,
   ORDER_STATUSES,
@@ -146,5 +147,13 @@ describe('company permission matrix parity (D-76)', () => {
       `select distinct permission p from public.company_role_permissions`,
     );
     for (const { p } of r.rows) expect(COMPANY_PERMISSIONS).toContain(p);
+  });
+});
+
+describe('job edit locks parity (D-16)', () => {
+  it('SQL locks the same fields as JOB_LOCKED_AFTER_APPLICATIONS', async () => {
+    const r = await db.query<{ f: string[] }>(`select app.job_locked_fields() f`);
+    const snake = JOB_LOCKED_AFTER_APPLICATIONS.map((k) => k.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`));
+    expect([...r.rows[0]!.f].sort()).toEqual([...snake].sort());
   });
 });

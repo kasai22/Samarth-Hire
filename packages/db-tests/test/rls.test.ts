@@ -129,12 +129,17 @@ describe('employer ↔ employer isolation', () => {
         tx,
         `insert into public.jobs (company_id, title, created_by) values ($1, 'Hijack', $2)`,
         [empB.companyId, empA.userId],
-        /row-level security/,
+        /permission denied/,
       );
-      const r = await tx.query(`update public.jobs set title = 'Hijacked' where id = $1`, [draftB]);
-      expect(r.affectedRows).toBe(0);
-      const d = await tx.query(`delete from public.jobs where id = $1`, [draftB]);
-      expect(d.affectedRows).toBe(0);
+      await fails(tx, `update public.jobs set title = 'Hijacked' where id = $1`, [draftB], /permission denied/);
+      await fails(tx, `delete from public.jobs where id = $1`, [draftB], /permission denied/);
+      // Through the RPC another company's draft is simply not found.
+      const r = await rows<{ r: { ok: boolean; error: string } }>(
+        tx,
+        `select public.save_job($1, '{"title":"Hijacked"}'::jsonb) as r`,
+        [draftB],
+      );
+      expect(r[0]!.r).toMatchObject({ ok: false, error: 'not_found' });
     });
   });
 
@@ -161,16 +166,17 @@ describe('employer ↔ employer isolation', () => {
 describe('job lifecycle is server-controlled', () => {
   it('employers create drafts but cannot publish, pause or change status directly', async () => {
     await as(db, claims.user(empA.userId), async (tx) => {
-      const r = await rows<{ id: string; status: string }>(
+      const r = await rows<{ r: { ok: boolean; job_id: string } }>(
         tx,
-        `insert into public.jobs (company_id, title, created_by) values ($1, 'Kitchen helper', $2) returning id, status::text`,
-        [empA.companyId, empA.userId],
+        `select public.save_job(null, '{"title":"Kitchen helper"}'::jsonb) as r`,
       );
-      expect(r[0]!.status).toBe('draft');
+      expect(r[0]!.r.ok).toBe(true);
+      const st = await rows<{ status: string }>(tx, `select status::text from public.jobs where id = $1`, [r[0]!.r.job_id]);
+      expect(st[0]!.status).toBe('draft');
       await fails(
         tx,
         `update public.jobs set status = 'active' where id = $1`,
-        [r[0]!.id],
+        [r[0]!.r.job_id],
         /permission denied/,
       );
       await fails(
@@ -180,11 +186,7 @@ describe('job lifecycle is server-controlled', () => {
         /permission denied/,
       );
       // Active jobs are not client-editable (edits go through an audited RPC).
-      const u = await tx.query(
-        `update public.jobs set title = 'Changed live title' where id = $1`,
-        [jobA],
-      );
-      expect(u.affectedRows).toBe(0);
+      await fails(tx, `update public.jobs set title = 'Changed live title' where id = $1`, [jobA], /permission denied/);
     });
   });
 
@@ -563,6 +565,12 @@ describe('function privileges', () => {
         'admin_authorize_invite(text,text,text)',
         'admin_set_admin_role(uuid,text,text)',
         'admin_set_admin_active(uuid,boolean,text)',
+        'save_job(uuid,jsonb)',
+        'job_action(uuid,text,text)',
+        'duplicate_job(uuid)',
+        'delete_job_draft(uuid)',
+        'employer_jobs(jsonb)',
+        'employer_job(uuid)',
         // Candidate RPCs (employee S1); each checks the caller inside.
         'activate_cv(uuid)',
         'admin_mark_payout_paid(uuid,text)',

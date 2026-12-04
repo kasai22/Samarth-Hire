@@ -13,8 +13,8 @@ test.describe('employer team', () => {
     await expect(page.getByRole('link', { name: 'Go to sign in' })).toBeVisible();
   });
 
-  test('team and activity pages require sign-in', async ({ page }) => {
-    for (const path of ['/team', '/activity']) {
+  test('team, activity and job pages require sign-in', async ({ page }) => {
+    for (const path of ['/team', '/activity', '/jobs', '/jobs/new', '/jobs/00000000-0000-0000-0000-000000000000/edit']) {
       await page.goto(`${APP}${path}`);
       await expect(page).toHaveURL(/\/login/);
     }
