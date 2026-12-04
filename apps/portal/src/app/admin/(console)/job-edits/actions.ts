@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { formText, type FormState } from '@/lib/forms';
 import { reviewErrorKey } from '@/lib/job-revisions';
-import { getAdminContext } from '@/server/admin';
+import { adminActionContext, isRefused } from '@/server/admin';
 import { logger } from '@/server/logger';
 import { userClient } from '@/server/supabase';
 
@@ -14,7 +14,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DECISIONS = ['approve', 'reject', 'clarify'] as const;
 
 export async function reviewJobEdit(_prev: FormState, form: FormData): Promise<FormState> {
-  await getAdminContext();
+  const admin = await adminActionContext();
+  if (isRefused(admin)) return admin;
   const supabase = await userClient();
   if (!supabase) return { status: 'error', error: 'shell.configRequired' };
   const id = formText(form, 'revisionId', 64);

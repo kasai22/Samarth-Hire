@@ -10,7 +10,7 @@ import {
   rupeesToPaise,
   wholeOrUndefined,
 } from '@/lib/admin-packages';
-import { getAdminContext } from '@/server/admin';
+import { adminActionContext, isRefused } from '@/server/admin';
 import { logger } from '@/server/logger';
 import { userClient } from '@/server/supabase';
 
@@ -20,7 +20,8 @@ import { userClient } from '@/server/supabase';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function updatePackage(_prev: FormState, form: FormData): Promise<FormState> {
-  await getAdminContext();
+  const admin = await adminActionContext();
+  if (isRefused(admin)) return admin;
   const supabase = await userClient();
   if (!supabase) return { status: 'error', error: 'shell.configRequired' };
   const id = formText(form, 'packageId', 64);
@@ -77,7 +78,8 @@ export async function updatePackage(_prev: FormState, form: FormData): Promise<F
 
 /** Credit expiry months and reminder days (D-100); admin_update_credit_policy re-checks packages.manage (aal2). */
 export async function updateCreditPolicy(_prev: FormState, form: FormData): Promise<FormState> {
-  await getAdminContext();
+  const admin = await adminActionContext();
+  if (isRefused(admin)) return admin;
   const supabase = await userClient();
   if (!supabase) return { status: 'error', error: 'shell.configRequired' };
   const values = { months: formText(form, 'months', 10), reminderDays: formText(form, 'reminderDays', 40) };

@@ -4,6 +4,7 @@ import { useActionState } from 'react';
 import { useTranslations } from 'use-intl';
 import { IDLE, type FormState } from '@/lib/forms';
 import { CheckboxField, Field, FormAlert, SubmitButton, TextareaField, useFormValues } from '@/ui/form';
+import { useActionNavigation } from '@/ui/useActionNavigation';
 
 type Action = (prev: FormState, form: FormData) => Promise<FormState>;
 
@@ -27,6 +28,7 @@ export interface PackageFormValues {
 export function PackageForm({ action, pkg, canManage }: { action: Action; pkg: PackageFormValues; canManage: boolean }) {
   const t = useTranslations();
   const [state, formAction] = useActionState(action, IDLE);
+  useActionNavigation(state); // expired session or MFA: /login or /mfa
   const { err, val } = useFormValues(state);
   const locked = pkg.kind === 'candidate_database';
   return (
@@ -95,6 +97,7 @@ export function CreditPolicyForm({
 }) {
   const t = useTranslations();
   const [state, formAction] = useActionState(action, IDLE);
+  useActionNavigation(state); // expired session or MFA: /login or /mfa
   const { err, val } = useFormValues(state);
   return (
     <form action={formAction} className="portal-form sm-col portal-gap-sm">

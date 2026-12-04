@@ -4,6 +4,7 @@ import { useActionState } from 'react';
 import { useTranslations } from 'use-intl';
 import { IDLE, type FormState } from '@/lib/forms';
 import { FormAlert, SubmitButton, TextareaField, useFormValues } from '@/ui/form';
+import { useActionNavigation } from '@/ui/useActionNavigation';
 
 type Action = (prev: FormState, form: FormData) => Promise<FormState>;
 
@@ -12,6 +13,7 @@ export function JobEditReviewForm({ action, revisionId }: { action: Action; revi
   const t = useTranslations();
   const [state, formAction] = useActionState(action, IDLE);
   const { err, val } = useFormValues(state);
+  useActionNavigation(state); // expired session or MFA: /login or /mfa
   if (state.status === 'success') return <FormAlert state={state} />;
   const chosen = val('decision', 'approve');
   return (

@@ -1,6 +1,6 @@
 'use server';
 
-import { redirect } from 'next/navigation';
+import { navigateTo } from '@/lib/action-navigation';
 import { authErrorKey } from '@/lib/auth-errors';
 import { formText, type FormState } from '@/lib/forms';
 import { sessionUserFromClaims } from '@/lib/session';
@@ -9,6 +9,8 @@ import { userClient } from '@/server/supabase';
 
 // Admin sign-in and TOTP MFA (brief §13). Every admin login must pass a TOTP challenge: Supabase
 // issues an aal1 session after the password, and admin pages and admin RLS require aal2.
+// These actions run on the admin host, so they return navigateTo(...) and never call redirect():
+// see lib/action-navigation.ts for why a server-action redirect would render the employer surface.
 
 const unavailable: FormState = { status: 'error', error: 'shell.configRequired' };
 const FACTOR_ID = /^[0-9a-f-]{36}$/i;
@@ -30,7 +32,8 @@ export async function signInAdmin(_prev: FormState, form: FormData): Promise<For
     logger.warn('admin.sign_in_refused', { kind: user?.kind ?? 'none' });
     return { status: 'error', error: 'admin.auth.notAdmin', values: { email } };
   }
-  redirect('/mfa');
+  // Enrolment or the code challenge, whichever applies: /mfa decides from the account's factors.
+  return navigateTo('/mfa');
 }
 
 /** Starts TOTP enrolment: clears abandoned unverified factors, then returns the QR code + secret. */
@@ -39,7 +42,7 @@ export async function enrollMfa(): Promise<FormState> {
   if (!supabase) return unavailable;
   const { data: factors, error: listErr } = await supabase.auth.mfa.listFactors();
   if (listErr) return { status: 'error', error: authErrorKey(listErr) };
-  if (factors.totp.length > 0) redirect('/mfa');
+  if (factors.totp.length > 0) return navigateTo('/mfa');
   for (const f of factors.all.filter((x) => x.status === 'unverified')) {
     await supabase.auth.mfa.unenroll({ factorId: f.id });
   }
@@ -80,5 +83,5 @@ export async function verifyMfa(_prev: FormState, form: FormData): Promise<FormS
       values: keep,
     };
   }
-  redirect('/');
+  return navigateTo('/');
 }

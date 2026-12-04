@@ -4,6 +4,7 @@ import { useActionState } from 'react';
 import { useTranslations } from 'use-intl';
 import { IDLE, type FormState } from '@/lib/forms';
 import { Field, FormAlert, SubmitButton, useFormValues } from '@/ui/form';
+import { useActionNavigation } from '@/ui/useActionNavigation';
 
 type Action = (prev: FormState, form: FormData) => Promise<FormState>;
 
@@ -21,6 +22,8 @@ function CodeForm({
   const t = useTranslations();
   const [state, formAction] = useActionState(action, IDLE);
   const { err } = useFormValues(state);
+  // A verified code answers with the console home (/).
+  useActionNavigation(state);
   return (
     <form action={formAction} className="sm-col" noValidate>
       <FormAlert state={state.status === 'error' && state.error ? state : IDLE} />
@@ -56,6 +59,8 @@ export function MfaChallenge({ action, factorId }: { action: Action; factorId: s
 export function MfaEnroll({ enroll, verify }: { enroll: (prev: FormState) => Promise<FormState>; verify: Action }) {
   const t = useTranslations();
   const [state, start] = useActionState(enroll, IDLE);
+  // An account that already has an authenticator is sent back to /mfa for the code challenge.
+  useActionNavigation(state);
   const data = state.status === 'success' ? state.data : undefined;
   if (!data?.factorId) {
     return (

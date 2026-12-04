@@ -7,7 +7,10 @@ export type FieldErrors = Record<string, string>;
 export type FormState =
   | { status: 'idle' }
   | { status: 'error'; error?: string; fields?: FieldErrors; values?: Record<string, string> }
-  | { status: 'success'; message?: string; data?: Record<string, string> };
+  | { status: 'success'; message?: string; data?: Record<string, string> }
+  // The browser must navigate to `to` (a same-host path). Admin-host server actions use this
+  // instead of redirect(): see lib/action-navigation.ts.
+  | { status: 'redirect'; to: string };
 
 export const IDLE: FormState = { status: 'idle' };
 

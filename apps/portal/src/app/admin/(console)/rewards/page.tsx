@@ -6,6 +6,7 @@ import { userClient } from '@/server/supabase';
 import { getTranslator } from '@/i18n/server';
 import { rupees, type AdminPayout, type AdminReferralFlag } from '@/lib/rewards-admin';
 import { EmptyState, PageHeader } from '@/ui/States';
+import { NavigatingForm } from '@/features/admin/NavigatingForm';
 import { reviewRewards } from './actions';
 
 export const metadata: Metadata = { title: 'Samarth Rewards' };
@@ -139,7 +140,7 @@ export default async function AdminRewardsPage({
                     </td>
                     <td>
                       {p.status === 'requested' ? (
-                        <form action={reviewRewards} className="sm-row">
+                        <NavigatingForm action={reviewRewards} className="sm-row">
                           <input type="hidden" name="id" value={p.id} />
                           <label className="sm-field">
                             <span className="sm-field__label">{t('admin.rewards.note')}</span>
@@ -159,9 +160,9 @@ export default async function AdminRewardsPage({
                           >
                             {t('admin.rewards.reject')}
                           </button>
-                        </form>
+                        </NavigatingForm>
                       ) : (
-                        <form action={reviewRewards} className="sm-row">
+                        <NavigatingForm action={reviewRewards} className="sm-row">
                           <input type="hidden" name="id" value={p.id} />
                           <label className="sm-field">
                             <span className="sm-field__label">{t('admin.rewards.reference')}</span>
@@ -189,7 +190,7 @@ export default async function AdminRewardsPage({
                           >
                             {t('admin.rewards.reject')}
                           </button>
-                        </form>
+                        </NavigatingForm>
                       )}
                     </td>
                   </tr>
@@ -236,7 +237,7 @@ export default async function AdminRewardsPage({
                     <td>{t(`admin.rewards.flag.${f.kind}`)}</td>
                     <td>{fmt(f.created_at)}</td>
                     <td>
-                      <form action={reviewRewards} className="sm-row">
+                      <NavigatingForm action={reviewRewards} className="sm-row">
                         <input type="hidden" name="id" value={f.id} />
                         <label className="sm-field">
                           <span className="sm-field__label">{t('admin.rewards.note')}</span>
@@ -261,7 +262,7 @@ export default async function AdminRewardsPage({
                         >
                           {t('admin.rewards.confirmFraud')}
                         </button>
-                      </form>
+                      </NavigatingForm>
                     </td>
                   </tr>
                 ))}

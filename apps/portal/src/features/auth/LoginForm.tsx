@@ -4,6 +4,7 @@ import { useActionState } from 'react';
 import { useTranslations } from 'use-intl';
 import { IDLE, type FormState } from '@/lib/forms';
 import { Field, FormAlert, SubmitButton, useFormValues } from '@/ui/form';
+import { useActionNavigation } from '@/ui/useActionNavigation';
 
 /** Email + password sign-in, shared by the employer portal and the admin console. */
 export function LoginForm({
@@ -21,6 +22,8 @@ export function LoginForm({
     initialError ? ({ status: 'error', error: initialError } as FormState) : IDLE,
   );
   const { val } = useFormValues(state);
+  // The admin sign-in answers with the next page (/mfa) instead of a server redirect.
+  useActionNavigation(state);
   return (
     <form action={formAction} className="sm-col" noValidate>
       <FormAlert state={state} />

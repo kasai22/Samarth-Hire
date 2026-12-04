@@ -28,6 +28,22 @@ test.describe('admin auth screens', () => {
     await expect(page.getByRole('heading', { name: 'Set up two-step verification' })).toHaveCount(0);
   });
 
+  test('sign-out and email links stay on the admin host', async ({ page }) => {
+    // Route handlers once built redirects from the bind address and sent admins to the app host.
+    await page.goto(`${ADMIN}/auth/confirm?code=expired`);
+    await expect(page).toHaveURL(`${ADMIN}/login?error=link_expired`);
+    await page.goto(`${ADMIN}/login`);
+    await page.evaluate(() => {
+      const f = document.createElement('form');
+      f.method = 'post';
+      f.action = '/logout';
+      document.body.append(f);
+      f.submit();
+    });
+    await expect(page).toHaveURL(`${ADMIN}/login`);
+    await expect(page.getByRole('heading', { level: 1 })).not.toHaveText(/employers/i);
+  });
+
   test('a deactivated admin sees why they were signed out', async ({ page }) => {
     await page.goto(`${ADMIN}/login?error=deactivated`);
     await expect(page.getByText('Your admin access has been switched off.', { exact: false })).toBeVisible();
