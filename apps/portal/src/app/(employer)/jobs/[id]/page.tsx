@@ -33,7 +33,7 @@ export default async function JobPage({
   const { job, can, stats } = detail;
   const o = await getJobFormOptions();
   const editable = can.manage && ['draft', 'active', 'paused'].includes(job.status);
-  const checklist = ['draft', 'closed', 'expired'].includes(job.status) ? publishChecklist(detail.publish_errors) : [];
+  const checklist = job.status === 'draft' ? publishChecklist(detail.publish_errors) : [];
   const salary = job.salary_disclosed ? formatSalaryRange(job.salary_min, job.salary_max) : null;
   const list = (opts: { value: string; label: string }[], codes: string[]) =>
     codes.length ? codes.map((c) => labelOf(opts, c)).join(', ') : '—';
@@ -96,6 +96,11 @@ export default async function JobPage({
           <div className="sm-banner__body">{t(`employer.jobs.moderated.${job.status}`)}</div>
         </div>
       ) : null}
+      {job.status === 'closed' || job.status === 'expired' ? (
+        <div className="sm-banner sm-banner--info portal-gap" role="note">
+          <div className="sm-banner__body">{t('employer.jobs.repostHint')}</div>
+        </div>
+      ) : null}
       {job.status === 'payment_pending' ? (
         <div className="sm-banner sm-banner--info portal-gap" role="note">
           <div className="sm-banner__body">{t('employer.jobs.paymentPendingBody')}</div>
@@ -103,9 +108,9 @@ export default async function JobPage({
       ) : null}
 
       <div className="portal-actions portal-gap">
-        {can.manage && can.publish && ['draft', 'closed', 'expired'].includes(job.status) && !checklist.length ? (
+        {can.manage && can.publish && job.status === 'draft' && !checklist.length ? (
           <Link href={`/jobs/${job.id}/checkout`} className="sm-btn sm-btn--primary sm-btn--sm">
-            {job.status === 'draft' ? t('billing.publishJob') : t('billing.renewJob')}
+            {t('billing.publishJob')}
           </Link>
         ) : null}
         {can.manage && job.status === 'payment_pending' ? (
@@ -114,7 +119,7 @@ export default async function JobPage({
           </Link>
         ) : null}
         {can.manage &&
-        (job.status === 'active' || job.status === 'paused') &&
+        job.status === 'active' &&
         !(job.featured_until && new Date(job.featured_until) > new Date()) ? (
           <Link href={`/jobs/${job.id}/checkout?feature=1`} className="sm-btn sm-btn--secondary sm-btn--sm">
             {t('billing.featureJob')}

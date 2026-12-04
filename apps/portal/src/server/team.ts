@@ -1,5 +1,5 @@
 import 'server-only';
-import type { CompanyRole } from '@samarth/shared';
+import type { BillingAccess, CompanyRole } from '@samarth/shared';
 import type { ActivityItem } from '@/lib/team';
 import { logger } from './logger';
 import { userClient } from './supabase';
@@ -9,6 +9,8 @@ export interface TeamMember {
   full_name: string;
   email: string;
   role: CompanyRole;
+  /** D-104: billing access the Owner gave an HR Admin (other roles: always 'full', unused). */
+  billing_access: BillingAccess;
   status: 'active' | 'deactivated';
   joined_at: string;
   deactivated_at: string | null;

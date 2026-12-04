@@ -10,6 +10,7 @@ const TEAM_ERRORS: Record<string, string> = {
   invalid_state: 'employer.team.errors.invalidState',
   owner_protected: 'employer.team.errors.ownerProtected',
   member_inactive: 'employer.team.errors.memberInactive',
+  not_hr_admin: 'employer.team.errors.notHrAdmin',
   forbidden: 'employer.errors.forbidden',
   invalid: 'employer.invite.errors.invalid',
   used: 'employer.invite.errors.used',

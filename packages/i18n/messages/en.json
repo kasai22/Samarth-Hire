@@ -723,7 +723,7 @@
       "rolesTitle": "What each role can do",
       "roleDescriptions": {
         "owner": "Everything, including the company profile, team, billing and payments. One per company.",
-        "hr_admin": "All jobs and applicants, interviews, billing history and analytics. Cannot pay or manage the team.",
+        "hr_admin": "All jobs and applicants, interviews, analytics and billing, including buying posts unless the owner limits it. Cannot manage the team.",
         "recruiter": "Creates jobs and works on the jobs and applicants assigned to them.",
         "hiring_manager": "Reviews applicants for jobs assigned to them and adds notes and feedback."
       },
@@ -735,8 +735,17 @@
         "notFound": "We couldn't find that team member or invitation. Refresh the page.",
         "invalidState": "This can't be done any more. Refresh the page.",
         "ownerProtected": "The company owner and your own login can't be changed here. Transfer ownership first.",
-        "memberInactive": "Only an active member can become the owner."
-      }
+        "memberInactive": "Only an active member can become the owner.",
+        "notHrAdmin": "Billing access can be set only for HR administrators."
+      },
+      "billingAccess": {
+        "label": "Billing",
+        "full": "Can buy and view billing",
+        "view": "View billing only",
+        "none": "No billing access",
+        "save": "Save billing access"
+      },
+      "billingAccessChanged": "Billing access updated."
     },
     "invite": {
       "title": "Join {company} on Samarth",
@@ -965,7 +974,8 @@
         "saveDraft": "Save draft",
         "lockedHelper": "Can't be changed after people have applied.",
         "lockedBanner": "People have applied to this job, so the title, category, pay, area, employment type and shifts can't be changed. Close it and post a new job if these need to change."
-      }
+      },
+      "repostHint": "This job can't be reopened. To advertise it again, use Duplicate: you get a new draft to check and publish with a new post or a credit. This job and its applications stay as they are."
     }
   },
   "admin": {
@@ -1149,29 +1159,35 @@
       "validityDays": "Listing days",
       "featuredDays": "Featured days",
       "credits": "Credits in pack",
-      "creditValidityDays": "Credit validity (days)",
-      "creditValidityHelper": "Stored for a future expiry rule. Credits do not expire until the expiry policy is approved.",
       "isActive": "Show in the price list",
       "isPurchasable": "Available to buy",
       "cdbLocked": "The candidate database cannot be sold.",
       "save": "Save changes",
       "saved": "Price list updated.",
-      "pendingApproval": "Pending approval",
       "policiesTitle": "Credit policies",
-      "policiesNote": "These policies are business decisions awaiting approval. Until then, the safe default shown is applied.",
+      "policiesNote": "Approved policies (D-100). Expiry and reminders can be changed here; changes apply to credits bought afterwards. Credit transfer and automatic refunds are off: there is no transfer or refund flow to switch on.",
       "policy": {
         "expiry": "Credit expiry",
         "expiryOff": "Credits do not expire.",
-        "expiryOn": "Credits expire after the pack's validity.",
         "transfer": "Credit transfer",
         "transferOff": "Credits cannot be moved between companies.",
         "refund": "Unused credit refunds",
-        "refundManual": "No automatic refunds. Requests are reviewed by Finance."
+        "refundManual": "No automatic refunds. Exceptional refunds need an authorised admin review under the refund policy.",
+        "expiryMonths": "Credits expire {months} months after purchase.",
+        "reminders": "Expiry reminders (days before)",
+        "months": "Credit expiry (months)",
+        "monthsHelper": "1 to 60 months. Applies to credits bought after you save.",
+        "reminderDays": "Reminder days before expiry",
+        "reminderHelper": "Up to three numbers between 1 and 90, separated by commas. For example: 30, 7",
+        "save": "Save credit policy",
+        "saved": "Credit policy updated."
       },
       "errors": {
         "notAllowed": "This can't be changed.",
         "inactive": "A package must be shown in the price list to be available to buy."
-      }
+      },
+      "approved": "Approved",
+      "creditsHelper": "Credit expiry is set for all packs under Credit policies."
     }
   },
   "shell": {
@@ -1520,6 +1536,14 @@
     "payment_needs_review": {
       "title": "Payment received, under review",
       "body": "We received the payment for order {order_number} but could not complete it automatically. Our team will contact you."
+    },
+    "credits_expiring": {
+      "title": "Posting credits expire soon",
+      "body": "{credits, plural, one {# posting credit expires} other {# posting credits expire}} on {date}. Use them to publish jobs before then."
+    },
+    "team_billing_access_changed": {
+      "title": "Your billing access changed",
+      "body": "The company owner changed what you can do in billing."
     }
   },
   "billing": {
@@ -1531,7 +1555,6 @@
     "backToBilling": "Back to billing",
     "buyBundle": "Buy {name}",
     "publishJob": "Publish job",
-    "renewJob": "Post again",
     "continuePayment": "Continue payment",
     "featureJob": "Feature this job",
     "publishedWithCredit": "Your job is live. One posting credit was used.",
@@ -1542,7 +1565,8 @@
       "used": "Credits used",
       "remaining": "Credits remaining",
       "sharedNote": "Credits are shared by your company: anyone who can publish jobs can use them.",
-      "expiryOn": "Credits are shared by your company and expire on the date shown for each purchase."
+      "expiryOn": "Credits are shared by your company and expire on the date shown for each purchase.",
+      "expired": "Credits expired"
     },
     "prices": {
       "title": "Prices",
@@ -1563,7 +1587,8 @@
       "reason": {
         "purchase": "Purchased",
         "publish": "Used to publish",
-        "adjustment": "Adjusted by Samarth"
+        "adjustment": "Adjusted by Samarth",
+        "expiry": "Expired"
       }
     },
     "col": {
@@ -1598,13 +1623,14 @@
       "postHelper": "One job, live for {days} days or until the application deadline, whichever is earlier.",
       "bundleHelper": "{credits} posts, each live for {days} days. This job is published with one; {left} stay for later.",
       "addFeatured": "Feature it for {days} days ({price} + GST)",
-      "featuredHelper": "Shown at the top of matching searches. Does not guarantee applications.",
+      "featuredHelper": "Shown at the top of matching searches for the full featured period. Only offered when the listing runs at least that long. Does not guarantee applications.",
       "featuredAfterCredit": "You can feature the job after it is published.",
-      "askOwner": "Only the company owner can buy posts. Ask them to buy a credit pack, then you can publish with a credit.",
+      "askOwner": "Only the company owner or an HR administrator with billing access can buy posts. Ask them to buy a credit pack, then you can publish with a credit.",
       "listingRule": "The job goes live as soon as Samarth confirms the payment, not when the payment page closes.",
       "publishRule": "The total is checked again when the order is created.",
       "continueToPay": "Continue to payment",
-      "publishWithCredit": "Publish with a credit"
+      "publishWithCredit": "Publish with a credit",
+      "creditsExpire": "The next ones expire on {date}."
     },
     "order": {
       "title": "Order {number}",
@@ -1668,7 +1694,7 @@
       "openOrder": "This job already has an order waiting for payment.",
       "invalidCombination": "This combination of options isn't available.",
       "notPurchasable": "This option isn't available to buy.",
-      "featuredTooShort": "The listing ends too soon to be featured for the full period.",
+      "featuredTooShort": "The listing ends before the full featured period. A featured listing needs at least 7 full days left.",
       "alreadyFeatured": "This job is already featured.",
       "alreadyPublished": "This job is already live.",
       "noCredits": "Your company has no posting credits left.",
@@ -1677,7 +1703,28 @@
       "orderExpired": "This order has expired. Start checkout again.",
       "paymentFailed": "The payment could not be confirmed.",
       "signature": "We couldn't verify this payment. If money was taken, it will be confirmed automatically or returned by the provider.",
-      "provider": "The payment service is not available right now. Please try again."
+      "provider": "The payment service is not available right now. Please try again.",
+      "featuredNeedsActive": "Only a live job can be featured. Resume the job first.",
+      "repostRequiresDuplicate": "Closed or expired jobs can't be posted again. Duplicate the job to make a new draft, then publish it with a new post or a credit."
+    },
+    "lots": {
+      "title": "Credit packs",
+      "bought": "Bought",
+      "left": "Left",
+      "leftOf": "{remaining} of {total}",
+      "expires": "Expires",
+      "noExpiry": "No expiry",
+      "expired": "Expired"
+    },
+    "terms": {
+      "title": "Credit conditions",
+      "expiry": "Posting credits expire {months} months after purchase.",
+      "expiryIfToday": "If you buy today, they expire on {date}.",
+      "noExpiry": "Posting credits do not expire.",
+      "reminders": "We remind you {days} days before credits expire.",
+      "noTransfer": "Credits belong to your company. They cannot be moved to another company.",
+      "noRefund": "Unused credits are not refunded automatically. Exceptional refund requests are reviewed by Samarth under the refund policy.",
+      "shared": "Credits are shared by everyone in your company who can publish jobs."
     }
   }
 }

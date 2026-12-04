@@ -2,7 +2,14 @@
 
 import { revalidatePath } from 'next/cache';
 import { formBool, formText, type FormState } from '@/lib/forms';
-import { packageFieldErrors, percentToBps, rupeesToPaise, wholeOrUndefined } from '@/lib/admin-packages';
+import {
+  packageFieldErrors,
+  parseExpiryMonths,
+  parseReminderDays,
+  percentToBps,
+  rupeesToPaise,
+  wholeOrUndefined,
+} from '@/lib/admin-packages';
 import { getAdminContext } from '@/server/admin';
 import { logger } from '@/server/logger';
 import { userClient } from '@/server/supabase';
@@ -66,4 +73,41 @@ export async function updatePackage(_prev: FormState, form: FormData): Promise<F
   }
   revalidatePath('/admin/packages');
   return { status: 'success', message: 'admin.packages.saved' };
+}
+
+/** Credit expiry months and reminder days (D-100); admin_update_credit_policy re-checks packages.manage (aal2). */
+export async function updateCreditPolicy(_prev: FormState, form: FormData): Promise<FormState> {
+  await getAdminContext();
+  const supabase = await userClient();
+  if (!supabase) return { status: 'error', error: 'shell.configRequired' };
+  const values = { months: formText(form, 'months', 10), reminderDays: formText(form, 'reminderDays', 40) };
+  const months = parseExpiryMonths(values.months);
+  const days = parseReminderDays(values.reminderDays);
+  const fields: Record<string, string> = {};
+  if (months === null) fields.months = 'validation.outOfRange';
+  if (days === null) fields.reminderDays = 'validation.outOfRange';
+  if (Object.keys(fields).length) return { status: 'error', fields, values };
+  const { data, error } = await supabase.rpc('admin_update_credit_policy', {
+    p: { months, reminder_days: days },
+    p_reason: formText(form, 'reason', 500),
+  });
+  if (error) {
+    logger.error('admin.credit_policy_update_failed', { code: error.code });
+    return { status: 'error', error: error.code === '42501' ? 'admin.errors.forbidden' : 'errors.unknown', values };
+  }
+  const r = data as { ok: boolean; fields?: Record<string, string> };
+  if (!r.ok) {
+    const f = r.fields ?? {};
+    return {
+      status: 'error',
+      fields: {
+        ...(f.reason ? { reason: 'validation.required' } : {}),
+        ...(f.months ? { months: 'validation.outOfRange' } : {}),
+        ...(f.reminder_days ? { reminderDays: 'validation.outOfRange' } : {}),
+      },
+      values,
+    };
+  }
+  revalidatePath('/admin/packages');
+  return { status: 'success', message: 'admin.packages.policy.saved' };
 }

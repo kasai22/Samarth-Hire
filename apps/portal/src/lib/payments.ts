@@ -124,6 +124,7 @@ const CHECKOUT_ERRORS: Record<string, string> = {
   unknown_package: 'billing.errors.notPurchasable',
   invalid_quantity: 'billing.errors.invalidCombination',
   featured_too_short: 'billing.errors.featuredTooShort',
+  repost_requires_duplicate: 'billing.errors.repostRequiresDuplicate',
   already_featured: 'billing.errors.alreadyFeatured',
   already_published: 'billing.errors.alreadyPublished',
   no_credits: 'billing.errors.noCredits',

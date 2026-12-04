@@ -206,3 +206,7 @@ insert into public.app_settings (key, value, is_public, description) values
   ('support.contact', '{"email":null,"phone":null,"hours":null,"status":"DRAFT - set by Operations"}', true, 'Support contact shown in apps'),
   ('policy.urls', '{"privacy":null,"terms":null,"employer_terms":null,"refunds":null,"status":"DRAFT - pending legal review"}', true, 'Policy document links (D-44)')
 on conflict (key) do nothing;
+
+-- Local development and automated tests only: the fake payment provider (D-106). Migrations keep it
+-- off everywhere else, and the portal refuses to start with PAYMENT_PROVIDER=fake in production.
+update public.app_settings set value = 'true' where key = 'payments.fake_allowed';

@@ -16,6 +16,9 @@ export default defineConfig({
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
     env: {
+      // `next start` runs NODE_ENV=production; declare the test deployment so the fake payment
+      // provider is allowed (D-106). A production deployment can never be declared as test.
+      SAMARTH_ENV: 'test',
       NEXT_PUBLIC_APP_ORIGIN: `http://localhost:${PORT}`,
       NEXT_PUBLIC_ADMIN_ORIGIN: `http://admin.localhost:${PORT}`,
     },

@@ -555,6 +555,7 @@ describe('function privileges', () => {
         'accept_my_invitation(uuid)',
         'set_company_member_role(uuid,text)',
         'set_company_member_active(uuid,boolean)',
+        'set_company_member_billing_access(uuid,text)',
         'remove_company_member(uuid)',
         'transfer_company_ownership(uuid)',
         'set_job_assignees(uuid,uuid[])',
@@ -579,6 +580,7 @@ describe('function privileges', () => {
         'employer_order(uuid)',
         'employer_billing()',
         'admin_packages()',
+        'admin_update_credit_policy(jsonb,text)',
         'admin_update_package(uuid,jsonb,text)',
         // Candidate RPCs (employee S1); each checks the caller inside.
         'activate_cv(uuid)',

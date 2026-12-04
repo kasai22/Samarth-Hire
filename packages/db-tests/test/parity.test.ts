@@ -6,8 +6,11 @@ import {
   ACCOUNT_STATUSES,
   ACTOR_KINDS,
   ADMIN_ROLES,
+  BILLING_ACCESS,
   COMPANY_PERMISSIONS,
   COMPANY_ROLE_PERMISSIONS,
+  COMPANY_ROLES,
+  memberPermissionAllowed,
   APPLICATION_STATUSES,
   CONSENT_PURPOSES,
   FULFILMENT_STATUSES,
@@ -147,6 +150,23 @@ describe('company permission matrix parity (D-76)', () => {
       `select distinct permission p from public.company_role_permissions`,
     );
     for (const { p } of r.rows) expect(COMPANY_PERMISSIONS).toContain(p);
+  });
+
+  it('billing access narrows permissions the same way in SQL and TS (D-104)', async () => {
+    const r = await db.query<{ role: string; access: string; perm: string; ok: boolean }>(
+      `select r role, a access, p perm, app.member_permission_allowed(r, a, p) ok
+       from unnest($1::text[]) r, unnest($2::text[]) a, unnest($3::text[]) p`,
+      [COMPANY_ROLES, BILLING_ACCESS, COMPANY_PERMISSIONS],
+    );
+    expect(r.rows.length).toBe(COMPANY_ROLES.length * BILLING_ACCESS.length * COMPANY_PERMISSIONS.length);
+    for (const x of r.rows) {
+      expect([x.role, x.access, x.perm, x.ok]).toEqual([
+        x.role,
+        x.access,
+        x.perm,
+        memberPermissionAllowed(x.role as never, x.access as never, x.perm as never),
+      ]);
+    }
   });
 });
 

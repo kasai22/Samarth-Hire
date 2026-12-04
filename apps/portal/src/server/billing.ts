@@ -20,6 +20,26 @@ export interface CatalogPackage {
   is_purchasable?: boolean;
 }
 
+/** Posting-credit conditions from the database (D-100). */
+export interface CreditTerms {
+  expiry_enforced: boolean;
+  expiry_months: number;
+  reminder_days: number[];
+  transfer_allowed: boolean;
+  automatic_refund: boolean;
+  lot_expires_at_if_bought_now: string | null;
+}
+
+export interface CreditLot {
+  id: string;
+  order_number: string | null;
+  bought_at: string;
+  total: number;
+  remaining: number;
+  expires_at: string | null;
+  expired: boolean;
+}
+
 export interface CheckoutOptions {
   job: {
     id: string;
@@ -33,6 +53,8 @@ export interface CheckoutOptions {
   publish_errors: Record<string, string>;
   packages: CatalogPackage[];
   credits_remaining: number;
+  credit_terms: CreditTerms;
+  credit_lots: CreditLot[];
   open_order: { id: string; order_number: string } | null;
   can: { manage: boolean; publish: boolean; purchase: boolean };
 }
@@ -90,11 +112,13 @@ export interface OrderDetail {
 }
 
 export interface BillingOverview {
-  credits: { purchased: number; used: number; remaining: number; expiry_enforced: boolean };
+  credits: { purchased: number; used: number; remaining: number; expired: number; expiry_enforced: boolean };
+  credit_terms: CreditTerms;
+  lots: CreditLot[];
   ledger: {
     at: string;
     delta: number;
-    reason: 'purchase' | 'publish' | 'adjustment';
+    reason: 'purchase' | 'publish' | 'adjustment' | 'expiry';
     balance_after: number | null;
     job_id: string | null;
     job_title: string | null;

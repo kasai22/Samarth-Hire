@@ -172,16 +172,19 @@ describe('bundle credits', () => {
     });
     expect((await jobRow(job)).status).toBe('active');
     const billing = await rpc(emp.userId, `select public.employer_billing() as r`);
-    expect(billing.credits).toMatchObject({ purchased: 5, used: 1, remaining: 4, expiry_enforced: false });
+    expect(billing.credits).toMatchObject({ purchased: 5, used: 1, remaining: 4, expired: 0, expiry_enforced: true });
     expect((billing.ledger as Json[]).map((l) => [l.reason, l.delta, l.balance_after])).toEqual(
       expect.arrayContaining([
         ['purchase', 5, 5],
         ['publish', -1, 4],
       ]),
     );
-    // Expiry is pending approval (D-100): no expiry date is set.
-    const lot = await db.query<Json>(`select expires_at from public.post_credits where order_id = $1`, [order.order_id]);
-    expect(lot.rows[0]!.expires_at).toBeNull();
+    // D-100: credits expire 12 months after purchase.
+    const lot = await db.query<Json>(
+      `select (expires_at = created_at + interval '12 months') ok from public.post_credits where order_id = $1`,
+      [order.order_id],
+    );
+    expect(lot.rows[0]!.ok).toBe(true);
   });
 
   it('team members share credits; a repeated publish never takes a second credit', async () => {
@@ -352,10 +355,11 @@ describe('checkout rules and authorization', () => {
     expect(b).toMatchObject({ ok: true, order_id: a.order_id, replayed: true });
   });
 
-  it('only owners buy; employers cannot touch payment-server functions or write billing tables', async () => {
+  it('owners and HR admins buy; employers cannot touch payment-server functions or write billing tables', async () => {
     const emp = await makeEmployer(db);
     const hr = await addMember(db, emp.companyId, 'hr_admin');
-    await rejects(checkout(hr, await readyJob(hr), ['standard_post']), /forbidden/);
+    // D-104: HR Admins may buy (the owner can limit this; see billing-policies.test.ts).
+    expect(await checkout(hr, await readyJob(hr), ['standard_post'])).toMatchObject({ ok: true });
     const order = await checkout(emp.userId, await readyJob(emp.userId), ['standard_post']);
     await rejects(
       rpc(emp.userId, `select public.payment_process_event('fake', 'e', 'payment.captured', '{}', '{}') as r`),
@@ -387,7 +391,8 @@ describe('admin price list (packages.manage)', () => {
     const ops = await makeAdmin(db, 'operations');
     const list = await rpc(finance, `select public.admin_packages() as r`, [], 'aal2');
     const std = (list.packages as Json[]).find((p) => p.code === 'standard_post')!;
-    expect(list.policies['credits.expiry_policy']).toMatchObject({ status: 'pending_approval', enforce: false });
+    expect(list.policies['credits.expiry_policy']).toMatchObject({ status: 'approved', enforce: true, months: 12 });
+    expect(list.credit_terms).toMatchObject({ expiry_months: 12, reminder_days: [30, 7], transfer_allowed: false, automatic_refund: false });
 
     const emp = await makeEmployer(db);
     const before = await checkout(emp.userId, await readyJob(emp.userId), ['standard_post']);

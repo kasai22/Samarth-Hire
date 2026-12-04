@@ -8,6 +8,7 @@ import { fmtDate, fmtDateTime, fmtNumber } from '@/lib/format';
 import { ORDER_STATUS_BADGE } from '@/lib/payments';
 import { buyBundle } from '@/features/billing/actions';
 import { BuyBundleForm } from '@/features/billing/BillingForms';
+import { CreditTerms } from '@/features/billing/CreditTerms';
 import { getBilling, toCheckoutPackage } from '@/server/billing';
 import { can, requireCompany } from '@/server/employer';
 import { AccessDenied, Badge, ComingSoonCard, LoadError, PageHeader } from '@/ui/States';
@@ -45,10 +46,51 @@ export default async function BillingPage() {
           <p className="sm-stat__label">{t('billing.credits.remaining')}</p>
           <p className="sm-stat__value">{fmtNumber(billing.credits.remaining)}</p>
         </div>
+        {billing.credits.expired > 0 ? (
+          <div className="sm-stat">
+            <p className="sm-stat__label">{t('billing.credits.expired')}</p>
+            <p className="sm-stat__value">{fmtNumber(billing.credits.expired)}</p>
+          </div>
+        ) : null}
       </section>
       <p className="portal-muted portal-gap">
         {billing.credits.expiry_enforced ? t('billing.credits.expiryOn') : t('billing.credits.sharedNote')}
       </p>
+
+      {billing.lots.length ? (
+        <section className="shell-card portal-gap" aria-labelledby="lots-title">
+          <div className="sm-tablebar">
+            <h2 id="lots-title" className="sm-tablebar__title">
+              {t('billing.lots.title')}
+            </h2>
+          </div>
+          <div className="sm-tablewrap">
+            <table className="sm-table">
+              <thead>
+                <tr>
+                  <th scope="col">{t('billing.col.order')}</th>
+                  <th scope="col">{t('billing.lots.bought')}</th>
+                  <th scope="col">{t('billing.lots.left')}</th>
+                  <th scope="col">{t('billing.lots.expires')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {billing.lots.map((l) => (
+                  <tr key={l.id}>
+                    <td>{l.order_number ?? '—'}</td>
+                    <td>{fmtDate(l.bought_at)}</td>
+                    <td>{t('billing.lots.leftOf', { remaining: l.remaining, total: l.total })}</td>
+                    <td>
+                      {l.expires_at ? fmtDate(l.expires_at) : t('billing.lots.noExpiry')}
+                      {l.expired ? <div className="sm-table__sub">{t('billing.lots.expired')}</div> : null}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ) : null}
 
       <div className="portal-grid-2">
         <section className="shell-card portal-pad" aria-labelledby="prices-title">
@@ -67,6 +109,7 @@ export default async function BillingPage() {
             ))}
           </dl>
           <p className="portal-muted">{t('billing.prices.gstNote')}</p>
+          <CreditTerms terms={billing.credit_terms} headingId="billing-terms" />
           {bundle && billing.can.purchase ? (
             <div className="portal-gap">
               <BuyBundleForm action={buyBundle} pkg={toCheckoutPackage(bundle, locale)} idempotencyKey={randomUUID()} />

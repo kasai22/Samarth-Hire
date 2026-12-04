@@ -67,6 +67,7 @@ export function JobCheckoutForm({
   mode,
   packages,
   credits,
+  creditsExpireOn,
   canPurchase,
   idempotencyKey,
 }: {
@@ -75,6 +76,8 @@ export function JobCheckoutForm({
   mode: 'publish' | 'feature';
   packages: CheckoutPackage[];
   credits: number;
+  /** Earliest expiry among the company's usable credits, already formatted. */
+  creditsExpireOn: string | null;
   canPurchase: boolean;
   idempotencyKey: string;
 }) {
@@ -103,7 +106,10 @@ export function JobCheckoutForm({
                 <input type="radio" name="plan" value="credit" checked={plan === 'credit'} onChange={() => setPlan('credit')} />
                 <span>
                   <strong>{t('billing.checkout.useCredit')}</strong>
-                  <span className="sm-field__helper">{t('billing.checkout.creditsLeft', { count: credits })}</span>
+                  <span className="sm-field__helper">
+                    {t('billing.checkout.creditsLeft', { count: credits })}
+                    {creditsExpireOn ? ` ${t('billing.checkout.creditsExpire', { date: creditsExpireOn })}` : null}
+                  </span>
                 </span>
               </label>
             ) : null}

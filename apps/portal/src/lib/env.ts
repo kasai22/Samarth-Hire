@@ -55,9 +55,53 @@ export function supabaseConfigured(env: PublicEnv = readPublicEnv()): boolean {
 
 const optionalSecret = z.string().min(1).optional();
 
+/** Where this server runs. Not the same as NODE_ENV: `next start` is always NODE_ENV=production. */
+export type DeploymentEnv = 'development' | 'test' | 'preview' | 'production';
+
+/**
+ * The deployment environment (D-106). Any production signal wins, so nothing can declare a
+ * production deployment to be something else: SAMARTH_ENV=production, VERCEL_ENV=production, or a
+ * production build (NODE_ENV=production) that does not declare test, preview or development.
+ */
+export function deploymentEnv(env: Record<string, string | undefined>): DeploymentEnv {
+  const declared = env.SAMARTH_ENV?.trim().toLowerCase();
+  const vercel = env.VERCEL_ENV?.trim().toLowerCase();
+  if (declared === 'production' || vercel === 'production') return 'production';
+  if (declared === 'preview' || vercel === 'preview') return 'preview';
+  if (declared === 'test' || declared === 'development') return declared;
+  return env.NODE_ENV === 'production' ? 'production' : env.NODE_ENV === 'test' ? 'test' : 'development';
+}
+
+/**
+ * D-106: the fake payment provider never runs in production. Preview needs an explicit
+ * ALLOW_FAKE_PAYMENTS_IN_PREVIEW=true. Returns the problem, or null when the configuration is allowed.
+ * PAYMENT_PROVIDER defaults to fake, so an unset provider in production is refused too.
+ */
+export function fakePaymentsProblem(env: Record<string, string | undefined>): string | null {
+  const provider = env.PAYMENT_PROVIDER?.trim() || 'fake';
+  if (provider !== 'fake') return null;
+  const where = deploymentEnv(env);
+  if (where === 'production') {
+    return 'PAYMENT_PROVIDER=fake (or unset) is not allowed in production. Configure razorpay_test only with approval; live payments are not available.';
+  }
+  if (where === 'preview' && env.ALLOW_FAKE_PAYMENTS_IN_PREVIEW !== 'true') {
+    return 'PAYMENT_PROVIDER=fake in a preview deployment needs ALLOW_FAKE_PAYMENTS_IN_PREVIEW=true.';
+  }
+  return null;
+}
+
+/** Called once at server start (instrumentation.ts): refuse to boot with a forbidden configuration. */
+export function assertStartupEnv(env: Record<string, string | undefined>): void {
+  const problem = fakePaymentsProblem(env);
+  if (problem) throw new Error(`Refusing to start: ${problem}`);
+}
+
 export const serverSchema = z
   .object({
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+    SAMARTH_ENV: z.enum(['development', 'test', 'preview', 'production']).optional(),
+    VERCEL_ENV: z.string().optional(),
+    ALLOW_FAKE_PAYMENTS_IN_PREVIEW: z.enum(['true', 'false']).optional(),
     SUPABASE_SERVICE_ROLE_KEY: z
       .string()
       .refine(
@@ -88,6 +132,8 @@ export const serverSchema = z
     LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info'),
   })
   .superRefine((env, ctx) => {
+    const fake = fakePaymentsProblem(env as unknown as Record<string, string | undefined>);
+    if (fake) ctx.addIssue({ code: 'custom', path: ['PAYMENT_PROVIDER'], message: fake });
     if (
       env.PAYMENT_PROVIDER === 'razorpay_test' &&
       !(env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET && env.RAZORPAY_WEBHOOK_SECRET)

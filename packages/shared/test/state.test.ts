@@ -45,9 +45,17 @@ describe('job state machine', () => {
     }
   });
 
-  it('offers renew only for closed/expired', () => {
-    expect(employerJobActions('expired')).toEqual(['renew']);
+  it('never reactivates closed or expired jobs; they are duplicated instead (D-103)', () => {
+    expect(employerJobActions('expired')).toEqual(['duplicate']);
+    expect(employerJobActions('closed')).toEqual(['duplicate']);
     expect(employerJobActions('suspended')).toEqual([]);
+    for (const from of ['closed', 'expired'] as const) {
+      for (const to of ['active', 'payment_pending', 'draft'] as const) {
+        for (const actor of ['employer', 'admin', 'system'] as const) {
+          expect(canTransitionJob(from, to, actor)).toBe(false);
+        }
+      }
+    }
   });
 
   it('computes expiry as the earlier of validity and deadline (IST end of day)', () => {

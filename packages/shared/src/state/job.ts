@@ -56,15 +56,7 @@ export const JOB_TRANSITIONS: readonly JobTransition[] = [
     reason: 'admin hides during investigation',
   },
   { from: 'suspended', to: 'active', actors: ['admin'], reason: 'admin restores (if not expired)' },
-  { from: 'closed', to: 'payment_pending', actors: ['system'], reason: 'renewal checkout started' },
-  {
-    from: 'expired',
-    to: 'payment_pending',
-    actors: ['system'],
-    reason: 'renewal checkout started',
-  },
-  { from: 'closed', to: 'active', actors: ['system'], reason: 'renewal via prepaid credit' },
-  { from: 'expired', to: 'active', actors: ['system'], reason: 'renewal via prepaid credit' },
+  // Closed and expired jobs are never reactivated: Duplicate makes a new draft (D-103).
   // Admin removal from any non-removed state.
   ...(
     ['draft', 'payment_pending', 'active', 'paused', 'closed', 'expired', 'suspended'] as const
@@ -96,7 +88,7 @@ export function jobAcceptsApplications(
 /** Employer-facing actions available for a status (UI convenience only; server enforces). */
 export function employerJobActions(
   status: JobStatus,
-): Array<'edit' | 'pause' | 'resume' | 'close' | 'renew' | 'checkout'> {
+): Array<'edit' | 'pause' | 'resume' | 'close' | 'duplicate' | 'checkout'> {
   switch (status) {
     case 'draft':
       return ['edit', 'checkout'];
@@ -106,7 +98,8 @@ export function employerJobActions(
       return ['edit', 'resume', 'close'];
     case 'closed':
     case 'expired':
-      return ['renew'];
+      // D-103: re-posting is a fresh draft (Duplicate) that needs its own post or credit.
+      return ['duplicate'];
     default:
       return [];
   }

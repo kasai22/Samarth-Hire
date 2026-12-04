@@ -118,22 +118,27 @@ export function RoleForm({
   role,
   roles,
   label,
+  field = 'role',
+  submitLabel,
 }: {
   action: Action;
   user: string;
   role: string;
   roles: Option[];
   label: string;
+  /** Form field name (role, or access for the billing-access control). */
+  field?: 'role' | 'access';
+  submitLabel?: string;
 }) {
   const t = useTranslations();
   const [state, formAction] = useActionState(action, IDLE);
   return (
     <form action={formAction} className="portal-inline">
       <input type="hidden" name="user" value={user} />
-      <label className="sm-visually-hidden" htmlFor={`role-${user}`}>
+      <label className="sm-visually-hidden" htmlFor={`${field}-${user}`}>
         {label}
       </label>
-      <select id={`role-${user}`} name="role" className="sm-select portal-select-sm" defaultValue={role}>
+      <select id={`${field}-${user}`} name={field} className="sm-select portal-select-sm" defaultValue={role}>
         {roles.map((r) => (
           <option key={r.value} value={r.value}>
             {r.label}
@@ -141,7 +146,7 @@ export function RoleForm({
         ))}
       </select>
       <SubmitButton variant="secondary" size="sm">
-        {t('employer.team.saveRole')}
+        {submitLabel ?? t('employer.team.saveRole')}
       </SubmitButton>
       <FormAlert state={state} />
     </form>

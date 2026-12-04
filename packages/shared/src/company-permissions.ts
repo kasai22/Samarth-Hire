@@ -56,6 +56,8 @@ export const COMPANY_ROLE_PERMISSIONS: Readonly<Record<CompanyRole, readonly Com
       'notes.write',
       'feedback.write',
       'billing.view',
+      // D-104: HR Admins buy packages unless the Owner limits their billing access.
+      'billing.purchase',
       'analytics.view',
       'activity.view',
     ],
@@ -86,4 +88,24 @@ export function isCompanyRole(v: unknown): v is CompanyRole {
 
 export function companyRoleHas(role: CompanyRole, permission: CompanyPermission): boolean {
   return COMPANY_ROLE_PERMISSIONS[role].includes(permission);
+}
+
+/**
+ * Billing access an Owner can give an HR Administrator (D-104). Mirrors
+ * `app.member_permission_allowed` (parity-tested): it only narrows billing permissions the role has.
+ */
+export const BILLING_ACCESS = ['full', 'view', 'none'] as const;
+export type BillingAccess = (typeof BILLING_ACCESS)[number];
+
+export function isBillingAccess(v: unknown): v is BillingAccess {
+  return typeof v === 'string' && (BILLING_ACCESS as readonly string[]).includes(v);
+}
+
+export function memberPermissionAllowed(
+  role: CompanyRole,
+  access: BillingAccess,
+  permission: CompanyPermission,
+): boolean {
+  if (!permission.startsWith('billing.') || role !== 'hr_admin') return true;
+  return access === 'full' || (access === 'view' && permission === 'billing.view');
 }

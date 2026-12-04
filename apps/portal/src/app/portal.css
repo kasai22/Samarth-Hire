@@ -115,3 +115,4 @@
 .portal-plan > span { display: flex; flex-direction: column; gap: 2px; }
 .portal-totals { margin-top: var(--space-4); max-width: 360px; margin-left: auto; }
 .portal-totals dd { text-align: right; font-variant-numeric: tabular-nums; }
+.portal-terms { margin-top: var(--space-4); }

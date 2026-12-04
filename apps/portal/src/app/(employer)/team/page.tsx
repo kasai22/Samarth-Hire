@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
 import type { Metadata } from 'next';
-import { ASSIGNABLE_COMPANY_ROLES } from '@samarth/shared';
+import { ASSIGNABLE_COMPANY_ROLES, BILLING_ACCESS } from '@samarth/shared';
 import { getTranslator } from '@/i18n/server';
 import { fmtDate, fmtDateTime } from '@/lib/format';
 import {
@@ -10,6 +10,7 @@ import {
   resendInvitation,
   revokeInvitation,
   setMemberActive,
+  setMemberBillingAccess,
   transferOwnership,
 } from '@/features/team/actions';
 import { InviteForm, RoleForm, RowAction } from '@/features/team/TeamForms';
@@ -31,6 +32,7 @@ export default async function TeamPage() {
   const manage = can(ctx, 'team.manage');
   const isOwner = ctx.role === 'owner';
   const roles = ASSIGNABLE_COMPANY_ROLES.map((r) => ({ value: r, label: t(`employer.roles.${r}`) }));
+  const billingLevels = BILLING_ACCESS.map((a) => ({ value: a, label: t(`employer.team.billingAccess.${a}`) }));
   const activeCount = team.members.filter((m) => m.status === 'active').length;
 
   return (
@@ -80,6 +82,25 @@ export default async function TeamPage() {
                         ) : (
                           t(`employer.roles.${m.role}`)
                         )}
+                        {m.role === 'hr_admin' && m.status === 'active' ? (
+                          isOwner ? (
+                            <div className="portal-gap-sm">
+                              <RoleForm
+                                action={setMemberBillingAccess}
+                                user={m.user_id}
+                                role={m.billing_access}
+                                roles={billingLevels}
+                                field="access"
+                                label={t('employer.team.billingAccess.label')}
+                                submitLabel={t('employer.team.billingAccess.save')}
+                              />
+                            </div>
+                          ) : (
+                            <div className="sm-table__sub">
+                              {t('employer.team.billingAccess.label')}: {t(`employer.team.billingAccess.${m.billing_access}`)}
+                            </div>
+                          )
+                        ) : null}
                       </td>
                       <td>
                         <Badge tone={m.status === 'active' ? 'active' : 'hidden'}>

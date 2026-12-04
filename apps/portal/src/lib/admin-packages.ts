@@ -58,3 +58,19 @@ export function packageFieldErrors(fields: Record<string, string> | undefined): 
   }
   return out;
 }
+
+/** "30, 7" → [30, 7] (1–3 distinct whole days, 1–90, largest first); anything else → null. */
+export function parseReminderDays(v: string): number[] | null {
+  const parts = v.split(/[,\s]+/).filter(Boolean);
+  if (parts.length < 1 || parts.length > 3 || parts.some((p) => !/^\d{1,2}$/.test(p))) return null;
+  const days = [...new Set(parts.map(Number))].sort((a, b) => b - a);
+  return days.every((d) => d >= 1 && d <= 90) ? days : null;
+}
+
+/** Whole months 1–60, or null. */
+export function parseExpiryMonths(v: string): number | null {
+  const s = v.trim();
+  if (!/^\d{1,2}$/.test(s)) return null;
+  const n = Number(s);
+  return n >= 1 && n <= 60 ? n : null;
+}

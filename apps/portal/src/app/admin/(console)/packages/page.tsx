@@ -4,12 +4,12 @@ import { formatInr } from '@samarth/shared';
 import { getTranslator } from '@/i18n/server';
 import { fmtDateTime } from '@/lib/format';
 import { paiseToRupeesInput } from '@/lib/admin-packages';
-import { PackageForm } from '@/features/admin/PackageForms';
+import { CreditPolicyForm, PackageForm } from '@/features/admin/PackageForms';
 import { adminCan, getAdminContext } from '@/server/admin';
 import { logger } from '@/server/logger';
 import { userClient } from '@/server/supabase';
 import { Badge, LoadError, PageHeader } from '@/ui/States';
-import { updatePackage } from './actions';
+import { updateCreditPolicy, updatePackage } from './actions';
 
 export const metadata: Metadata = { title: 'Price list' };
 
@@ -26,15 +26,14 @@ interface PackageRow {
   validity_days: number | null;
   featured_days: number | null;
   credits: number | null;
-  credit_validity_days: number | null;
   is_active: boolean;
   is_purchasable: boolean;
   updated_at: string;
 }
 
-type Policy = { status?: string; enforce?: boolean; allowed?: boolean; automatic?: boolean };
+type Policy = { status?: string; enforce?: boolean; allowed?: boolean; automatic?: boolean; months?: number; reminder_days?: number[] };
 
-/** Configurable price list (packages.manage edits; payments.read views) and the pending credit policies. */
+/** Configurable price list and credit policies (packages.manage edits; payments.read views). */
 export default async function PackagesPage() {
   const ctx = await getAdminContext();
   if (!adminCan(ctx, 'packages.manage') && !adminCan(ctx, 'payments.read')) notFound();
@@ -47,6 +46,7 @@ export default async function PackagesPage() {
   }
   const data = res.data as { packages: PackageRow[]; policies: Record<string, Policy | number>; can_manage: boolean };
   const policy = (k: string) => (data.policies[k] ?? {}) as Policy;
+  const expiry = policy('credits.expiry_policy');
   const s = (v: number | null) => (v === null || v === undefined ? '' : String(v));
 
   return (
@@ -61,19 +61,29 @@ export default async function PackagesPage() {
         <dl className="portal-dl">
           <dt>{t('admin.packages.policy.expiry')}</dt>
           <dd>
-            <Badge tone="pending">{t('admin.packages.pendingApproval')}</Badge>{' '}
-            {policy('credits.expiry_policy').enforce ? t('admin.packages.policy.expiryOn') : t('admin.packages.policy.expiryOff')}
+            <Badge tone="active">{t('admin.packages.approved')}</Badge>{' '}
+            {expiry.enforce
+              ? t('admin.packages.policy.expiryMonths', { months: expiry.months ?? 12 })
+              : t('admin.packages.policy.expiryOff')}
           </dd>
+          <dt>{t('admin.packages.policy.reminders')}</dt>
+          <dd>{(expiry.reminder_days ?? [30, 7]).join(' / ')}</dd>
           <dt>{t('admin.packages.policy.transfer')}</dt>
           <dd>
-            <Badge tone="pending">{t('admin.packages.pendingApproval')}</Badge> {t('admin.packages.policy.transferOff')}
+            <Badge tone="active">{t('admin.packages.approved')}</Badge> {t('admin.packages.policy.transferOff')}
           </dd>
           <dt>{t('admin.packages.policy.refund')}</dt>
           <dd>
-            <Badge tone="pending">{t('admin.packages.pendingApproval')}</Badge> {t('admin.packages.policy.refundManual')}
+            <Badge tone="active">{t('admin.packages.approved')}</Badge> {t('admin.packages.policy.refundManual')}
           </dd>
         </dl>
         <p className="portal-muted">{t('admin.packages.policiesNote')}</p>
+        <CreditPolicyForm
+          action={updateCreditPolicy}
+          months={expiry.months ?? 12}
+          reminderDays={expiry.reminder_days ?? [30, 7]}
+          canManage={data.can_manage}
+        />
       </section>
 
       <div className="portal-grid-2">
@@ -111,7 +121,6 @@ export default async function PackagesPage() {
                 validityDays: s(p.validity_days),
                 featuredDays: s(p.featured_days),
                 credits: s(p.credits),
-                creditValidityDays: s(p.credit_validity_days),
                 isActive: p.is_active,
                 isPurchasable: p.is_purchasable,
               }}

@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { email as emailSchema } from '@samarth/shared';
+import { email as emailSchema, isBillingAccess } from '@samarth/shared';
 import { readPublicEnv } from '@/lib/env';
 import { echoValues, formText, type FormState } from '@/lib/forms';
 import { invitationLink, isAssignableRole, isForbidden, isInvitationToken, teamErrorKey } from '@/lib/team';
@@ -137,6 +137,20 @@ export async function changeMemberRole(_prev: FormState, form: FormData): Promis
   if (!user) return { status: 'error', error: 'employer.team.errors.notFound' };
   if (!isAssignableRole(role)) return { status: 'error', fields: { role: 'validation.required' } };
   return strip(await teamRpc('set_company_member_role', { p_user: user, p_role: role }, 'employer.team.roleChanged'));
+}
+
+/** Owner only (re-checked by the RPC): an HR Admin's billing access, full / view / none (D-104). */
+export async function setMemberBillingAccess(_prev: FormState, form: FormData): Promise<FormState> {
+  const user = idFrom(form, 'user');
+  const access = formText(form, 'access', 10);
+  if (!user) return { status: 'error', error: 'employer.team.errors.notFound' };
+  if (!isBillingAccess(access)) return { status: 'error', fields: { access: 'validation.required' } };
+  const res = await teamRpc(
+    'set_company_member_billing_access',
+    { p_user: user, p_access: access },
+    'employer.team.billingAccessChanged',
+  );
+  return strip(res);
 }
 
 export async function setMemberActive(_prev: FormState, form: FormData): Promise<FormState> {

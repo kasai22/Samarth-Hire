@@ -7,6 +7,7 @@ import { fmtDate } from '@/lib/format';
 import { publishChecklist } from '@/lib/job-form';
 import { startJobCheckout } from '@/features/billing/actions';
 import { JobCheckoutForm } from '@/features/billing/BillingForms';
+import { CreditTerms } from '@/features/billing/CreditTerms';
 import { getCheckoutOptions, toCheckoutPackage } from '@/server/billing';
 import { requireCompany } from '@/server/employer';
 import { AccessDenied, PageHeader } from '@/ui/States';
@@ -31,13 +32,18 @@ export default async function JobCheckoutPage({
     return <AccessDenied title={t('employer.denied.title')} body={t('employer.denied.body')} />;
   }
   const mode = sp.feature === '1' || job.status === 'active' || job.status === 'paused' ? 'feature' : 'publish';
-  const publishable = ['draft', 'closed', 'expired'].includes(job.status);
+  // D-103: closed or expired jobs are re-posted by duplicating them into a new draft.
+  const publishable = job.status === 'draft';
   const checklist = publishChecklist(options.publish_errors);
   const packages = options.packages.map((p) => toCheckoutPackage(p, locale));
+  const nextExpiry = options.credit_lots.find((l) => l.expires_at)?.expires_at ?? null;
 
   let blocked: string | null = null;
-  if (mode === 'publish' && !publishable) blocked = t('billing.errors.invalidState');
+  if (mode === 'publish' && (job.status === 'closed' || job.status === 'expired')) {
+    blocked = t('billing.errors.repostRequiresDuplicate');
+  } else if (mode === 'publish' && !publishable) blocked = t('billing.errors.invalidState');
   else if (mode === 'publish' && checklist.length) blocked = t('billing.errors.notReady');
+  else if (mode === 'feature' && job.status !== 'active') blocked = t('billing.errors.featuredNeedsActive');
   else if (mode === 'feature' && !can.purchase) blocked = t('billing.checkout.askOwner');
   else if (mode === 'feature' && job.featured_until && new Date(job.featured_until) > new Date()) {
     blocked = t('billing.errors.alreadyFeatured');
@@ -99,10 +105,14 @@ export default async function JobCheckoutPage({
               mode={mode}
               packages={packages}
               credits={can.publish ? options.credits_remaining : 0}
+              creditsExpireOn={nextExpiry ? fmtDate(nextExpiry) : null}
               canPurchase={can.purchase}
               idempotencyKey={randomUUID()}
             />
           )}
+          {mode === 'publish' && !blocked ? (
+            <CreditTerms terms={options.credit_terms} headingId="checkout-terms" />
+          ) : null}
         </section>
       </div>
     </>

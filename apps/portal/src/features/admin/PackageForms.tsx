@@ -19,7 +19,6 @@ export interface PackageFormValues {
   validityDays: string;
   featuredDays: string;
   credits: string;
-  creditValidityDays: string;
   isActive: boolean;
   isPurchasable: boolean;
 }
@@ -52,14 +51,13 @@ export function PackageForm({ action, pkg, canManage }: { action: Action; pkg: P
           ) : null}
           {pkg.kind === 'bundle' ? (
             <>
-              <Field name="credits" label={t('admin.packages.credits')} defaultValue={val('credits', pkg.credits)} error={err('credits')} inputMode="numeric" />
               <Field
-                name="creditValidityDays"
-                label={t('admin.packages.creditValidityDays')}
-                defaultValue={val('creditValidityDays', pkg.creditValidityDays)}
-                error={err('creditValidityDays')}
+                name="credits"
+                label={t('admin.packages.credits')}
+                defaultValue={val('credits', pkg.credits)}
+                error={err('credits')}
                 inputMode="numeric"
-                helper={t('admin.packages.creditValidityHelper')}
+                helper={t('admin.packages.creditsHelper')}
               />
             </>
           ) : null}
@@ -76,6 +74,53 @@ export function PackageForm({ action, pkg, canManage }: { action: Action; pkg: P
         {canManage ? (
           <div className="portal-form__actions">
             <SubmitButton>{t('admin.packages.save')}</SubmitButton>
+          </div>
+        ) : null}
+      </fieldset>
+    </form>
+  );
+}
+
+/** Credit expiry term and reminder days (D-100). New terms apply to credits bought afterwards. */
+export function CreditPolicyForm({
+  action,
+  months,
+  reminderDays,
+  canManage,
+}: {
+  action: Action;
+  months: number;
+  reminderDays: number[];
+  canManage: boolean;
+}) {
+  const t = useTranslations();
+  const [state, formAction] = useActionState(action, IDLE);
+  const { err, val } = useFormValues(state);
+  return (
+    <form action={formAction} className="portal-form sm-col portal-gap-sm">
+      <FormAlert state={state} />
+      <fieldset disabled={!canManage} className="sm-col portal-gap-sm">
+        <div className="portal-form__section">
+          <Field
+            name="months"
+            label={t('admin.packages.policy.months')}
+            defaultValue={val('months', String(months))}
+            error={err('months')}
+            inputMode="numeric"
+            helper={t('admin.packages.policy.monthsHelper')}
+          />
+          <Field
+            name="reminderDays"
+            label={t('admin.packages.policy.reminderDays')}
+            defaultValue={val('reminderDays', reminderDays.join(', '))}
+            error={err('reminderDays')}
+            helper={t('admin.packages.policy.reminderHelper')}
+          />
+        </div>
+        <TextareaField name="reason" label={t('admin.reason')} helper={t('admin.reasonHelper')} error={err('reason')} maxLength={500} />
+        {canManage ? (
+          <div className="portal-form__actions">
+            <SubmitButton>{t('admin.packages.policy.save')}</SubmitButton>
           </div>
         ) : null}
       </fieldset>
