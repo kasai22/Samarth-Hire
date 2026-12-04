@@ -139,3 +139,43 @@ export async function makeCompleteCandidate(db: PGlite): Promise<string> {
   );
   return id;
 }
+
+/** Adds another employer login to a company with the given team role (as trusted server code would). */
+export async function addMember(
+  db: PGlite,
+  companyId: string,
+  role: 'owner' | 'hr_admin' | 'recruiter' | 'hiring_manager',
+  opts: { status?: 'active' | 'deactivated' } = {},
+): Promise<string> {
+  const n = next();
+  const userId = await createAuthUser(db, { email: `member${n}@example.test` });
+  await db.query(
+    `insert into public.company_members (company_id, user_id, member_role, status) values ($1, $2, $3, $4)`,
+    [companyId, userId, role, opts.status ?? 'active'],
+  );
+  return userId;
+}
+
+/** A valid company payload for public.save_company_profile. */
+export async function companyPayload(
+  db: PGlite,
+  over: Record<string, unknown> = {},
+): Promise<Record<string, unknown>> {
+  return {
+    name: 'Coastal Logistics',
+    legal_name: 'Coastal Logistics Private Limited',
+    sector_id: await sectorId(db),
+    description: 'Warehousing and last-mile delivery in Visakhapatnam.',
+    website: 'https://coastal.example.test',
+    address_line: 'Plot 4, Industrial Estate',
+    locality_id: await localityId(db),
+    pincode: '530026',
+    contact_person: 'Test Contact',
+    contact_email: 'hr@coastal.example.test',
+    contact_phone: '+919999900009',
+    registration_type: 'udyam',
+    registration_number: 'UDYAM-AP-00-0000000',
+    gstin: null,
+    ...over,
+  };
+}

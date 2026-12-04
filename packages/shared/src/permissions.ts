@@ -64,6 +64,7 @@ export const ROLE_PERMISSIONS: Readonly<Record<AdminRole, readonly Permission[]>
     'audit.read',
   ],
   analyst: ['dashboard.view', 'analytics.view', 'exports.aggregate'],
+  support: [],
 };
 
 export function roleHasPermission(role: AdminRole, permission: Permission): boolean {

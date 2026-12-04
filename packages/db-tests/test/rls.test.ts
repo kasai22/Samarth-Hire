@@ -138,7 +138,7 @@ describe('employer ↔ employer isolation', () => {
     });
   });
 
-  it('a second company cannot be created by the same employer', async () => {
+  it('companies are never written directly by clients (RPC only), so no second company', async () => {
     const [sector, locality] = [await sectorId(db), await localityId(db)];
     await as(db, claims.user(empA.userId), async (tx) => {
       await fails(
@@ -146,7 +146,13 @@ describe('employer ↔ employer isolation', () => {
         `insert into public.companies (name, sector_id, contact_person, contact_email, contact_phone, address_line, locality_id, pincode, created_by)
          values ('Second Co', $1, 'X', 'x@example.test', '+919999900009', 'Addr', $2, '530026', $3)`,
         [sector, locality, empA.userId],
-        /duplicate key|one_company_per_user/,
+        /permission denied/,
+      );
+      await fails(
+        tx,
+        `update public.companies set name = 'Renamed directly' where id = $1`,
+        [empA.companyId],
+        /permission denied/,
       );
     });
   });
@@ -524,6 +530,17 @@ describe('function privileges', () => {
         'app.prefix_tsquery(text)',
         'app.my_company_ids(boolean)',
         'app.my_role()',
+        // Company permission helpers used by RLS (Enterprise E1, D-76).
+        'app.has_company_permission(uuid,text,boolean)',
+        'app.my_company_id()',
+        'app.my_company_role(uuid)',
+        // Employer RPCs (Enterprise E1); each checks the caller and company permission inside.
+        'company_verification_history()',
+        'employer_me()',
+        'save_company_profile(jsonb)',
+        'set_company_logo(text)',
+        'submit_company_verification(text)',
+        'update_employer_profile(text)',
         // Candidate RPCs (employee S1); each checks the caller inside.
         'activate_cv(uuid)',
         'admin_mark_payout_paid(uuid,text)',

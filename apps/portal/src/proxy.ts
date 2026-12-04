@@ -4,6 +4,7 @@ import { readPublicEnv } from '@/lib/env';
 import {
   authCookieName,
   NOT_FOUND_PATH,
+  REQUEST_ID_HEADER,
   routeFor,
   SURFACE_HEADER,
   surfaceForHost,
@@ -21,6 +22,8 @@ export async function proxy(request: NextRequest) {
 
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set(SURFACE_HEADER, surface); // overwrites any client-sent value
+  // Correlation id for logs and the audit trail (D-91); never taken from the client.
+  requestHeaders.set(REQUEST_ID_HEADER, crypto.randomUUID());
 
   if (decision.kind === 'notFound') {
     const url = request.nextUrl.clone();

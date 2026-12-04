@@ -2,7 +2,7 @@ import 'server-only';
 import { cookies, headers } from 'next/headers';
 import { createServerClient } from '@supabase/ssr';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import { authCookieName, SURFACE_HEADER, type Surface } from '@/lib/hosts';
+import { authCookieName, REQUEST_ID_HEADER, SURFACE_HEADER, type Surface } from '@/lib/hosts';
 import { parseServerEnv, readPublicEnv } from '@/lib/env';
 
 /** Which surface (employer app or admin console) is rendering this request. Set by the proxy. */
@@ -19,7 +19,10 @@ export async function userClient(): Promise<SupabaseClient | null> {
   if (!env.NEXT_PUBLIC_SUPABASE_URL || !env.NEXT_PUBLIC_SUPABASE_ANON_KEY) return null;
   const store = await cookies();
   const surface = await currentSurface();
+  const requestId = (await headers()).get(REQUEST_ID_HEADER);
   return createServerClient(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_ANON_KEY, {
+    // The database stores this with every audit entry (D-91).
+    global: { headers: requestId ? { [REQUEST_ID_HEADER]: requestId } : {} },
     // Host-only cookies (no Domain attribute) with a per-surface name: sessions never cross hosts.
     cookieOptions: {
       name: authCookieName(surface),

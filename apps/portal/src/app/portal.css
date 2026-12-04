@@ -1,0 +1,94 @@
+/* Portal page composition for the employer workspace and admin console. Layout only: every colour,
+   font, radius and spacing value is a Design System token; components are the DS `sm-*` classes. */
+
+.portal-muted { color: var(--ink-muted); margin: 0; }
+.portal-eyebrow { font: 600 13px/18px var(--font-sans); color: var(--brand-green); margin: 0 0 var(--space-1); text-transform: uppercase; letter-spacing: 0.04em; }
+.portal-h2 { font: 600 18px/26px var(--font-sans); color: var(--ink); margin: 0 0 var(--space-3); }
+.portal-h3 { font: 600 15px/22px var(--font-sans); color: var(--ink); margin: var(--space-5) 0 var(--space-2); }
+.portal-pad { padding: var(--space-6); }
+.portal-gap { margin-top: var(--space-5); }
+.portal-gap-sm { margin-top: var(--space-3); }
+.portal-narrow { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--space-4); }
+.portal-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--space-5); }
+.portal-grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--space-5); }
+.portal-stack { display: flex; flex-direction: column; gap: var(--space-4); }
+.portal-inline { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.portal-spread { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.portal-right { margin-left: auto; }
+
+/* Context strip above every employer page: company + the member's role. */
+.portal-context { display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-4); color: var(--ink-muted); font: 500 14px/20px var(--font-sans); }
+.portal-context__company { color: var(--ink); font-weight: 600; }
+
+/* Auth and setup screens. */
+.portal-auth { display: flex; flex-direction: column; gap: var(--space-4); }
+.portal-auth__brand { display: block; width: 200px; height: auto; margin: 0 0 var(--space-2); }
+.portal-auth__footer { display: flex; flex-direction: column; gap: var(--space-2); padding-top: var(--space-4); border-top: 1px solid var(--border); font: 400 14px/20px var(--font-sans); }
+.portal-auth__footer p { margin: 0; }
+.portal-setup { min-height: 100vh; background: var(--surface-canvas); }
+.portal-setup__bar { display: flex; align-items: center; justify-content: space-between; padding: var(--space-4) var(--space-8); background: var(--surface); border-bottom: 1px solid var(--border); }
+.portal-setup__logo { display: block; height: 32px; width: auto; }
+.portal-setup__main { max-width: 880px; margin: 0 auto; padding: var(--space-8) var(--space-6); display: flex; flex-direction: column; gap: var(--space-5); }
+.portal-setup__intro { display: flex; flex-direction: column; gap: var(--space-2); }
+
+/* Forms: DS fields in a responsive two-column grid; wide fields span the row. */
+.portal-form { display: flex; flex-direction: column; gap: var(--space-6); }
+.portal-form__section { border: 0; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--space-4) var(--space-6); }
+.portal-form__section .sm-field { max-width: none; }
+.portal-form__legend { grid-column: 1 / -1; font: 600 16px/24px var(--font-sans); color: var(--ink); padding: 0 0 var(--space-2); margin-bottom: var(--space-2); border-bottom: 1px solid var(--border); width: 100%; }
+.portal-field--wide { grid-column: 1 / -1; max-width: none; }
+.portal-form__actions { display: flex; gap: var(--space-3); justify-content: flex-end; flex-wrap: wrap; }
+.portal-check-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); column-gap: var(--space-4); }
+.portal-form fieldset:disabled .sm-input,
+.portal-form fieldset:disabled .sm-select { background: var(--surface-sunken); }
+
+/* Definition lists and histories. */
+.portal-dl { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-2) var(--space-5); margin: 0; }
+.portal-dl dt { color: var(--ink-muted); font: 500 14px/20px var(--font-sans); }
+.portal-dl dd { margin: 0; color: var(--ink); font: 400 14px/20px var(--font-sans); overflow-wrap: anywhere; }
+.portal-history { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); font: 400 14px/20px var(--font-sans); }
+.portal-history li { display: grid; grid-template-columns: 170px 1fr; gap: var(--space-3); padding: var(--space-2) 0; border-bottom: 1px solid var(--border); }
+.portal-history__when { color: var(--ink-muted); }
+.portal-logo { margin-bottom: var(--space-3); }
+.portal-logo img { display: block; max-width: 160px; max-height: 80px; object-fit: contain; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); padding: var(--space-2); }
+
+/* KPI row and dashboard blocks (DS StatCard inside). */
+.portal-stats { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+.portal-stats .sm-stat { min-width: 180px; }
+.portal-stat-link { text-decoration: none; color: inherit; display: contents; }
+.portal-section-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-3); }
+.portal-section-head .portal-h2 { margin: 0; }
+
+/* Filters bar above tables. */
+.portal-filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3); padding: var(--space-4); border-bottom: 1px solid var(--border); }
+.portal-filters .sm-field { min-width: 160px; flex: 1 1 160px; max-width: 260px; }
+.portal-filters .sm-field__label { font-size: 13px; }
+
+/* Funnel bars (lengths are data; colours are tokens). */
+.portal-bars { display: flex; flex-direction: column; gap: var(--space-2); }
+.portal-bar { display: grid; grid-template-columns: 170px 1fr 64px; align-items: center; gap: var(--space-3); font: 500 14px/20px var(--font-sans); }
+.portal-bar__track { height: 12px; background: var(--surface-sunken); border-radius: var(--radius-pill); overflow: hidden; }
+.portal-bar__fill { height: 100%; background: var(--brand-green); border-radius: var(--radius-pill); }
+.portal-bar__value { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Simple column chart (SVG sized by data). */
+.portal-chart { width: 100%; height: 180px; }
+.portal-chart rect { fill: var(--brand-green); }
+.portal-chart text { fill: var(--ink-muted); font: 500 11px var(--font-sans); }
+.portal-chart line { stroke: var(--border); }
+
+/* Print layout for receipts. */
+.portal-receipt { max-width: 720px; }
+@media print {
+  .sm-snav, .portal-context, .portal-noprint, .shell-skip { display: none !important; }
+  .shell { display: block; }
+  .shell-main { padding: 0; max-width: none; }
+  .shell-card { border: 0; }
+}
+
+/* Tablet: collapse the two-column grids. */
+@media (max-width: 1023px) {
+  .shell-main { padding: var(--space-6); }
+  .portal-history li { grid-template-columns: 1fr; gap: 0; }
+  .portal-bar { grid-template-columns: 120px 1fr 48px; }
+}

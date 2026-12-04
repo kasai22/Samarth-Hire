@@ -4,6 +4,7 @@ export * from './state/application';
 export * from './state/order';
 export * from './money';
 export * from './permissions';
+export * from './company-permissions';
 export * from './analytics';
 export * from './schemas/common';
 export * from './schemas/candidate';

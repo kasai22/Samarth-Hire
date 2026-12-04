@@ -13,31 +13,56 @@ import {
   uuid,
 } from './common';
 
+/** Empty form inputs become null so optional fields validate cleanly. */
+const optional = <T extends z.ZodType>(schema: T) =>
+  z.preprocess((v) => (typeof v === 'string' && v.trim() === '' ? null : v), schema.nullable());
+
+/** Employer registration (Enterprise brief §4, D-77). Terms + privacy acceptance is mandatory. */
 export const employerRegistrationSchema = z.object({
+  fullName: nonBlankText(80),
   email,
   password,
+  mobile: indianMobile,
   acceptTerms: z.literal(true, { error: msg.required }),
 });
+
+export const REGISTRATION_TYPES = [
+  'gstin',
+  'udyam',
+  'cin',
+  'llpin',
+  'shop_establishment',
+  'other',
+] as const;
 
 /** Company profile (PRD EMPLOYER-004). Location must be an active launch-city locality (enforced in SQL too). */
 export const companyProfileSchema = z.object({
   name: nonBlankText(120, 2),
+  legalName: optional(nonBlankText(160, 2)),
   sectorId: uuid,
+  description: optional(nonBlankText(2000)),
   contactPerson: nonBlankText(80),
   contactEmail: email,
   contactPhone: indianMobile,
   addressLine: nonBlankText(200),
   localityId: uuid,
   pincode,
-  website: z.url({ error: msg.invalidOption }).max(200).nullable().optional(),
-  gstin: z
-    .string()
-    .trim()
-    .toUpperCase()
-    .regex(/^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/, { error: msg.invalidOption })
-    .nullable()
-    .optional(),
+  website: optional(
+    z
+      .url({ protocol: /^https?$/, error: msg.invalidOption })
+      .max(200, { error: msg.tooLong }),
+  ),
+  registrationType: optional(z.enum(REGISTRATION_TYPES, { error: msg.invalidOption })),
+  registrationNumber: optional(nonBlankText(40, 3)),
+  gstin: optional(
+    z
+      .string()
+      .trim()
+      .toUpperCase()
+      .regex(/^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/, { error: msg.invalidOption }),
+  ),
 });
+export type CompanyProfileInput = z.output<typeof companyProfileSchema>;
 
 /**
  * Basic automated content checks (PID BR-06): block listings that ask candidates for money.

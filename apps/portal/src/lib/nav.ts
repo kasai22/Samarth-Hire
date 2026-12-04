@@ -2,37 +2,53 @@
 // Admin items are filtered by the same permission matrix the database enforces; hiding an item is a
 // convenience only — pages re-check permissions on the server and RLS checks them again.
 import type { IconName } from '@samarth/design-tokens/icons';
-import { roleHasPermission, type AdminRole, type Permission } from '@samarth/shared';
+import {
+  roleHasPermission,
+  type AdminRole,
+  type CompanyPermission,
+  type Permission,
+} from '@samarth/shared';
 
-export const EMPLOYER_SECTIONS = [
-  'jobs',
-  'post-job',
-  'applicants',
-  'billing',
-  'company',
-  'support',
-] as const;
+/** Employer sections still served by the placeholder page (removed as each phase lands). */
+export const EMPLOYER_SECTIONS = ['jobs', 'post-job', 'applicants', 'billing', 'support'] as const;
 export type EmployerSection = (typeof EMPLOYER_SECTIONS)[number];
 
 export interface EmployerNavItem {
   href: string;
   labelKey: string;
   icon: IconName;
+  /** Shown only to roles holding this permission (convenience; pages and the database re-check). */
+  permission?: CompanyPermission;
 }
 
 export const EMPLOYER_NAV: { main: EmployerNavItem[]; account: EmployerNavItem[] } = {
   main: [
     { href: '/dashboard', labelKey: 'employer.nav.dashboard', icon: 'home' },
     { href: '/jobs', labelKey: 'employer.nav.jobs', icon: 'briefcase' },
-    { href: '/post-job', labelKey: 'employer.nav.postJob', icon: 'plus' },
-    { href: '/applicants', labelKey: 'employer.nav.applicants', icon: 'users' },
-    { href: '/billing', labelKey: 'employer.nav.billing', icon: 'credit-card' },
+    { href: '/post-job', labelKey: 'employer.nav.postJob', icon: 'plus', permission: 'jobs.create' },
+    {
+      href: '/applicants',
+      labelKey: 'employer.nav.applicants',
+      icon: 'users',
+      permission: 'applications.view_assigned',
+    },
+    {
+      href: '/billing',
+      labelKey: 'employer.nav.billing',
+      icon: 'credit-card',
+      permission: 'billing.view',
+    },
   ],
   account: [
-    { href: '/company', labelKey: 'employer.nav.company', icon: 'settings' },
+    { href: '/company', labelKey: 'employer.nav.company', icon: 'settings', permission: 'company.view' },
     { href: '/support', labelKey: 'employer.nav.support', icon: 'help-circle' },
   ],
 };
+
+export function employerNavFor(permissions: readonly CompanyPermission[]) {
+  const allowed = (i: EmployerNavItem) => !i.permission || permissions.includes(i.permission);
+  return { main: EMPLOYER_NAV.main.filter(allowed), account: EMPLOYER_NAV.account.filter(allowed) };
+}
 
 /** The Candidate Database entry: always "Soon", never a working feature in the MVP (BRL-10). */
 export const CANDIDATE_DATABASE_HREF = '/candidate-database';

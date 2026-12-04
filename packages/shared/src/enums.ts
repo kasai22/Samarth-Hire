@@ -12,7 +12,8 @@ export type AccountStatus = (typeof ACCOUNT_STATUSES)[number];
 export const LANGUAGES = ['en', 'te'] as const;
 export type Language = (typeof LANGUAGES)[number];
 
-export const ADMIN_ROLES = ['super_admin', 'operations', 'finance', 'analyst'] as const;
+/** `analyst` is legacy (D-80): valid on existing rows, not offered when assigning roles. */
+export const ADMIN_ROLES = ['super_admin', 'operations', 'finance', 'analyst', 'support'] as const;
 export type AdminRole = (typeof ADMIN_ROLES)[number];
 
 /** Job lifecycle (D-18). */
@@ -78,7 +79,15 @@ export type TaxMode = (typeof TAX_MODES)[number];
 export const SALARY_PERIODS = ['month', 'week', 'day'] as const;
 export type SalaryPeriod = (typeof SALARY_PERIODS)[number];
 
-export const VERIFICATION_STATES = ['unverified', 'pending', 'verified', 'rejected'] as const;
+/** Company verification (D-79): unverified = Not submitted, pending = Submitted. */
+export const VERIFICATION_STATES = [
+  'unverified',
+  'pending',
+  'under_review',
+  'info_requested',
+  'verified',
+  'rejected',
+] as const;
 export type VerificationState = (typeof VERIFICATION_STATES)[number];
 
 export const REPORT_TARGETS = ['job', 'company', 'candidate'] as const;

@@ -1,16 +1,18 @@
-import { requireEmployer } from '@/server/auth';
 import { getTranslator } from '@/i18n/server';
-import { CANDIDATE_DATABASE_HREF, EMPLOYER_NAV } from '@/lib/nav';
+import { CANDIDATE_DATABASE_HREF, employerNavFor } from '@/lib/nav';
+import { requireCompany } from '@/server/employer';
 import { SideNav, type NavEntry } from '@/ui/SideNav';
 import { SignOutButton } from '@/ui/SignOutButton';
 
-// Every employer page requires a signed-in, active employer (checked on the server per request;
-// the database applies the same rules through RLS).
+// Employer workspace: signed-in, active employer WITH an active company membership (onboarding
+// first otherwise). Navigation follows the member's company permissions; every page and RPC
+// re-checks, and RLS enforces the same rules in the database.
 export default async function EmployerLayout({ children }: { children: React.ReactNode }) {
-  await requireEmployer();
+  const ctx = await requireCompany();
   const t = await getTranslator();
+  const nav = employerNavFor(ctx.permissions);
   const entries: NavEntry[] = [
-    ...EMPLOYER_NAV.main.map((i) => ({
+    ...nav.main.map((i) => ({
       type: 'link' as const,
       href: i.href,
       label: t(i.labelKey as never),
@@ -23,7 +25,7 @@ export default async function EmployerLayout({ children }: { children: React.Rea
       soonLabel: t('employer.nav.soon'),
     },
     { type: 'group', label: t('employer.nav.account') },
-    ...EMPLOYER_NAV.account.map((i) => ({
+    ...nav.account.map((i) => ({
       type: 'link' as const,
       href: i.href,
       label: t(i.labelKey as never),
@@ -40,6 +42,19 @@ export default async function EmployerLayout({ children }: { children: React.Rea
         footer={<SignOutButton label={t('common.actions.signOut')} />}
       />
       <main id="main" className="shell-main">
+        <div className="portal-context">
+          <span className="portal-context__company">{ctx.company.name}</span>
+          {ctx.role ? (
+            <span className="sm-tag sm-tag--outline">{t(`employer.roles.${ctx.role}`)}</span>
+          ) : null}
+        </div>
+        {ctx.companySuspended ? (
+          <div className="sm-banner sm-banner--danger portal-gap" role="alert">
+            <div className="sm-banner__body">
+              <strong>{t('employer.suspended.title')}</strong> {t('employer.suspended.body')}
+            </div>
+          </div>
+        ) : null}
         {children}
       </main>
     </div>

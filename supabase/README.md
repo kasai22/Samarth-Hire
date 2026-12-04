@@ -47,6 +47,15 @@ You do these steps yourself. Keys go in your shell or `.env.local` files, **neve
    - **Authentication → MFA:** TOTP enabled (required for admin portal access).
    - **URL configuration:** site URL `http://localhost:3000`; redirect URLs `http://localhost:3000/**`,
      `http://admin.localhost:3000/**`, `samarth://**`.
+   - **Authentication → Email templates** (employer and admin portal links land on `/auth/confirm`,
+     which verifies the token on the server and sets the session cookie for that host):
+     - Confirm signup: `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next=/onboarding`
+     - Reset password: `{{ .RedirectTo }}` is already `<origin>/auth/confirm?next=/reset-password`;
+       use `{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=recovery` so admin resets stay on the
+       admin host.
+     - Invite user (admin invitations): `{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=invite`.
+     The default `{{ .ConfirmationURL }}` templates also work (PKCE `code` flow) when the link is
+     opened in the same browser that requested it.
    - **Database → Extensions:** `pg_cron` (the migration schedules job expiry when it is available).
 5. Copy the project URL and anon key into `apps/portal/.env.local` and `apps/employee/.env.local`
    (names in `.env.example`). The **service-role key goes only into the portal's server env**

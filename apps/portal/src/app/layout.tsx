@@ -3,6 +3,7 @@ import { Noto_Sans, Noto_Sans_Telugu } from 'next/font/google';
 import { getLocale, getTranslator, messagesFor } from '@/i18n/server';
 import { IntlClientProvider } from '@/i18n/IntlClientProvider';
 import './globals.css';
+import './portal.css';
 
 const notoSans = Noto_Sans({ subsets: ['latin'], variable: '--font-noto-sans', display: 'swap' });
 const notoTelugu = Noto_Sans_Telugu({

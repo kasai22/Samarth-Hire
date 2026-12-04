@@ -68,3 +68,50 @@ export function PageHeader({ title, children }: { title: string; children?: Reac
     </header>
   );
 }
+
+/** Access-denied state: the member's company role does not include this area. */
+export function AccessDenied({ title, body }: { title: string; body: string }) {
+  return (
+    <div className="sm-empty shell-card" role="alert">
+      <div className="sm-empty__art sm-empty__art--error">
+        <Icon name="lock" />
+      </div>
+      <h2 className="sm-empty__title">{title}</h2>
+      <p className="sm-empty__body">{body}</p>
+    </div>
+  );
+}
+
+/** Error state for a section whose data could not be loaded. */
+export function LoadError({ title, body }: { title: string; body: string }) {
+  return <EmptyState icon="alert-triangle" tone="error" title={title} body={body} />;
+}
+
+/** DS StatusBadge (`sm-badge`) with an optional icon; status is never colour-only (text included). */
+export function Badge({
+  tone,
+  children,
+  icon,
+}: {
+  tone:
+    | 'active'
+    | 'applied'
+    | 'contacted'
+    | 'draft'
+    | 'expired'
+    | 'hidden'
+    | 'interview'
+    | 'pending'
+    | 'rejected'
+    | 'selected'
+    | 'shortlisted';
+  children: ReactNode;
+  icon?: IconName;
+}) {
+  return (
+    <span className={`sm-badge sm-badge--${tone}`}>
+      {icon ? <Icon name={icon} /> : null}
+      {children}
+    </span>
+  );
+}

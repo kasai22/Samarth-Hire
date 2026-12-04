@@ -6,6 +6,8 @@ import {
   ACCOUNT_STATUSES,
   ACTOR_KINDS,
   ADMIN_ROLES,
+  COMPANY_PERMISSIONS,
+  COMPANY_ROLE_PERMISSIONS,
   APPLICATION_STATUSES,
   CONSENT_PURPOSES,
   FULFILMENT_STATUSES,
@@ -125,5 +127,24 @@ describe('admin permission matrix parity', () => {
       `select distinct permission p from public.admin_role_permissions`,
     );
     for (const { p } of r.rows) expect(PERMISSIONS).toContain(p);
+  });
+});
+
+describe('company permission matrix parity (D-76)', () => {
+  it('matches COMPANY_ROLE_PERMISSIONS exactly', async () => {
+    const r = await db.query<{ f: string; t: string }>(
+      `select member_role f, permission t from public.company_role_permissions`,
+    );
+    const ts = Object.entries(COMPANY_ROLE_PERMISSIONS).flatMap(([f, ps]) =>
+      ps.map((t) => ({ f, t })),
+    );
+    expect(pairs(r.rows)).toEqual(pairs(ts));
+  });
+
+  it('only uses known permission keys', async () => {
+    const r = await db.query<{ p: string }>(
+      `select distinct permission p from public.company_role_permissions`,
+    );
+    for (const { p } of r.rows) expect(COMPANY_PERMISSIONS).toContain(p);
   });
 });

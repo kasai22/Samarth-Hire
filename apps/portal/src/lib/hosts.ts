@@ -53,3 +53,6 @@ export function authCookieName(surface: Surface): string {
 
 /** Header the proxy sets so server code knows which surface rendered the request. */
 export const SURFACE_HEADER = 'x-samarth-surface';
+
+/** Per-request correlation id set by the proxy and forwarded to Supabase (audit_log.request_id). */
+export const REQUEST_ID_HEADER = 'x-request-id';

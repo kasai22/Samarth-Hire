@@ -45,7 +45,8 @@
     "fileType": "Use a PDF or Word file.",
     "fileSize": "This file is too large. Use a file under 5 MB.",
     "prohibitedContent": "Job posts can't ask candidates for money. Remove any fee or deposit request.",
-    "noteRequired": "Add a short note explaining the change."
+    "noteRequired": "Add a short note explaining the change.",
+    "launchArea": "Choose an area in Visakhapatnam from the list."
   },
   "status": {
     "application": {
@@ -536,6 +537,119 @@
     "signIn": {
       "title": "Sign in to Samarth for employers",
       "body": "Post jobs and manage applicants in Visakhapatnam."
+    },
+    "errors": {
+      "forbidden": "Your role in this company doesn't allow this. Ask your company owner."
+    },
+    "roles": {
+      "owner": "Company owner",
+      "hr_admin": "HR administrator",
+      "recruiter": "Recruiter",
+      "hiring_manager": "Hiring manager"
+    },
+    "suspended": {
+      "title": "This company account is suspended.",
+      "body": "Posting, payments and applicant access are paused. Your records are kept. Contact Samarth support to resolve this."
+    },
+    "denied": {
+      "title": "You don't have access to this page",
+      "body": "Your role in this company doesn't include this area. Ask your company owner if you need access."
+    },
+    "onboarding": {
+      "step": "Step 1 of 1",
+      "title": "Set up your company",
+      "body": "Tell candidates who you are. You can post and pay for jobs right after this step; verification is optional.",
+      "invitedHint": "Joining an existing company? Don't create a new one — open the invitation link from your email instead.",
+      "submit": "Save and continue"
+    },
+    "company": {
+      "title": "Company profile",
+      "profileTitle": "Company details",
+      "readOnly": "Only the company owner can change these details.",
+      "saved": "Company details saved.",
+      "sectionBusiness": "Business",
+      "name": "Company name (shown to candidates)",
+      "legalName": "Legal business name",
+      "sector": "Sector",
+      "description": "About the company",
+      "descriptionHelper": "Optional. What you do and what it's like to work with you (up to 2,000 characters).",
+      "website": "Website",
+      "sectionAddress": "Address",
+      "address": "Business address",
+      "locality": "Area",
+      "localityHelper": "Samarth is live in Visakhapatnam.",
+      "pincode": "PIN code",
+      "sectionContact": "Contact person",
+      "contactPerson": "Contact name",
+      "contactEmail": "Contact email",
+      "contactPhone": "Contact mobile",
+      "sectionRegistration": "Business registration (optional)",
+      "registrationHelper": "Helps Samarth verify your company. Not needed to post jobs.",
+      "registrationType": "Registration type",
+      "registrationTypes": {
+        "gstin": "GST registration",
+        "udyam": "Udyam (MSME)",
+        "cin": "Company (CIN)",
+        "llpin": "LLP (LLPIN)",
+        "shop_establishment": "Shop & establishment",
+        "other": "Other"
+      },
+      "registrationNumber": "Registration number",
+      "gstin": "GSTIN",
+      "yourLogin": "Your login",
+      "verified": "Verified",
+      "logo": "Company logo",
+      "logoAlt": "{name} logo",
+      "logoHelper": "PNG, JPG or WebP, up to 1 MB. Shown on your job posts.",
+      "uploadLogo": "Upload logo",
+      "logoType": "Use a PNG, JPG or WebP image.",
+      "logoSize": "This image is larger than 1 MB.",
+      "logoSaved": "Logo updated."
+    },
+    "verification": {
+      "title": "Verification",
+      "notRequired": "Verification is optional. You can post jobs and pay without it; verified companies show a Verified employer badge.",
+      "noteLabel": "Note for the Samarth team",
+      "noteHelper": "Optional. Anything that helps us confirm your business.",
+      "submit": "Request verification",
+      "submitted": "Thanks — your verification request was sent. We'll update the status here.",
+      "history": "History",
+      "state": {
+        "unverified": "Not submitted",
+        "pending": "Submitted",
+        "under_review": "Under review",
+        "info_requested": "More information needed",
+        "verified": "Verified",
+        "rejected": "Rejected",
+        "suspended": "Suspended"
+      },
+      "explain": {
+        "unverified": "You haven't asked Samarth to verify this company yet.",
+        "pending": "Your request is waiting for the Samarth team.",
+        "under_review": "The Samarth team is reviewing your company.",
+        "info_requested": "The Samarth team needs more information. Check the note in the history, update your details and request verification again.",
+        "verified": "Samarth has verified this company. Candidates see a Verified employer badge.",
+        "rejected": "Verification was not approved. See the note in the history; you can update your details and ask again.",
+        "suspended": "This company is suspended. Contact Samarth support."
+      },
+      "errors": {
+        "forbidden": "Only the company owner can request verification.",
+        "note_too_long": "Shorten the note to 1,000 characters.",
+        "mobile_not_verified": "Verify your mobile number first.",
+        "invalid_state": "Verification is already in progress or complete.",
+        "unknown": "Something went wrong. Please try again."
+      }
+    },
+    "mobile": {
+      "title": "Verify your mobile number",
+      "body": "We'll send a 6-digit code by SMS. A verified mobile is needed to request company verification.",
+      "helper": "10 digits, without 0 or +91.",
+      "sent": "We sent a 6-digit code by SMS.",
+      "verifiedAs": "Verified: {mobile}",
+      "changeHint": "To change it, enter a new number and confirm the new code.",
+      "verifiedBanner": "Your mobile number is verified.",
+      "requiredForVerification": "Verify your mobile number to request company verification.",
+      "verifyNow": "Verify mobile"
     }
   },
   "admin": {
@@ -657,6 +771,65 @@
       "resendIn": "Resend code in {seconds} s",
       "resend": "Resend OTP",
       "resent": "A new code has been sent."
+    },
+    "fields": {
+      "email": "Email address",
+      "password": "Password",
+      "fullName": "Your full name",
+      "companyEmail": "Work email",
+      "mobile": "Mobile number",
+      "newPassword": "Create a password",
+      "confirmPassword": "Confirm the password"
+    },
+    "errors": {
+      "invalidCredentials": "That email and password don't match an account. Check them and try again.",
+      "emailNotConfirmed": "Please confirm your email address first. Check your inbox for the link, or send it again.",
+      "weakPassword": "Use at least 10 characters with letters and numbers.",
+      "accountExists": "Check your email to continue.",
+      "phoneTaken": "This mobile number is already used by another Samarth account. Use a different number.",
+      "smsUnavailable": "We couldn't send an SMS to this number right now. Please try again later.",
+      "samePassword": "Choose a password you haven't used for this account before.",
+      "mfaInvalid": "That code is wrong or has expired. Enter the current code from your authenticator app.",
+      "linkExpired": "This link has expired or was already used. Request a new one.",
+      "accountUnavailable": "This account can't sign in right now. Contact Samarth support.",
+      "notEmployerAccount": "This account can't use the employer portal. Sign in with your employer email.",
+      "passwordMismatch": "The passwords don't match."
+    },
+    "register": {
+      "title": "Create your employer account",
+      "body": "Post jobs and hire in Visakhapatnam. Registration is free; you pay only when you publish a job.",
+      "prompt": "New to Samarth?",
+      "link": "Create an employer account",
+      "haveAccount": "Already have an account?",
+      "emailHelper": "We'll send a confirmation link to this address.",
+      "mobileHelper": "10 digits. You can verify it with an OTP after signing in.",
+      "passwordHelper": "At least 10 characters, with letters and numbers.",
+      "acceptPrefix": "I agree to the",
+      "terms": "employer terms",
+      "and": "and the",
+      "privacy": "privacy notice",
+      "submit": "Create account"
+    },
+    "checkEmail": {
+      "title": "Check your email",
+      "body": "If this address can be used, we've sent a link to confirm it. Open the link to finish creating your account.",
+      "backToSignIn": "Back to sign in",
+      "resendPrompt": "Didn't get the email? Check spam, or send it again.",
+      "resend": "Send the link again",
+      "resent": "If the address needs confirming, a new link is on its way."
+    },
+    "forgot": {
+      "link": "Forgot your password?",
+      "title": "Reset your password",
+      "body": "Enter your email address. If it has an account, we'll send a link to choose a new password.",
+      "submit": "Send reset link",
+      "sent": "If this email has an account, a reset link is on its way. It expires in one hour."
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "body": "Use at least 10 characters with letters and numbers.",
+      "submit": "Save new password",
+      "done": "Your password has been changed."
     }
   },
   "forms": {
@@ -666,7 +839,10 @@
     "close": "Close",
     "done": "Done",
     "chosenOfMax": "{count} of {max} chosen",
-    "stepOf": "Step {current} of {total}"
+    "stepOf": "Step {current} of {total}",
+    "fixErrors": "Some details need attention. Check the highlighted fields.",
+    "choose": "Choose…",
+    "none": "None"
   },
   "onboarding": {
     "personal": {
