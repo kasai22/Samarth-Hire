@@ -585,6 +585,16 @@ describe('function privileges', () => {
         'employer_job_revisions(uuid)',
         'withdraw_job_revision(uuid)',
         'admin_update_package(uuid,jsonb,text)',
+        // E6 applicant tracking; each checks the caller's applicant scope and company permission.
+        'employer_applicants(jsonb)',
+        'employer_application(uuid)',
+        'employer_interviews(text,integer)',
+        'employer_set_application_status(uuid,text,text)',
+        'add_application_note(uuid,text)',
+        'schedule_interview(uuid,jsonb)',
+        'reschedule_interview(uuid,jsonb)',
+        'cancel_interview(uuid,text)',
+        'employer_cv_access(uuid)',
         // Candidate RPCs (employee S1); each checks the caller inside.
         'activate_cv(uuid)',
         'admin_mark_payout_paid(uuid,text)',

@@ -213,6 +213,14 @@ export default async function JobPage({
           </div>
         </section>
       ) : null}
+      {job.status !== 'draft' && stats.applications > 0 ? (
+        <p className="portal-gap">
+          <Link href={`/applicants?job=${job.id}`} className="sm-btn sm-btn--secondary sm-btn--sm">
+            <Icon name="users" />
+            {t('employer.applicants.viewForJob')}
+          </Link>
+        </p>
+      ) : null}
 
       <div className="portal-grid-2">
         <section className="shell-card portal-pad" aria-labelledby="details-title">

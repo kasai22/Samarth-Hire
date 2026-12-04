@@ -39,6 +39,8 @@ import {
   USER_ROLES,
   VERIFICATION_STATES,
   isStandardApplicationTransition,
+  INTERVIEW_KINDS,
+  INTERVIEW_STATUSES,
 } from '@samarth/shared';
 import { bootDatabase } from '../src/harness';
 
@@ -89,6 +91,24 @@ describe('enum parity (packages/shared ↔ Postgres)', () => {
       expect(await enumValues(sqlName)).toEqual([...tsValues]);
     });
   }
+});
+
+describe('check-constraint parity (D-85 interviews)', () => {
+  /** The quoted values of a column's `in (...)` check constraint. */
+  async function checkValues(table: string, constraintCol: string): Promise<string[]> {
+    const r = await db.query<{ d: string }>(
+      `select pg_get_constraintdef(c.oid) d from pg_constraint c
+       join pg_class t on t.oid = c.conrelid join pg_namespace n on n.oid = t.relnamespace
+       where n.nspname = 'public' and t.relname = $1 and c.contype = 'c'`,
+      [table],
+    );
+    const def = r.rows.map((x) => x.d).find((d) => d.startsWith(`CHECK ((${constraintCol} = ANY`))!;
+    return [...def.matchAll(/'([a-z_]+)'::text/g)].map((m) => m[1]!);
+  }
+  it('interview kinds and statuses', async () => {
+    expect(await checkValues('interviews', 'kind')).toEqual([...INTERVIEW_KINDS]);
+    expect(await checkValues('interviews', 'status')).toEqual([...INTERVIEW_STATUSES]);
+  });
 });
 
 describe('state machine parity', () => {

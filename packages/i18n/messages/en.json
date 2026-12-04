@@ -530,12 +530,15 @@
       "support": "Help & support",
       "soon": "Soon",
       "team": "Team",
-      "activity": "Activity"
+      "activity": "Activity",
+      "interviews": "Interviews"
     },
     "dashboard": {
       "title": "Dashboard",
       "emptyTitle": "Post your first job",
-      "emptyBody": "Reach local candidates in Visakhapatnam. You can save a draft and pay when you're ready."
+      "emptyBody": "Reach local candidates in Visakhapatnam. You can save a draft and pay when you're ready.",
+      "upcomingInterviews": "Upcoming interviews",
+      "allInterviews": "All interviews"
     },
     "candidateDatabase": {
       "title": "Candidate database",
@@ -1027,6 +1030,196 @@
           "superseded": "Replaced",
           "applied": "Applied"
         }
+      }
+    },
+    "applicants": {
+      "title": "Applicants",
+      "intro": "People who applied to your jobs. You see the profile each candidate agreed to share when applying, and only for jobs your role covers.",
+      "filterByStatus": "Filter applicants by status",
+      "tabs": {
+        "all": "All"
+      },
+      "filters": {
+        "job": "Job",
+        "anyJob": "All jobs",
+        "any": "Any",
+        "education": "Education",
+        "experience": "Experience",
+        "skill": "Skill",
+        "from": "Applied from",
+        "to": "Applied to",
+        "name": "Candidate name",
+        "apply": "Apply filters",
+        "clear": "Clear filters"
+      },
+      "emptyTitle": "No applicants yet",
+      "emptyBody": "When candidates apply to your live jobs, they appear here.",
+      "emptyFiltered": "No applicants match these filters",
+      "emptyFilteredBody": "Try removing a filter or choosing another job.",
+      "col": {
+        "candidate": "Candidate",
+        "job": "Job",
+        "applied": "Applied",
+        "education": "Education",
+        "experience": "Experience",
+        "skills": "Skills",
+        "status": "Status",
+        "cv": "CV"
+      },
+      "unnamed": "Candidate",
+      "new": "New",
+      "years": "{count} years",
+      "cvYes": "Attached",
+      "cvNo": "No CV",
+      "backToList": "Back to applicants for this job",
+      "backToAll": "Back to applicants",
+      "viewForJob": "View applicants",
+      "consent": "{name} applied to {job} on {date} and agreed to share this profile with your company. You can see it only because of this application.",
+      "consentVersion": "(Sharing notice {version}.)",
+      "applicationTitle": "Application",
+      "lastChange": "Last status change",
+      "otherApplications": "Other applications to your jobs",
+      "teamMember": "A team member",
+      "statusChanged": "Status updated. The candidate has been notified.",
+      "statusCorrected": "Status corrected. The correction and your note are in the history.",
+      "profile": {
+        "title": "Candidate profile",
+        "mobile": "Mobile",
+        "verified": "verified",
+        "location": "Location",
+        "education": "Education",
+        "experience": "Experience",
+        "previousJob": "Previous job",
+        "skills": "Skills",
+        "preferencesTitle": "Job preferences",
+        "preferredRole": "Preferred role",
+        "preferredCategories": "Preferred job types",
+        "employmentTypes": "Employment type",
+        "shifts": "Shifts",
+        "availability": "Availability",
+        "from": "from {date}",
+        "expectedPay": "Expected pay",
+        "payNotShared": "Not shared"
+      },
+      "cv": {
+        "title": "CV",
+        "none": "The candidate did not attach a CV.",
+        "download": "Download CV",
+        "logged": "Each download is recorded. The link works for one minute only."
+      },
+      "cvNotice": {
+        "no_cv": "This application has no CV.",
+        "cv_unavailable": "This CV is not available right now.",
+        "rate_limited": "You have reached today’s CV download limit. Try again tomorrow.",
+        "not_found": "You cannot open this CV.",
+        "error": "The CV could not be opened. Please try again."
+      },
+      "status": {
+        "title": "Recruitment status",
+        "moveTo": "Move to",
+        "choose": "Choose a status",
+        "next": "Next steps",
+        "corrections": "Corrections",
+        "note": "Note (internal)",
+        "noteHelp": "Optional. Shown in the history, never to the candidate.",
+        "noteHelpCorrection": "Required for a correction (at least 5 characters). Corrections are possible for {days} days after the last change.",
+        "save": "Update status",
+        "final": "This is a final status.",
+        "interviewHint": "To move to Interview scheduled, schedule an interview below.",
+        "readOnly": "Your role can view this applicant but cannot change the status."
+      },
+      "notes": {
+        "title": "Internal notes",
+        "private": "Only your company team can read these notes. The candidate never sees them.",
+        "label": "Add a note",
+        "helper": "Up to 2,000 characters.",
+        "add": "Add note",
+        "added": "Note added.",
+        "none": "No notes yet."
+      },
+      "history": {
+        "title": "Status history",
+        "applied": "Applied",
+        "moved": "{from} → {to}",
+        "correction": "Correction",
+        "byCandidate": "Candidate",
+        "bySamarth": "Samarth"
+      },
+      "errors": {
+        "notFound": "This applicant could not be found, or your role does not cover this job.",
+        "invalidStatus": "Choose a valid status.",
+        "unchanged": "The applicant already has this status.",
+        "useSchedule": "Schedule an interview to move the applicant to Interview scheduled.",
+        "correctionForbidden": "Only the company owner or an HR Admin can correct a status.",
+        "noteRequired": "Add a note of at least 5 characters to explain the correction.",
+        "correctionWindow": "This status can no longer be corrected: the correction period has ended.",
+        "applicationClosed": "This application has a final status, so interviews cannot be scheduled.",
+        "interviewExists": "An interview is already scheduled. Reschedule or cancel it instead.",
+        "interviewNotActive": "This interview is no longer upcoming.",
+        "noCv": "This application has no CV.",
+        "cvUnavailable": "This CV is not available right now."
+      }
+    },
+    "interviews": {
+      "title": "Interviews",
+      "none": "No interviews yet.",
+      "schedule": "Schedule interview",
+      "scheduleBody": "The candidate is notified with the time, place and instructions. Internal notes are never shared.",
+      "reschedule": "Reschedule",
+      "cancel": "Cancel interview",
+      "cancelBody": "The candidate is told there is an update. Your reason stays internal.",
+      "scheduled": "Interview scheduled. The candidate has been notified.",
+      "rescheduled": "Interview rescheduled. The candidate has been notified.",
+      "cancelled": "Interview cancelled. The candidate has been notified.",
+      "minutes": "{count} min",
+      "internalNote": "Internal note",
+      "cancelledBecause": "Cancelled: {reason}",
+      "closedWithApplication": "the application status changed",
+      "kind": {
+        "in_person": "In person",
+        "phone": "Phone call",
+        "video": "Video call"
+      },
+      "status": {
+        "scheduled": "Scheduled",
+        "rescheduled": "Rescheduled",
+        "cancelled": "Cancelled",
+        "completed": "Completed"
+      },
+      "tabs": {
+        "upcoming": "Upcoming",
+        "past": "Past and cancelled"
+      },
+      "emptyUpcoming": "No upcoming interviews",
+      "emptyPast": "No past interviews",
+      "emptyBody": "Schedule interviews from an applicant’s page.",
+      "col": {
+        "when": "When",
+        "candidate": "Candidate",
+        "job": "Job",
+        "type": "Type and place",
+        "status": "Status"
+      },
+      "fields": {
+        "kind": "Interview type",
+        "startsAt": "Date and time",
+        "startsAtHelp": "India time (IST).",
+        "duration": "Duration (minutes)",
+        "location": "Location or how to join",
+        "locationHelp": "Address for in-person interviews; phone number or meeting link otherwise. Shown to the candidate.",
+        "instructions": "Instructions for the candidate",
+        "instructionsHelp": "Shown to the candidate. For example: documents to bring, whom to ask for.",
+        "notes": "Internal notes",
+        "notesHelp": "For your team only.",
+        "cancelReason": "Reason for cancelling",
+        "cancelReasonHelp": "Internal. Not shown to the candidate."
+      },
+      "errors": {
+        "past": "Choose a time in the future.",
+        "tooFar": "Choose a time within the next 180 days.",
+        "duration": "Enter a duration between 10 and 480 minutes.",
+        "locationRequired": "Enter the address for an in-person interview.",
+        "reasonRequired": "Give a reason (at least 3 characters)."
       }
     }
   },

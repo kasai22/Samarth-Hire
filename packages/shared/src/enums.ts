@@ -53,6 +53,12 @@ export const APPLICATION_STATUSES = [
 ] as const;
 export type ApplicationStatus = (typeof APPLICATION_STATUSES)[number];
 
+/** Interview types and statuses (D-85). Mirror the `interviews` check constraints (parity-tested). */
+export const INTERVIEW_KINDS = ['in_person', 'phone', 'video'] as const;
+export type InterviewKind = (typeof INTERVIEW_KINDS)[number];
+export const INTERVIEW_STATUSES = ['scheduled', 'rescheduled', 'cancelled', 'completed'] as const;
+export type InterviewStatus = (typeof INTERVIEW_STATUSES)[number];
+
 export const ORDER_STATUSES = [
   'created',
   'pending',
