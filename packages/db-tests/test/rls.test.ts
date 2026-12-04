@@ -542,6 +542,8 @@ describe('function privileges', () => {
         'my_profile_status()',
         'my_rewards()',
         'record_referral_share()',
+        'register_push_token(text,text)',
+        'unregister_push_token(text)',
         'request_payout(text)',
         'my_saved_jobs()',
         'report_job(uuid,text,text)',

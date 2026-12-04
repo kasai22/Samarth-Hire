@@ -13,7 +13,15 @@ import { useTheme } from '@/providers/AppProviders';
 import { Icon, Text } from '@/ui/primitives';
 
 /** brand = nav-surface with the Samarth wordmark (Home); standard = surface + title. */
-export function AppBar({ variant, title }: { variant: 'brand' | 'standard'; title: string }) {
+export function AppBar({
+  variant,
+  title,
+  action,
+}: {
+  variant: 'brand' | 'standard';
+  title: string;
+  action?: ReactNode;
+}) {
   const { name, color, size, space } = useTheme();
   const insets = useSafeAreaInsets();
   const brand = variant === 'brand';
@@ -41,9 +49,11 @@ export function AppBar({ variant, title }: { variant: 'brand' | 'standard'; titl
           accessibilityRole="header"
           numberOfLines={1}
           weight={brand ? 700 : undefined}
+          style={{ flexShrink: 1 }}
         >
           {title}
         </Text>
+        {action ? <View style={{ marginLeft: 'auto' }}>{action}</View> : null}
       </View>
     </View>
   );

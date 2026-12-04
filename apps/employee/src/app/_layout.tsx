@@ -10,6 +10,7 @@ import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 
+import { usePushLifecycle } from '@/features/notifications/hooks';
 import { DataProviders, useSession, type Gate } from '@/lib/session';
 import { AppProviders, useTheme } from '@/providers/AppProviders';
 import { BrandSplash } from '@/ui/chrome';
@@ -86,6 +87,7 @@ function RootStack() {
   if (live.kind !== 'loading' && gateKey(live) !== gateKey(gate)) setGate(live);
   if (live.kind === 'error' && gate.kind === 'error' && live.retry !== gate.retry) setGate(live);
   useGateTransitions(gate);
+  usePushLifecycle(gate.kind === 'ready');
 
   useEffect(() => {
     if (gate.kind !== 'loading') SplashScreen.hide();

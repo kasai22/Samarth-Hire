@@ -289,7 +289,8 @@
       "privacy": "Privacy",
       "help": "Help",
       "deleteAccount": "Delete account",
-      "rewards": "Samarth Rewards"
+      "rewards": "Samarth Rewards",
+      "notifications": "Notifications"
     },
     "privacy": {
       "title": "Privacy",
@@ -464,6 +465,48 @@
         "sentBody": "Your payout request of {amount} has been sent.",
         "manual": "Our team reviews every payout and pays it to your UPI ID. It shows as Paid only after the payment is confirmed."
       }
+    },
+    "notifications": {
+      "title": "Notifications",
+      "open": "Notifications",
+      "unreadCount": "{count, plural, =0 {No unread notifications} one {# unread notification} other {# unread notifications}}",
+      "markAllRead": "Mark all as read",
+      "today": "Today",
+      "earlier": "Earlier",
+      "unread": "Unread",
+      "emptyTitle": "No notifications yet",
+      "emptyBody": "Updates on your applications, new jobs and rewards will appear here.",
+      "settings": "Notification settings",
+      "settingsTitle": "Notifications",
+      "pushTitle": "Phone notifications",
+      "pushOff": "Notifications are turned off for Samarth on this phone. Turn them on to hear about your applications.",
+      "pushOffAction": "Turn on notifications",
+      "pushSettingsAction": "Open phone settings",
+      "pushUnavailable": "This phone cannot receive notifications from Samarth right now. You will still see every update in the app.",
+      "permissionTitle": "Get application updates",
+      "permissionBody": "Allow notifications so you know when an employer shortlists or contacts you.",
+      "permissionAllow": "Allow notifications",
+      "permissionLater": "Not now",
+      "kinds": {
+        "application": {
+          "label": "Application updates",
+          "help": "Shortlisted, contacted, interview, selected"
+        },
+        "jobAlerts": {
+          "label": "New job alerts",
+          "help": "At most once a day, for the work you want"
+        },
+        "rewards": {
+          "label": "Samarth Rewards",
+          "help": "Friends who join, rewards and payouts"
+        },
+        "account": {
+          "label": "Account and safety",
+          "help": "Important messages about your account"
+        }
+      },
+      "kindsHelp": "Your notification list in the app always keeps every update.",
+      "saved": "Saved"
     }
   },
   "employer": {
@@ -783,5 +826,63 @@
     "invalid_upi": "Enter a valid UPI ID, like name@okaxis.",
     "payout_pending": "You already have a payout request in review.",
     "nothing_to_withdraw": "You don't have enough unlocked rewards for a payout yet."
+  },
+  "notifications": {
+    "application_submitted": {
+      "title": "Application sent",
+      "body": "Your application for {job} has been sent to the employer."
+    },
+    "application_shortlisted": {
+      "title": "You're shortlisted!",
+      "body": "The employer shortlisted you for {job}."
+    },
+    "application_contacted": {
+      "title": "The employer will contact you",
+      "body": "The employer for {job} wants to talk to you. Keep your phone nearby."
+    },
+    "application_interview_scheduled": {
+      "title": "Interview scheduled",
+      "body": "You have an interview for {job}. Tap to see the date and place."
+    },
+    "application_selected": {
+      "title": "Congratulations, you're selected!",
+      "body": "You have been selected for {job}. Tap to see the next steps."
+    },
+    "application_rejected": {
+      "title": "Application update",
+      "body": "There is an update on your application for {job}. Tap to see it."
+    },
+    "application_updated": {
+      "title": "Application update",
+      "body": "The status of your application for {job} has changed."
+    },
+    "job_alert": {
+      "title": "New jobs for you",
+      "body": "{count, plural, one {# new job matches} other {# new jobs match}} the work you want. Apply early!"
+    },
+    "referral_registered": {
+      "title": "A friend joined Samarth",
+      "body": "A friend signed up with your referral code. You earn when they complete their profile."
+    },
+    "referral_eligible": {
+      "title": "Referral counted",
+      "body": "A friend completed their profile. {amount} added to your pending rewards."
+    },
+    "reward_unlocked": {
+      "title": "Reward unlocked",
+      "body": "{amount} is unlocked. You can now request a payout."
+    },
+    "payout_approved": {
+      "title": "Payout approved",
+      "body": "Your payout of {amount} is approved. It will be paid soon."
+    },
+    "payout_rejected": {
+      "title": "Payout not approved",
+      "body": "Your payout of {amount} was not approved. The amount is back in your balance."
+    },
+    "payout_paid": {
+      "title": "Payout paid",
+      "body": "{amount} has been paid to your UPI account."
+    }
   }
 }

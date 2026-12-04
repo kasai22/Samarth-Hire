@@ -10,6 +10,7 @@ import { createContext, use, useEffect, useMemo, useRef, useState, type ReactNod
 
 import { useLocale } from '@/providers/AppProviders';
 import * as api from './api';
+import { disablePushOnThisDevice } from './push';
 
 export type Gate =
   | { kind: 'loading' }
@@ -107,6 +108,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         await queryClient.invalidateQueries({ queryKey: STATUS_KEY });
       },
       signOut: async () => {
+        await disablePushOnThisDevice(); // while the session can still call the server
         await api.signOut();
         queryClient.clear();
       },

@@ -23,7 +23,14 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     name: `${config.name ?? 'Samarth'}${v.nameSuffix}`,
     slug: config.slug ?? 'employee',
     scheme: v.scheme,
-    android: { ...config.android, package: `${config.android?.package}${v.packageSuffix}` },
+    android: {
+      ...config.android,
+      package: `${config.android?.package}${v.packageSuffix}`,
+      // FCM for push (C-8): an EAS file environment variable holding google-services.json.
+      ...(process.env.GOOGLE_SERVICES_JSON
+        ? { googleServicesFile: process.env.GOOGLE_SERVICES_JSON }
+        : {}),
+    },
     extra: { ...config.extra, appVariant: variant },
   };
 };

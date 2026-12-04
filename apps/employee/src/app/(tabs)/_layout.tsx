@@ -4,6 +4,7 @@ import { Tabs } from 'expo-router/js-tabs';
 import { View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
+import { NotificationBell } from '@/features/notifications/NotificationBell';
 import { useTheme } from '@/providers/AppProviders';
 import { AppBar, BottomNav, TAB_ITEMS } from '@/ui/chrome';
 import { Button, EmptyState } from '@/ui/primitives';
@@ -21,6 +22,7 @@ export default function TabsLayout() {
           <AppBar
             variant={route.name === 'index' ? 'brand' : 'standard'}
             title={title(route.name)}
+            action={<NotificationBell onNav={route.name === 'index'} />}
           />
         ),
         sceneStyle: { backgroundColor: color.surfaceCanvas },

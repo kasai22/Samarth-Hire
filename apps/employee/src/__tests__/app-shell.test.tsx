@@ -5,8 +5,10 @@ import { fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-li
 import { Linking, Share } from 'react-native';
 
 import * as fake from './fake-api';
+import { __resetPush, pushState } from './fake-push';
 
 jest.mock('@/lib/api', () => jest.requireActual('./fake-api'));
+jest.mock('@/lib/push', () => jest.requireActual('./fake-push'));
 jest.mock('expo-sqlite/kv-store', () => {
   const map = new Map<string, string>();
   const store = {
@@ -48,7 +50,10 @@ const press = async (name: string | RegExp) =>
   fireEvent.press(await screen.findByRole('button', { name }));
 const continueStep = () => fireEvent.press(screen.getByTestId('continue'));
 
-beforeEach(() => fake.__reset());
+beforeEach(() => {
+  fake.__reset();
+  __resetPush();
+});
 
 describe('signed out', () => {
   it('opens on Welcome, and a deep link into the marketplace is redirected there', async () => {
@@ -685,5 +690,107 @@ describe('Samarth Rewards (S7)', () => {
     await renderRouter(APP_DIR, { initialUrl: `/r/${fake.VALID_REFERRAL}` });
     const field = await screen.findByTestId('referral-code');
     expect(field.props.value).toBe(fake.VALID_REFERRAL);
+  });
+});
+
+describe('Notifications (S8)', () => {
+  beforeEach(() => {
+    fake.__reset({ signedIn: true, profile: fake.COMPLETE });
+    fake.db.notifications = fake.sampleNotifications();
+  });
+
+  it('the bell shows the unread count and opens the list grouped Today / Earlier', async () => {
+    await renderRouter(APP_DIR, { initialUrl: '/' });
+    expect(await screen.findByTestId('unread-badge')).toBeTruthy();
+    expect(screen.getByLabelText('Notifications, 2 unread notifications')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('open-notifications'));
+    expect(await screen.findByText("You're shortlisted!")).toBeTruthy();
+    expect(screen.getByText('The employer shortlisted you for Warehouse helper.')).toBeTruthy();
+    expect(screen.getByText('₹100 is unlocked. You can now request a payout.')).toBeTruthy();
+    expect(screen.getByText('3 new jobs match the work you want. Apply early!')).toBeTruthy();
+    expect(screen.getByText('Today')).toBeTruthy();
+    expect(screen.getByText('Earlier')).toBeTruthy();
+    expect(screen.getByText('2 unread notifications')).toBeTruthy();
+  });
+
+  it('tapping a notification marks it read and opens what it is about', async () => {
+    await renderRouter(APP_DIR, { initialUrl: '/notifications' });
+    await fireEvent.press(await screen.findByTestId('notification-n-reward'));
+    expect(await screen.findByText('Your referral code')).toBeTruthy();
+    expect(fake.db.calls).toContain('markNotificationsRead:n-reward');
+    expect(fake.db.notifications.find((n) => n.id === 'n-reward')!.read_at).not.toBeNull();
+  });
+
+  it('mark all as read clears the unread state', async () => {
+    await renderRouter(APP_DIR, { initialUrl: '/notifications' });
+    await fireEvent.press(await screen.findByTestId('mark-all-read'));
+    expect(await screen.findByText('No unread notifications')).toBeTruthy();
+    expect(fake.db.calls).toContain('markNotificationsRead:all');
+    expect(screen.queryByTestId('mark-all-read')).toBeNull();
+  });
+
+  it('shows an empty state when there is nothing yet', async () => {
+    fake.db.notifications = [];
+    await renderRouter(APP_DIR, { initialUrl: '/notifications' });
+    expect(await screen.findByText('No notifications yet')).toBeTruthy();
+  });
+
+  it('asks for permission in context and registers the phone', async () => {
+    await renderRouter(APP_DIR, { initialUrl: '/notifications' });
+    await fireEvent.press(await screen.findByTestId('push-allow'));
+    await waitFor(() => expect(screen.queryByTestId('push-prompt')).toBeNull());
+    expect(fake.db.calls).toContain('enablePush');
+  });
+
+  it('points to phone settings once notifications are blocked', async () => {
+    pushState.permission = 'denied';
+    await renderRouter(APP_DIR, { initialUrl: '/notifications' });
+    await fireEvent.press(await screen.findByTestId('push-open-settings'));
+    expect(fake.db.calls).toContain('openPushSettings');
+  });
+
+  it('a tapped push opens the application it is about and marks it read', async () => {
+    pushState.permission = 'granted';
+    await fake.applyToJob(fake.JOB_IDS.HELPER, 'key-1');
+    fake.db.applications[0]!.id = fake.APP_UUID;
+    await renderRouter(APP_DIR, { initialUrl: '/' });
+    await waitFor(() => expect(pushState.handlers).not.toBeNull());
+    expect(fake.db.calls).toContain('syncPushToken');
+    pushState.handlers!.onOpen({
+      notification_id: 'n-shortlisted',
+      link: `/application/${fake.APP_UUID}`,
+    });
+    expect(await screen.findByText('What you sent')).toBeTruthy();
+    expect(fake.db.calls).toContain('markNotificationsRead:n-shortlisted');
+  });
+
+  it('an unexpected link in a push opens the notification list instead', async () => {
+    await renderRouter(APP_DIR, { initialUrl: '/' });
+    await waitFor(() => expect(pushState.handlers).not.toBeNull());
+    pushState.handlers!.onOpen({ link: 'https://example.com/phish' });
+    expect(await screen.findByText('Notifications', { exact: true })).toBeTruthy();
+    expect(await screen.findByTestId('notification-n-jobs')).toBeTruthy();
+  });
+
+  it('settings: switches save each kind of push', async () => {
+    await renderRouter(APP_DIR, { initialUrl: '/profile' });
+    await fireEvent.press(await screen.findByTestId('open-notification-settings'));
+    const jobAlerts = await screen.findByTestId('pref-push_job_alerts');
+    expect(jobAlerts.props.accessibilityState).toMatchObject({ checked: true });
+    await fireEvent.press(jobAlerts);
+    await waitFor(() =>
+      expect(fake.db.calls).toContain('updateNotificationPrefs:{"push_job_alerts":false}'),
+    );
+    await waitFor(() =>
+      expect(screen.getByTestId('pref-push_job_alerts').props.accessibilityState).toMatchObject({
+        checked: false,
+      }),
+    );
+  });
+
+  it('signing out stops pushes to this phone first', async () => {
+    await renderRouter(APP_DIR, { initialUrl: '/profile' });
+    await fireEvent.press(await screen.findByTestId('sign-out'));
+    await waitFor(() => expect(fake.db.calls).toContain('disablePushOnThisDevice'));
   });
 });

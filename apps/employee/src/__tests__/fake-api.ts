@@ -67,6 +67,9 @@ export const db = {
   applications: [] as (Real.ApplicationDetail & { key: string })[],
   homeError: false,
   rewards: null as unknown as Real.Rewards,
+  notifications: [] as Real.AppNotification[],
+  prefs: null as unknown as Real.NotificationPrefs,
+  pushTokens: [] as string[],
   listeners: new Set<Listener>(),
 };
 
@@ -81,6 +84,14 @@ export function __reset(opts: { signedIn?: boolean; profile?: Partial<Real.Profi
   db.applications = [];
   db.homeError = false;
   db.rewards = sampleRewards();
+  db.notifications = [];
+  db.prefs = {
+    push_application_updates: true,
+    push_job_alerts: true,
+    push_rewards: true,
+    push_account: true,
+  };
+  db.pushTokens = [];
   db.listeners.clear();
 }
 
@@ -497,4 +508,62 @@ export async function openCv() {}
 export async function removeCv() {}
 export function track(event: string) {
   db.calls.push(`track:${event}`);
+}
+
+// ---------------- notifications ----------------
+export const APP_UUID = '7d4f9c1e-2b3a-4c5d-8e9f-0a1b2c3d4e5f';
+/** Today: an unread shortlist and an unread reward; earlier: a read job alert. */
+export function sampleNotifications(now = new Date()): Real.AppNotification[] {
+  const earlier = new Date(now.getTime() - 3 * 86400_000).toISOString();
+  return [
+    {
+      id: 'n-shortlisted',
+      type: 'application_shortlisted',
+      params: { job: 'Warehouse helper', application_id: APP_UUID },
+      link: `/application/${APP_UUID}`,
+      read_at: null,
+      created_at: now.toISOString(),
+    },
+    {
+      id: 'n-reward',
+      type: 'reward_unlocked',
+      params: { amount: 100 },
+      link: '/rewards',
+      read_at: null,
+      created_at: now.toISOString(),
+    },
+    {
+      id: 'n-jobs',
+      type: 'job_alert',
+      params: { count: 3 },
+      link: '/jobs',
+      read_at: earlier,
+      created_at: earlier,
+    },
+  ];
+}
+export async function fetchNotifications(): Promise<Real.AppNotification[]> {
+  return db.notifications;
+}
+export async function markNotificationsRead(id?: string) {
+  db.calls.push(`markNotificationsRead:${id ?? 'all'}`);
+  const now = new Date().toISOString();
+  db.notifications = db.notifications.map((n) =>
+    !n.read_at && (!id || n.id === id) ? { ...n, read_at: now } : n,
+  );
+}
+export async function fetchNotificationPrefs(): Promise<Real.NotificationPrefs> {
+  return db.prefs;
+}
+export async function updateNotificationPrefs(patch: Partial<Real.NotificationPrefs>) {
+  db.calls.push(`updateNotificationPrefs:${JSON.stringify(patch)}`);
+  db.prefs = { ...db.prefs, ...patch };
+}
+export async function registerPushToken(token: string) {
+  db.calls.push(`registerPushToken:${token}`);
+  db.pushTokens.push(token);
+}
+export async function unregisterPushToken(token: string) {
+  db.calls.push(`unregisterPushToken:${token}`);
+  db.pushTokens = db.pushTokens.filter((t) => t !== token);
 }

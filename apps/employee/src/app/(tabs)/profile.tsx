@@ -137,6 +137,12 @@ function ProfileBody({ profile, reference }: StepData) {
           testID="open-rewards"
         />
         <ListRow
+          icon="bell"
+          label={t('employee.profile.notifications')}
+          onPress={() => router.push('/notification-settings')}
+          testID="open-notification-settings"
+        />
+        <ListRow
           icon="shield-check"
           label={t('employee.profile.privacy')}
           onPress={() => router.push('/privacy')}

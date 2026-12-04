@@ -475,6 +475,95 @@ export async function requestPayout(upiId: string): Promise<{ id: string; amount
   return { id: r.id, amount: r.amount ?? 0 };
 }
 
+// ---------------- notifications (S8, supabase/migrations/*_notifications.sql) ----------------
+export type NotificationType =
+  | 'application_submitted'
+  | 'application_shortlisted'
+  | 'application_contacted'
+  | 'application_interview_scheduled'
+  | 'application_selected'
+  | 'application_rejected'
+  | 'application_updated'
+  | 'job_alert'
+  | 'referral_registered'
+  | 'referral_eligible'
+  | 'reward_unlocked'
+  | 'payout_approved'
+  | 'payout_rejected'
+  | 'payout_paid';
+
+/** One inbox entry. Params hold ids and labels only (job title, amount, count). */
+export type AppNotification = {
+  id: string;
+  type: NotificationType;
+  params: { job?: string; amount?: number; count?: number; application_id?: string };
+  link: string | null;
+  read_at: string | null;
+  created_at: string;
+};
+
+export type NotificationPrefs = {
+  push_application_updates: boolean;
+  push_job_alerts: boolean;
+  push_rewards: boolean;
+  push_account: boolean;
+};
+
+/** The newest 100 notifications (RLS: own rows only). */
+export async function fetchNotifications(): Promise<AppNotification[]> {
+  const { data, error } = await db()
+    .from('notifications')
+    .select('id, type, params, link, read_at, created_at')
+    .order('created_at', { ascending: false })
+    .limit(100);
+  if (error) raise(error);
+  return (data ?? []) as AppNotification[];
+}
+
+/** Marks one notification, or every unread one when no id is given, as read. */
+export async function markNotificationsRead(id?: string): Promise<void> {
+  let q = db()
+    .from('notifications')
+    .update({ read_at: new Date().toISOString() })
+    .is('read_at', null);
+  if (id) q = q.eq('id', id);
+  const { error } = await q;
+  if (error) raise(error);
+}
+
+export async function fetchNotificationPrefs(): Promise<NotificationPrefs> {
+  const me = await uid();
+  const { data, error } = await db()
+    .from('notification_preferences')
+    .select('push_application_updates, push_job_alerts, push_rewards, push_account')
+    .eq('user_id', me)
+    .single();
+  if (error) raise(error);
+  return data as NotificationPrefs;
+}
+
+export async function updateNotificationPrefs(patch: Partial<NotificationPrefs>): Promise<void> {
+  const me = await uid();
+  const { error } = await db().from('notification_preferences').update(patch).eq('user_id', me);
+  if (error) raise(error);
+}
+
+/** Links this phone's Expo push token to the signed-in user (a shared phone moves to them). */
+export async function registerPushToken(token: string, appVersion: string): Promise<void> {
+  const { data, error } = await db().rpc('register_push_token', {
+    p_token: token,
+    p_app_version: appVersion,
+  });
+  if (error) raise(error);
+  const r = data as { ok: boolean; error?: string };
+  if (!r.ok) throw new ApiError(r.error ?? 'unknown');
+}
+
+export async function unregisterPushToken(token: string): Promise<void> {
+  const { error } = await db().rpc('unregister_push_token', { p_token: token });
+  if (error) raise(error);
+}
+
 // ---------------- applications (S6, supabase/migrations/*_apply.sql) ----------------
 export type ApplicationStatus =
   'applied' | 'shortlisted' | 'contacted' | 'interview_scheduled' | 'selected' | 'rejected';

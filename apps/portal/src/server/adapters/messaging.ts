@@ -29,14 +29,19 @@ export interface SmsSender {
   send(msg: SmsMessage): Promise<{ id: string }>;
 }
 
+/** One rendered push to one device. Data carries ids and an in-app link only (D-56, D-75). */
 export interface PushMessage {
-  tokens: string[];
-  titleKey: string;
-  bodyKey: string;
-  data: Record<string, string>; // ids and links only (D-56)
+  to: string;
+  title: string;
+  body: string;
+  data: Record<string, string>;
 }
+/** Per-message outcome: retry for transient failures; invalidToken when the device is gone. */
+export type PushTicket =
+  { ok: true } | { ok: false; error: string; retry: boolean; invalidToken: boolean };
 export interface PushSender {
-  send(msg: PushMessage): Promise<{ accepted: number }>;
+  readonly name: 'console' | 'expo';
+  send(messages: PushMessage[]): Promise<PushTicket[]>;
 }
 
 export interface ErrorReporter {
@@ -71,15 +76,18 @@ export function consoleSmsSender(log: Logger): SmsSender {
   };
 }
 
+/** Logs pushes without delivering them. The dispatcher refuses to run with it (nothing is faked). */
 export function consolePushSender(log: Logger): PushSender {
   return {
-    async send(msg) {
-      log.info('push.send (console)', {
-        titleKey: msg.titleKey,
-        count: msg.tokens.length,
-        data: msg.data,
-      });
-      return { accepted: msg.tokens.length };
+    name: 'console',
+    async send(messages) {
+      for (const m of messages) log.info('push.send (console)', { data: m.data });
+      return messages.map(() => ({
+        ok: false,
+        error: 'console_provider',
+        retry: true,
+        invalidToken: false,
+      }));
     },
   };
 }

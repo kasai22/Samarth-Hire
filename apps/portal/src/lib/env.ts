@@ -78,7 +78,11 @@ export const serverSchema = z
     RAZORPAY_WEBHOOK_SECRET: optionalSecret,
     EMAIL_PROVIDER: z.enum(['console']).default('console'),
     SMS_PROVIDER: z.enum(['console']).default('console'),
-    PUSH_PROVIDER: z.enum(['console']).default('console'),
+    // Push: 'expo' sends through the Expo Push API (FCM credentials live in the EAS project, C-8).
+    PUSH_PROVIDER: z.enum(['console', 'expo']).default('console'),
+    EXPO_ACCESS_TOKEN: optionalSecret,
+    // Bearer secret for /api/v1/internal/run-jobs (the scheduler). Unset = the endpoint is off.
+    CRON_SECRET: z.string().min(32, 'CRON_SECRET must be at least 32 characters').optional(),
     ANALYTICS_PROVIDER: z.enum(['console', 'none']).default('console'),
     ERROR_REPORTER: z.enum(['console']).default('console'),
     LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info'),

@@ -15,6 +15,7 @@ import {
   type SmsSender,
 } from './messaging';
 import { FakePaymentProvider, RazorpayTestProvider, type PaymentProvider } from './payments';
+import { expoPushSender } from './expo-push';
 
 export interface Adapters {
   payments: PaymentProvider;
@@ -38,7 +39,10 @@ export function buildAdapters(env: ServerEnv, log: Logger = rootLogger): Adapter
     payments,
     email: consoleEmailSender(log.child({ adapter: 'email' })),
     sms: consoleSmsSender(log.child({ adapter: 'sms' })),
-    push: consolePushSender(log.child({ adapter: 'push' })),
+    push:
+      env.PUSH_PROVIDER === 'expo'
+        ? expoPushSender({ accessToken: env.EXPO_ACCESS_TOKEN })
+        : consolePushSender(log.child({ adapter: 'push' })),
     analytics:
       env.ANALYTICS_PROVIDER === 'none'
         ? noopAnalytics

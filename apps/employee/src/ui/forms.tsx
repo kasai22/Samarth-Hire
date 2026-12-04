@@ -1,12 +1,13 @@
 // Design-system form controls for Android, re-implemented from the DS specs (never restyled):
 // TextField, ChoiceGroup (Radio ChoiceCard), ChipGroup (FilterChip, multi-select), Checkbox,
-// SelectField + searchable BottomSheet list, Stepper, ProgressBar and OtpInput.
+// SelectField + searchable BottomSheet list, Stepper, ProgressBar, OtpInput and SwitchRow.
 // Specs: "Design System/components/<Name>/README.md".
 import { useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import {
   FlatList,
   Modal,
   Pressable,
+  Switch,
   TextInput,
   View,
   type KeyboardTypeOptions,
@@ -831,5 +832,62 @@ export function Section({
       </View>
       {children}
     </View>
+  );
+}
+
+/** DS Switch row: label and helper on the left, switch on the right; the whole row toggles. */
+export function SwitchRow({
+  label,
+  help,
+  value,
+  onChange,
+  disabled,
+  testID,
+}: {
+  label: string;
+  help?: string;
+  value: boolean;
+  onChange: (next: boolean) => void;
+  disabled?: boolean;
+  testID?: string;
+}) {
+  const { color, space, size } = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="switch"
+      accessibilityLabel={label}
+      accessibilityHint={help}
+      accessibilityState={{ checked: value, disabled: !!disabled }}
+      disabled={disabled}
+      onPress={() => onChange(!value)}
+      testID={testID}
+      style={{
+        minHeight: size.touchMin + 8,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: space[3],
+        paddingVertical: space[2],
+      }}
+    >
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text variant="body" weight={500}>
+          {label}
+        </Text>
+        {help ? (
+          <Text variant="bodySm" tone="inkMuted">
+            {help}
+          </Text>
+        ) : null}
+      </View>
+      <Switch
+        value={value}
+        onValueChange={onChange}
+        disabled={disabled}
+        importantForAccessibility="no-hide-descendants"
+        accessibilityElementsHidden
+        trackColor={{ false: color.borderStrong, true: color.brandGreen }}
+        thumbColor={color.surface}
+      />
+    </Pressable>
   );
 }

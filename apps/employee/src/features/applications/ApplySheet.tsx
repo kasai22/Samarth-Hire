@@ -9,6 +9,7 @@ import { useTranslations } from 'use-intl';
 import * as api from '@/lib/api';
 import { timestampToDisplayDate } from '@/lib/format';
 import { useErrorMessage, useProfile } from '@/features/onboarding/hooks';
+import { PushPrompt } from '@/features/notifications/PushPrompt';
 import { useTheme } from '@/providers/AppProviders';
 import { Sheet } from '@/ui/chrome';
 import { Banner, Button, Icon, Text } from '@/ui/primitives';
@@ -116,11 +117,14 @@ export function ApplySheet({ job, onClose }: { job: Job; onClose: () => void }) 
             })}
           />
         ) : (
-          <Outcome
-            icon="check"
-            title={t('sentTitle')}
-            body={t('sentBody', { company: job.company_name })}
-          />
+          <>
+            <Outcome
+              icon="check"
+              title={t('sentTitle')}
+              body={t('sentBody', { company: job.company_name })}
+            />
+            <PushPrompt compact />
+          </>
         )
       ) : closed ? (
         <Banner tone="warning" icon="alert-triangle" title={message(apply.error)} />
