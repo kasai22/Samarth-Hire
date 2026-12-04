@@ -558,6 +558,11 @@ describe('function privileges', () => {
         'set_job_assignees(uuid,uuid[])',
         'company_team()',
         'company_activity(integer)',
+        'admin_me()',
+        'admin_users_list()',
+        'admin_authorize_invite(text,text,text)',
+        'admin_set_admin_role(uuid,text,text)',
+        'admin_set_admin_active(uuid,boolean,text)',
         // Candidate RPCs (employee S1); each checks the caller inside.
         'activate_cv(uuid)',
         'admin_mark_payout_paid(uuid,text)',

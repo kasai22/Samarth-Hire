@@ -867,7 +867,82 @@
       "title": "Samarth admin",
       "body": "For invited Samarth staff only. All activity is recorded."
     },
-    "brandSuffix": "admin"
+    "brandSuffix": "admin",
+    "roles": {
+      "super_admin": "Super Admin",
+      "operations": "Operations",
+      "finance": "Finance",
+      "support": "Support",
+      "analyst": "Analyst (legacy)"
+    },
+    "reason": "Reason",
+    "reasonHelper": "Recorded in the audit log.",
+    "reasonRequired": "Enter a reason (at least 3 characters).",
+    "errors": {
+      "forbidden": "Your admin role doesn't allow this.",
+      "loadTitle": "We couldn't load this page",
+      "loadBody": "Please refresh the page. If this keeps happening, check the server logs."
+    },
+    "auth": {
+      "notAdmin": "This account can't use the admin console.",
+      "deactivated": "Your admin access has been switched off. Contact a Super Admin."
+    },
+    "mfa": {
+      "enrollTitle": "Set up two-step verification",
+      "enrollBody": "Admin accounts need an authenticator app. You'll enter a code from it every time you sign in.",
+      "challengeTitle": "Enter your verification code",
+      "challengeBody": "Open your authenticator app and enter the 6-digit code for Samarth admin.",
+      "step1": "Install an authenticator app (for example Google Authenticator or Microsoft Authenticator).",
+      "step2": "Scan the QR code we show you, or type the setup key.",
+      "step3": "Enter the 6-digit code from the app to finish.",
+      "start": "Show QR code",
+      "qrAlt": "QR code to add Samarth admin to your authenticator app",
+      "manual": "Can't scan? Enter this setup key:",
+      "codeLabel": "6-digit code",
+      "codeHelper": "The code changes every 30 seconds.",
+      "codeFormat": "Enter the 6 digits from your authenticator app.",
+      "confirm": "Confirm and continue",
+      "verify": "Verify"
+    },
+    "admins": {
+      "title": "Admin users",
+      "intro": "Admins sign in on this host only, with a password and an authenticator code every time. Every change here is recorded with your reason.",
+      "list": "Admins",
+      "you": "you",
+      "col": {
+        "name": "Name",
+        "role": "Role",
+        "security": "Two-step verification",
+        "lastSignIn": "Last sign-in",
+        "actions": "Actions"
+      },
+      "active": "Active",
+      "inactive": "Deactivated",
+      "mfaOn": "Set up",
+      "mfaPending": "Not set up yet",
+      "never": "Never",
+      "changeRole": "Change role",
+      "saveRole": "Save role",
+      "deactivate": "Deactivate",
+      "reactivate": "Reactivate",
+      "inviteTitle": "Add an admin",
+      "inviteBody": "They get an email to set a password, then set up their authenticator app on first sign-in.",
+      "fullName": "Full name",
+      "email": "Work email",
+      "role": "Role",
+      "invite": "Create admin and send email",
+      "invited": "Admin created. They've been emailed a link to set their password.",
+      "createdNoEmail": "Admin created, but the password email couldn't be sent. Ask them to use “Forgot your password?” on the admin sign-in page.",
+      "roleChanged": "Role updated.",
+      "deactivated": "Admin deactivated and signed out.",
+      "reactivated": "Admin reactivated.",
+      "errors": {
+        "exists": "An account with this email already exists. Use a different email.",
+        "self": "You can't change your own role or access.",
+        "notFound": "We couldn't find that admin. Refresh the page.",
+        "lastSuperAdmin": "At least one active Super Admin is required."
+      }
+    }
   },
   "shell": {
     "comingInSlice": "This screen is part of an upcoming build step.",

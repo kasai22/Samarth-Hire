@@ -1,4 +1,4 @@
-import { requireAdmin } from '@/server/auth';
+import { getAdminContext } from '@/server/admin';
 import { getTranslator } from '@/i18n/server';
 import { adminNavFor } from '@/lib/nav';
 import { SideNav, type NavEntry } from '@/ui/SideNav';
@@ -7,9 +7,10 @@ import { SignOutButton } from '@/ui/SignOutButton';
 // Admin console: active admin + MFA (aal2) session, admin host only (proxy). Navigation shows only
 // what the admin's role permits; each page re-checks, and RLS enforces it again in the database.
 export default async function AdminConsoleLayout({ children }: { children: React.ReactNode }) {
-  const admin = await requireAdmin();
+  // Live role and active flag from the database (a deactivated admin is signed out here).
+  const admin = await getAdminContext();
   const t = await getTranslator();
-  const items = adminNavFor(admin.adminRole);
+  const items = adminNavFor(admin.role);
   const entries: NavEntry[] = [];
   for (const group of ['operate', 'configure'] as const) {
     const inGroup = items.filter((i) => i.group === group);

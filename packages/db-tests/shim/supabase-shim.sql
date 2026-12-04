@@ -43,6 +43,17 @@ create table auth.sessions (
   created_at timestamptz not null default now()
 );
 
+-- GoTrue MFA factors (enum columns as text here): read by admin_users_list() for MFA status.
+create table auth.mfa_factors (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users (id) on delete cascade,
+  friendly_name text,
+  factor_type text not null default 'totp',
+  status text not null default 'unverified',
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
 -- Same definitions Supabase ships.
 create function auth.uid() returns uuid language sql stable as $$
   select coalesce(

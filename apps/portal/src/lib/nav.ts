@@ -66,7 +66,6 @@ export const ADMIN_SECTIONS = [
   'taxonomy',
   'packages',
   'content',
-  'admins',
   'audit',
   'data-requests',
 ] as const;
