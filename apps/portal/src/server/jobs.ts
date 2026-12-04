@@ -1,5 +1,6 @@
 import 'server-only';
 import type { CompanyRole, JobStatus } from '@samarth/shared';
+import type { JobRevisions } from '@/lib/job-revisions';
 import { logger } from './logger';
 import { userClient } from './supabase';
 
@@ -111,4 +112,19 @@ export async function getEmployerJob(id: string): Promise<EmployerJobDetail | nu
     return null;
   }
   return (data as EmployerJobDetail | null) ?? null;
+}
+
+const JOB_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Open revision and edit history of a job (D-98); null when the job is not visible. */
+export async function getJobRevisions(jobId: string): Promise<JobRevisions | null> {
+  if (!JOB_UUID.test(jobId)) return null;
+  const supabase = await userClient();
+  if (!supabase) return null;
+  const { data, error } = await supabase.rpc('employer_job_revisions', { p_job: jobId });
+  if (error) {
+    logger.error('jobs.revisions_failed', { code: error.code });
+    return null;
+  }
+  return (data as JobRevisions | null) ?? null;
 }

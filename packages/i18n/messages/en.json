@@ -51,7 +51,9 @@
     "categorySector": "Choose a category that belongs to the selected sector.",
     "confirmRequired": "Please confirm to continue.",
     "lockedAfterApplications": "This can't be changed after people have applied.",
-    "deadlineExtendOnly": "You can only move the deadline later for a live job."
+    "deadlineExtendOnly": "You can only move the deadline later for a live job.",
+    "notMinorCorrection": "This is more than a spelling, punctuation or formatting fix. Untick “minor correction” to send it for review.",
+    "deadlineFeaturedActive": "This job is featured. Keep the deadline until the featured period ends."
   },
   "status": {
     "application": {
@@ -896,7 +898,10 @@
         "expired": "This job's listing period has ended, so it can't be resumed.",
         "hasOrders": "This draft has a payment record, so it can't be deleted.",
         "locked": "Some fields can't be changed because people have already applied.",
-        "assignees": "Only recruiters and hiring managers of this company can be added."
+        "assignees": "Only recruiters and hiring managers of this company can be added.",
+        "notMinor": "Some changes are more than a minor correction. Untick “minor correction” to send them for review.",
+        "underReview": "This job is paused while an address change is reviewed. It goes live again once the change is approved, rejected or withdrawn.",
+        "noRevision": "There is no change waiting for review."
       },
       "publishTitle": "Ready to publish?",
       "publishMissing": "Complete these before publishing:",
@@ -975,7 +980,54 @@
         "lockedHelper": "Can't be changed after people have applied.",
         "lockedBanner": "People have applied to this job, so the title, category, pay, area, employment type and shifts can't be changed. Close it and post a new job if these need to change."
       },
-      "repostHint": "This job can't be reopened. To advertise it again, use Duplicate: you get a new draft to check and publish with a new post or a credit. This job and its applications stay as they are."
+      "repostHint": "This job can't be reopened. To advertise it again, use Duplicate: you get a new draft to check and publish with a new post or a credit. This job and its applications stay as they are.",
+      "review": {
+        "formTitle": "How changes to a live job are handled",
+        "formIntro": "Candidates keep seeing the approved job until a reviewed change is approved.",
+        "ruleImmediate": "Vacancies, the application deadline, and spelling, punctuation or formatting fixes you mark as minor go live at once.",
+        "ruleReview": "Changes to the meaning of the description, responsibilities, qualifications, pay, conditions, contact details or skills are reviewed first.",
+        "ruleAddress": "A change to the address takes the listing offline until it is approved.",
+        "minorLabel": "These are minor corrections only",
+        "minorHelper": "Tick this only for spelling, punctuation, grammar or formatting fixes that do not change the meaning. We keep the old and new text.",
+        "submitted": "Your changes were sent for review. Candidates see the approved version until then.",
+        "submittedPaused": "Your changes were sent for review. The address changed, so the listing is offline until the change is approved.",
+        "unchanged": "Nothing changed, so nothing was saved.",
+        "withdrawn": "Your change was withdrawn. The approved version stays live.",
+        "editingProposal": "You are editing the change waiting for review. Saving replaces it.",
+        "openTitle": "Change waiting for review",
+        "openBody": "Candidates see the approved version until this change is approved.",
+        "pausedBody": "The listing is offline until the address change is approved.",
+        "clarificationTitle": "The reviewer asked:",
+        "clarificationHelp": "Edit the job to answer, or withdraw the change.",
+        "submittedBy": "Sent by {name} on {at}",
+        "withdraw": "Withdraw change",
+        "withdrawConfirm": "Withdraw this change? The approved version stays live.",
+        "rejectedTitle": "Your last change was not approved.",
+        "rejectedBody": "Reason: {reason}. The approved version is still live.",
+        "historyTitle": "Change history",
+        "yes": "Yes",
+        "no": "No",
+        "col": {
+          "field": "Field",
+          "live": "Live now",
+          "proposed": "Proposed",
+          "kind": "Kind",
+          "fields": "Fields"
+        },
+        "kind": {
+          "minor": "Minor correction",
+          "material": "Reviewed change"
+        },
+        "status": {
+          "pending": "Waiting for review",
+          "clarification_requested": "Question from reviewer",
+          "approved": "Approved",
+          "rejected": "Not approved",
+          "withdrawn": "Withdrawn",
+          "superseded": "Replaced",
+          "applied": "Applied"
+        }
+      }
     }
   },
   "admin": {
@@ -995,7 +1047,8 @@
       "audit": "Audit log",
       "dataRequests": "Data requests",
       "groupOperate": "Operate",
-      "groupConfigure": "Configure"
+      "groupConfigure": "Configure",
+      "jobEdits": "Job edits"
     },
     "dashboard": {
       "title": "Overview"
@@ -1188,6 +1241,71 @@
       },
       "approved": "Approved",
       "creditsHelper": "Credit expiry is set for all packs under Credit policies."
+    },
+    "jobEdits": {
+      "title": "Job edits",
+      "intro": "Changes employers made to live jobs. Reviewed changes wait here; the approved version stays visible until you decide.",
+      "filterLabel": "Show",
+      "filter": {
+        "open": "Waiting",
+        "minor": "Minor corrections",
+        "decided": "Decided"
+      },
+      "emptyTitle": "Nothing here",
+      "empty": {
+        "open": "No changes are waiting for review.",
+        "minor": "No minor corrections yet.",
+        "decided": "No decided changes yet."
+      },
+      "col": {
+        "submitted": "Sent",
+        "job": "Job",
+        "fields": "Fields",
+        "status": "Status",
+        "company": "Company",
+        "jobStatus": "Job status",
+        "kind": "Kind",
+        "reviewed": "Reviewed",
+        "before": "Live now",
+        "after": "Proposed"
+      },
+      "paused": "Listing offline (address)",
+      "pausedNote": "The address changed, so the listing is offline until you approve or reject this change.",
+      "lockedNote": "These fields are locked now and cannot be approved: {fields}. Reject the change or ask the employer to clarify.",
+      "back": "Back to job edits",
+      "aboutTitle": "About this change",
+      "decisionTitle": "Decision",
+      "decisionLegend": "Your decision",
+      "decision": {
+        "approve": "Approve",
+        "reject": "Reject",
+        "clarify": "Ask the employer"
+      },
+      "decisionHelp": {
+        "approve": "The change goes live and replaces the approved version.",
+        "reject": "The approved version stays live. The employer sees your reason.",
+        "clarify": "The employer sees your question and can edit or withdraw the change."
+      },
+      "reason": "Reason or question",
+      "reasonHelper": "Required to reject or ask. The employer sees it.",
+      "submit": "Record decision",
+      "readOnly": "You can view this change but not decide on it.",
+      "decided": "This change has been decided.",
+      "changesTitle": "Changes",
+      "done": {
+        "approve": "Approved. The change is live.",
+        "reject": "Rejected. The approved version stays live.",
+        "clarify": "Your question was sent to the employer."
+      },
+      "errors": {
+        "reasonRequired": "Give a reason of at least 5 characters.",
+        "alreadyDecided": "Someone already decided on this change.",
+        "conflict": "The job changed since this edit was sent. Ask the employer to submit it again.",
+        "locked": "Some changed fields are locked now. Reject the change or ask the employer.",
+        "invalid": "The job would not meet the publishing rules with this change. Reject it or ask the employer.",
+        "jobNotLive": "The job is no longer live, so this change was closed.",
+        "notFound": "This change was not found."
+      }
     }
   },
   "shell": {
@@ -1544,6 +1662,22 @@
     "team_billing_access_changed": {
       "title": "Your billing access changed",
       "body": "The company owner changed what you can do in billing."
+    },
+    "job_edit_approved": {
+      "title": "Job change approved",
+      "body": "Your change to {job_title} is approved and live."
+    },
+    "job_edit_rejected": {
+      "title": "Job change not approved",
+      "body": "Your change to {job_title} was not approved: {reason}. The approved version stays live."
+    },
+    "job_edit_clarification": {
+      "title": "Question about your job change",
+      "body": "The reviewer asked about your change: {note}"
+    },
+    "admin_job_edit_submitted": {
+      "title": "Job change to review",
+      "body": "An employer changed {job_title}. Review it before it goes live."
     }
   },
   "billing": {

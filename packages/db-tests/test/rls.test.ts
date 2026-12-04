@@ -581,6 +581,12 @@ describe('function privileges', () => {
         'employer_billing()',
         'admin_packages()',
         'admin_update_credit_policy(jsonb,text)',
+        // D-98 live edit moderation
+        'admin_job_revision(uuid)',
+        'admin_job_revisions(text)',
+        'admin_review_job_revision(uuid,text,text)',
+        'employer_job_revisions(uuid)',
+        'withdraw_job_revision(uuid)',
         'admin_update_package(uuid,jsonb,text)',
         // Candidate RPCs (employee S1); each checks the caller inside.
         'activate_cv(uuid)',

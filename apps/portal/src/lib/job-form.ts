@@ -64,6 +64,8 @@ export function jobPayloadFromForm(form: FormData): Record<string, unknown> {
   p.benefit_codes = formList(form, 'benefitCodes', 20);
   p.skill_codes = formList(form, 'skillCodes', 30);
   p.no_candidate_fees_confirmed = formBool(form, 'noCandidateFeesConfirmed');
+  // D-98: the employer's explicit declaration that a live edit is only a minor correction.
+  p.minor_correction = formBool(form, 'minorCorrection');
   return p;
 }
 

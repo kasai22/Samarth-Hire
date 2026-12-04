@@ -108,6 +108,13 @@ export const ADMIN_NAV: AdminNavItem[] = [
     group: 'operate',
   },
   {
+    href: '/job-edits',
+    labelKey: 'admin.nav.jobEdits',
+    icon: 'edit',
+    permission: 'jobs.moderate',
+    group: 'operate',
+  },
+  {
     href: '/reports',
     labelKey: 'admin.nav.reports',
     icon: 'flag',

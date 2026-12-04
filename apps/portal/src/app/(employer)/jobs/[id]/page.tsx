@@ -8,9 +8,10 @@ import { fmtDate, fmtDateTime, fmtNumber } from '@/lib/format';
 import { CLOSE_REASONS, JOB_STATUS_BADGE, publishChecklist } from '@/lib/job-form';
 import { deleteJobDraft, duplicateJob, jobAction, setJobAssignees } from '@/features/jobs/actions';
 import { AssigneesForm, CloseJobForm, JobCommand } from '@/features/jobs/JobActions';
+import { JobReviewPanel } from '@/features/jobs/JobReview';
 import { requireCompany } from '@/server/employer';
 import { getJobFormOptions } from '@/server/job-options';
-import { getEmployerJob } from '@/server/jobs';
+import { getEmployerJob, getJobRevisions } from '@/server/jobs';
 import { labelOf } from '@/server/reference';
 import { Icon } from '@/ui/Icon';
 import { Badge, PageHeader } from '@/ui/States';
@@ -23,7 +24,7 @@ export default async function JobPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ created?: string; saved?: string; published?: string }>;
+  searchParams: Promise<{ created?: string; saved?: string; published?: string; review?: string; unchanged?: string }>;
 }) {
   await requireCompany();
   const t = await getTranslator();
@@ -31,7 +32,7 @@ export default async function JobPage({
   const detail = await getEmployerJob(id);
   if (!detail) notFound();
   const { job, can, stats } = detail;
-  const o = await getJobFormOptions();
+  const [o, revisions] = await Promise.all([getJobFormOptions(), getJobRevisions(job.id)]);
   const editable = can.manage && ['draft', 'active', 'paused'].includes(job.status);
   const checklist = job.status === 'draft' ? publishChecklist(detail.publish_errors) : [];
   const salary = job.salary_disclosed ? formatSalaryRange(job.salary_min, job.salary_max) : null;
@@ -86,6 +87,18 @@ export default async function JobPage({
           </div>
         </div>
       ) : null}
+      {sp.review === 'pending' || sp.review === 'paused' ? (
+        <div className="sm-banner sm-banner--info portal-gap" role="status">
+          <div className="sm-banner__body">
+            {sp.review === 'paused' ? t('employer.jobs.review.submittedPaused') : t('employer.jobs.review.submitted')}
+          </div>
+        </div>
+      ) : null}
+      {sp.unchanged === '1' ? (
+        <div className="sm-banner sm-banner--info portal-gap" role="status">
+          <div className="sm-banner__body">{t('employer.jobs.review.unchanged')}</div>
+        </div>
+      ) : null}
       {sp.published === '1' ? (
         <div className="sm-banner sm-banner--success portal-gap" role="status">
           <div className="sm-banner__body">{t('billing.publishedWithCredit')}</div>
@@ -106,6 +119,8 @@ export default async function JobPage({
           <div className="sm-banner__body">{t('employer.jobs.paymentPendingBody')}</div>
         </div>
       ) : null}
+
+      {revisions && job.status !== 'draft' ? <JobReviewPanel jobId={job.id} revisions={revisions} options={o} /> : null}
 
       <div className="portal-actions portal-gap">
         {can.manage && can.publish && job.status === 'draft' && !checklist.length ? (

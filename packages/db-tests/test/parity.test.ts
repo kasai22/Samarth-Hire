@@ -10,6 +10,12 @@ import {
   COMPANY_PERMISSIONS,
   COMPANY_ROLE_PERMISSIONS,
   COMPANY_ROLES,
+  isMinorTextEdit,
+  JOB_EDIT_IMMEDIATE,
+  JOB_EDIT_MATERIAL,
+  JOB_EDIT_MINOR_ELIGIBLE,
+  levenshtein,
+  normalizeEditText,
   memberPermissionAllowed,
   APPLICATION_STATUSES,
   CONSENT_PURPOSES,
@@ -175,5 +181,58 @@ describe('job edit locks parity (D-16)', () => {
     const r = await db.query<{ f: string[] }>(`select app.job_locked_fields() f`);
     const snake = JOB_LOCKED_AFTER_APPLICATIONS.map((k) => k.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`));
     expect([...r.rows[0]!.f].sort()).toEqual([...snake].sort());
+  });
+});
+
+describe('live job edit rules parity (D-98)', () => {
+  it('classifies the same fields in SQL and TS', async () => {
+    const r = await db.query<{ f: string; c: string }>(
+      `select f, app.job_edit_field_class(f) c from unnest(app.job_edit_fields()) f`,
+    );
+    const ts = [
+      ...JOB_EDIT_IMMEDIATE.map((f) => ({ f, c: 'immediate' })),
+      ...JOB_EDIT_MINOR_ELIGIBLE.map((f) => ({ f, c: 'minor_eligible' })),
+      ...JOB_EDIT_MATERIAL.map((f) => ({ f, c: 'material' })),
+    ];
+    const key = (x: { f: string; c: string }) => `${x.f}:${x.c}`;
+    expect(r.rows.map(key).sort()).toEqual(ts.map(key).sort());
+  });
+
+  const NL = String.fromCharCode(10);
+  // Each pair is [old, new, expected minor?]. The same answers must come from SQL and TS.
+  const CASES: [string, string, boolean][] = [
+    ['We need a delivery executive.', 'We need a delivery executive', true],
+    ['we need a DELIVERY executive', 'We need a delivery executive.', true],
+    ['Line one' + NL + 'Line two', 'Line one' + NL + NL + 'Line two  ', true],
+    ['Must have expereince in billing.', 'Must have experience in billing.', true],
+    ['Recieve and check stock', 'Receive and check stock', true],
+    ['Handle cash at counter', 'Handle the cash at the counter', true],
+    ['Salary 15000 per month', 'Salary 18000 per month', false],
+    ['2 years experience', '3 years experience', false],
+    ['Two wheeler licence required', 'Two wheeler licence not required', false],
+    ["Freshers can apply", "Freshers can't apply", false],
+    ['Must speak Telugu', 'Must speak Hindi', false],
+    ['Must speak Telugu and Hindi', 'Must speak Telugu or Hindi', false],
+    ['Must speak Telugu', 'May speak Telugu', false],
+    ['Pack orders in the warehouse', 'Pack and deliver orders in the warehouse', false],
+    ['Work in Gajuwaka', 'Work in Gajuwaka. Night shifts and weekend work included as needed.', false],
+    ['Customer support', '', false],
+    ['', 'Customer support', false],
+    ['తెలుగు మాట్లాడాలి', 'తెలుగు మాట్లాడాలి.', true],
+    ['అనుభవం అవసరం', 'అనుభవం అవసరం లేదు', false],
+    ['Same text', 'Same text', true],
+  ];
+
+  it('the minor-correction check agrees with SQL on every case', async () => {
+    for (const [a, b, expected] of CASES) {
+      const r = await db.query<{ m: boolean; n: string; l: number }>(
+        `select app.is_minor_text_edit($1, $2) m, app.normalize_edit_text($1) n, app.levenshtein($1, $2) l`,
+        [a, b],
+      );
+      expect([a, b, isMinorTextEdit(a, b)]).toEqual([a, b, expected]);
+      expect([a, b, r.rows[0]!.m]).toEqual([a, b, expected]);
+      expect(r.rows[0]!.n).toBe(normalizeEditText(a));
+      expect(r.rows[0]!.l).toBe(levenshtein(a, b));
+    }
   });
 });

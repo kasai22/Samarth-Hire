@@ -518,6 +518,30 @@ export function JobForm({
         />
       </fieldset>
 
+      {live ? (
+        // D-98: how a change to a live job is handled.
+        <fieldset className="portal-form__section">
+          <legend className="portal-form__legend">{t('employer.jobs.review.formTitle')}</legend>
+          <p className="portal-muted">{t('employer.jobs.review.formIntro')}</p>
+          <ul className="portal-steps">
+            <li>{t('employer.jobs.review.ruleImmediate')}</li>
+            <li>{t('employer.jobs.review.ruleReview')}</li>
+            <li>{t('employer.jobs.review.ruleAddress')}</li>
+          </ul>
+          <CheckboxField
+            name="minorCorrection"
+            label={
+              <>
+                {t('employer.jobs.review.minorLabel')}
+                <span className="sm-field__helper">{t('employer.jobs.review.minorHelper')}</span>
+              </>
+            }
+            defaultChecked={echoed ? echoed.minorCorrection === 'on' : false}
+            error={err('minorCorrection')}
+          />
+        </fieldset>
+      ) : null}
+
       <div className="portal-form__actions">
         {live ? (
           <SubmitButton name="intent" value="continue">

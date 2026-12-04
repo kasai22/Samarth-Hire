@@ -68,6 +68,8 @@ const DB_FIELD_CODES: Record<string, string> = {
   confirm: 'validation.confirmRequired',
   locked: 'validation.lockedAfterApplications',
   extend_only: 'validation.deadlineExtendOnly',
+  not_minor: 'validation.notMinorCorrection',
+  featured_active: 'validation.deadlineFeaturedActive',
 };
 
 /** i18n key for one database field error code. */

@@ -14,7 +14,17 @@ import { userClient } from '@/server/supabase';
 
 const unavailable: FormState = { status: 'error', error: 'shell.configRequired' };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-type Rpc = { ok: boolean; error?: string; fields?: Record<string, string>; job_id?: string; status?: string };
+type Rpc = {
+  ok: boolean;
+  error?: string;
+  fields?: Record<string, string>;
+  job_id?: string;
+  status?: string;
+  /** D-98: 'pending' when material changes wait for review, 'none' when everything went live. */
+  review?: 'pending' | 'none';
+  paused?: boolean;
+  unchanged?: boolean;
+};
 
 const JOB_ERRORS: Record<string, string> = {
   not_found: 'employer.jobs.errors.notFound',
@@ -23,6 +33,8 @@ const JOB_ERRORS: Record<string, string> = {
   expired: 'employer.jobs.errors.expired',
   has_orders: 'employer.jobs.errors.hasOrders',
   locked: 'employer.jobs.errors.locked',
+  under_review: 'employer.jobs.errors.underReview',
+  no_revision: 'employer.jobs.errors.noRevision',
   forbidden: 'employer.errors.forbidden',
 };
 const jobErrorKey = (code?: string) => (code && JOB_ERRORS[code]) || 'errors.unknown';
@@ -45,10 +57,15 @@ export async function saveJob(_prev: FormState, form: FormData): Promise<FormSta
   }
   const r = data as Rpc;
   if (!r.ok) {
-    if (r.error === 'validation' || r.error === 'locked') {
+    if (r.error === 'validation' || r.error === 'locked' || r.error === 'not_minor') {
       return {
         status: 'error',
-        error: r.error === 'locked' ? 'employer.jobs.errors.locked' : undefined,
+        error:
+          r.error === 'locked'
+            ? 'employer.jobs.errors.locked'
+            : r.error === 'not_minor'
+              ? 'employer.jobs.errors.notMinor'
+              : undefined,
         fields: dbFieldErrors(r.fields),
         values,
       };
@@ -57,8 +74,10 @@ export async function saveJob(_prev: FormState, form: FormData): Promise<FormSta
   }
   revalidatePath('/jobs');
   revalidatePath(`/jobs/${r.job_id}`);
+  // D-98: material changes of a live job wait for review; say so on the job page.
+  if (r.review === 'pending') redirect(`/jobs/${r.job_id}?review=${r.paused ? 'paused' : 'pending'}`);
   if (formText(form, 'intent') === 'continue' || !UUID.test(jobId)) {
-    redirect(`/jobs/${r.job_id}${UUID.test(jobId) ? '?saved=1' : '?created=1'}`);
+    redirect(`/jobs/${r.job_id}${UUID.test(jobId) ? (r.unchanged ? '?unchanged=1' : '?saved=1') : '?created=1'}`);
   }
   return { status: 'success', message: 'employer.jobs.saved' };
 }
@@ -132,4 +151,21 @@ export async function setJobAssignees(_prev: FormState, form: FormData): Promise
   if (!r.ok) return { status: 'error', error: 'employer.jobs.errors.assignees' };
   revalidatePath(`/jobs/${jobId}`);
   return { status: 'success', message: 'employer.jobs.assigneesSaved' };
+}
+
+/** Withdraws the job's edit that is waiting for review (D-98); the live version stays. */
+export async function withdrawJobRevision(_prev: FormState, form: FormData): Promise<FormState> {
+  const supabase = await userClient();
+  if (!supabase) return unavailable;
+  const jobId = formText(form, 'jobId', 64);
+  if (!UUID.test(jobId)) return { status: 'error', error: 'employer.jobs.errors.notFound' };
+  const { data, error } = await supabase.rpc('withdraw_job_revision', { p_job: jobId });
+  if (error) {
+    return { status: 'error', error: isForbidden(error) ? 'employer.errors.forbidden' : 'errors.unknown' };
+  }
+  const r = data as Rpc;
+  if (!r.ok) return { status: 'error', error: jobErrorKey(r.error) };
+  revalidatePath('/jobs');
+  revalidatePath(`/jobs/${jobId}`);
+  return { status: 'success', message: 'employer.jobs.review.withdrawn' };
 }
