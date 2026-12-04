@@ -77,6 +77,14 @@
 .portal-chart text { fill: var(--ink-muted); font: 500 11px var(--font-sans); }
 .portal-chart line { stroke: var(--border); }
 
+/* Team management: compact role select and two-step confirmations. */
+.portal-select-sm { width: auto; min-height: 36px; padding-right: var(--space-4); font-size: 14px; }
+.portal-confirm > summary { list-style: none; }
+.portal-confirm > summary::-webkit-details-marker { display: none; }
+.portal-confirm[open] > summary { background: var(--surface-sunken); }
+.portal-confirm__body { margin-top: var(--space-2); padding: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); max-width: 360px; }
+.portal-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: flex-start; }
+
 /* Print layout for receipts. */
 .portal-receipt { max-width: 720px; }
 @media print {

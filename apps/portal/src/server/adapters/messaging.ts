@@ -16,6 +16,8 @@ export interface EmailMessage {
   dedupeKey: string;
 }
 export interface EmailSender {
+  /** 'console' only logs: callers must never tell a user that a console email was delivered (D-85). */
+  readonly name: 'console';
   send(msg: EmailMessage): Promise<{ id: string }>;
 }
 
@@ -53,6 +55,7 @@ const nextId = (prefix: string) => `${prefix}_${Date.now().toString(36)}_${(++se
 
 export function consoleEmailSender(log: Logger): EmailSender {
   return {
+    name: 'console',
     async send(msg) {
       const id = nextId('email');
       log.info('email.send (console)', {

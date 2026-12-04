@@ -47,7 +47,18 @@ export interface EmployerContext {
   company: CompanyProfile | null;
   role: CompanyRole | null;
   companySuspended: boolean;
+  /** 'deactivated' when a team manager switched this login off (no company access). */
+  memberStatus: 'active' | 'deactivated' | null;
   permissions: CompanyPermission[];
+  /** Pending invitations to the user's confirmed email (only while they have no company). */
+  invitations: PendingInvitation[];
+}
+
+export interface PendingInvitation {
+  id: string;
+  company_name: string;
+  role: CompanyRole;
+  expires_at: string;
 }
 
 interface EmployerMeRow {
@@ -62,6 +73,7 @@ interface EmployerMeRow {
   member_status: string | null;
   company_suspended: boolean;
   permissions: CompanyPermission[];
+  invitations?: PendingInvitation[];
 }
 
 const SUSPENDED_ALLOWED: readonly CompanyPermission[] = ['company.view', 'billing.view', 'activity.view'];
@@ -95,7 +107,9 @@ export const getEmployerContext = cache(async (): Promise<EmployerContext> => {
     company: active ? me.company : null,
     role: active && isCompanyRole(me.role) ? me.role : null,
     companySuspended: me.company_suspended,
+    memberStatus: me.member_status === 'active' || me.member_status === 'deactivated' ? me.member_status : null,
     permissions: active ? permissions : [],
+    invitations: me.invitations ?? [],
   };
 });
 

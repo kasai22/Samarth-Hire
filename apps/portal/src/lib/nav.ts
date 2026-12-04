@@ -41,6 +41,8 @@ export const EMPLOYER_NAV: { main: EmployerNavItem[]; account: EmployerNavItem[]
   ],
   account: [
     { href: '/company', labelKey: 'employer.nav.company', icon: 'settings', permission: 'company.view' },
+    { href: '/team', labelKey: 'employer.nav.team', icon: 'users', permission: 'team.view' },
+    { href: '/activity', labelKey: 'employer.nav.activity', icon: 'clock', permission: 'activity.view' },
     { href: '/support', labelKey: 'employer.nav.support', icon: 'help-circle' },
   ],
 };

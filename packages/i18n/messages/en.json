@@ -521,7 +521,9 @@
       "candidateDatabase": "Candidate database",
       "account": "Account",
       "support": "Help & support",
-      "soon": "Soon"
+      "soon": "Soon",
+      "team": "Team",
+      "activity": "Activity"
     },
     "dashboard": {
       "title": "Dashboard",
@@ -539,7 +541,9 @@
       "body": "Post jobs and manage applicants in Visakhapatnam."
     },
     "errors": {
-      "forbidden": "Your role in this company doesn't allow this. Ask your company owner."
+      "forbidden": "Your role in this company doesn't allow this. Ask your company owner.",
+      "loadTitle": "We couldn't load this page",
+      "loadBody": "Please refresh the page. If this keeps happening, contact Samarth support."
     },
     "roles": {
       "owner": "Company owner",
@@ -560,7 +564,10 @@
       "title": "Set up your company",
       "body": "Tell candidates who you are. You can post and pay for jobs right after this step; verification is optional.",
       "invitedHint": "Joining an existing company? Don't create a new one — open the invitation link from your email instead.",
-      "submit": "Save and continue"
+      "submit": "Save and continue",
+      "invitationsTitle": "You've been invited",
+      "invitationLine": "Join as {role}. Invitation valid until {date}.",
+      "orCreate": "Or set up a new company"
     },
     "company": {
       "title": "Company profile",
@@ -650,6 +657,127 @@
       "verifiedBanner": "Your mobile number is verified.",
       "requiredForVerification": "Verify your mobile number to request company verification.",
       "verifyNow": "Verify mobile"
+    },
+    "team": {
+      "title": "Team",
+      "count": "{count, plural, one {# active member} other {# active members}}",
+      "intro": "Everyone here signs in with their own email. What each person can do depends on their role.",
+      "members": "Members",
+      "you": "you",
+      "joined": "Joined {date}",
+      "never": "Never",
+      "col": {
+        "name": "Name",
+        "role": "Role",
+        "status": "Status",
+        "lastSignIn": "Last sign-in",
+        "actions": "Actions",
+        "email": "Email",
+        "expires": "Expires"
+      },
+      "status": {
+        "active": "Active",
+        "deactivated": "Deactivated"
+      },
+      "inviteStatus": {
+        "pending": "Pending",
+        "expired": "Expired"
+      },
+      "saveRole": "Save role",
+      "deactivate": "Deactivate",
+      "reactivate": "Reactivate",
+      "deactivateConfirm": "{name} will lose access straight away. Their jobs and notes stay with the company.",
+      "transfer": "Make owner",
+      "transferConfirm": "{name} becomes the company owner. You will become an HR administrator and can no longer manage the team.",
+      "remove": "Remove",
+      "removeConfirm": "{name} will be removed from the company. Their jobs stay with the company. This cannot be undone.",
+      "inviteTitle": "Invite a team member",
+      "inviteBody": "We'll send a link that works for 7 days. Only the person signed in with this email can use it.",
+      "inviteEmail": "Work email",
+      "inviteRole": "Role",
+      "roleHelper": "You can change the role later. Ownership can only be transferred.",
+      "sendInvite": "Send invitation",
+      "inviteSent": "Invitation sent.",
+      "inviteNotSent": "Invitation created, but email isn't set up in this environment, so nothing was sent. Share this link with the person yourself.",
+      "linkLabel": "Invitation link",
+      "linkHelper": "Only works for the invited email address and expires in 7 days.",
+      "copy": "Copy link",
+      "copied": "Copied",
+      "invitations": "Invitations",
+      "noInvitations": "No open invitations.",
+      "invitedBy": "Invited by {name}",
+      "resend": "Resend",
+      "revoke": "Cancel invitation",
+      "revokeConfirm": "The link sent to {email} will stop working.",
+      "revoked": "Invitation cancelled.",
+      "roleChanged": "Role updated.",
+      "reactivated": "Member reactivated.",
+      "deactivated": "Member deactivated.",
+      "removed": "Member removed.",
+      "transferred": "Ownership transferred.",
+      "rolesTitle": "What each role can do",
+      "roleDescriptions": {
+        "owner": "Everything, including the company profile, team, billing and payments. One per company.",
+        "hr_admin": "All jobs and applicants, interviews, billing history and analytics. Cannot pay or manage the team.",
+        "recruiter": "Creates jobs and works on the jobs and applicants assigned to them.",
+        "hiring_manager": "Reviews applicants for jobs assigned to them and adds notes and feedback."
+      },
+      "deactivatedTitle": "Your access has been switched off",
+      "deactivatedBody": "A company owner deactivated your login. Ask them to reactivate you, or contact Samarth support.",
+      "errors": {
+        "alreadyMember": "This person is already in your company.",
+        "alreadyInvited": "There's already an open invitation for this email. Resend it instead.",
+        "notFound": "We couldn't find that team member or invitation. Refresh the page.",
+        "invalidState": "This can't be done any more. Refresh the page.",
+        "ownerProtected": "The company owner and your own login can't be changed here. Transfer ownership first.",
+        "memberInactive": "Only an active member can become the owner."
+      }
+    },
+    "invite": {
+      "title": "Join {company} on Samarth",
+      "body": "You've been invited as {role}. This invitation is valid until {date}.",
+      "unavailableTitle": "This invitation can't be used",
+      "goToSignIn": "Go to sign in",
+      "signInFirst": "Sign in with the email address the invitation was sent to.",
+      "signIn": "Sign in to accept",
+      "register": "Create an employer account",
+      "registerHint": "New to Samarth? Register with the invited email. After confirming it, you'll see this invitation.",
+      "accept": "Accept and join",
+      "errors": {
+        "invalid": "This invitation link isn't valid. Ask the company to send a new one.",
+        "used": "This invitation has already been accepted.",
+        "expired": "This invitation has expired. Ask the company to send it again.",
+        "emailMismatch": "You're signed in with a different or unconfirmed email. Sign in with the invited address.",
+        "companyUnavailable": "This company can't add members right now.",
+        "notEmployer": "This account can't join an employer team. Sign in with an employer account."
+      }
+    },
+    "activity": {
+      "title": "Activity",
+      "intro": "Changes to your team and company verification. Kept permanently.",
+      "emptyTitle": "No activity yet",
+      "emptyBody": "Team changes and verification updates will appear here.",
+      "samarthTeam": "Samarth team",
+      "someone": "Someone",
+      "team": {
+        "invited": "{actor} invited {subject} as {to}",
+        "invitation_resent": "{actor} resent the invitation to {subject}",
+        "invitation_revoked": "{actor} cancelled the invitation to {subject}",
+        "joined": "{subject} joined as {to}",
+        "role_changed": "{actor} changed {subject} from {from} to {to}",
+        "deactivated": "{actor} deactivated {subject}",
+        "reactivated": "{actor} reactivated {subject}",
+        "removed": "{actor} removed {subject}",
+        "ownership_transferred": "{actor} made {subject} the company owner"
+      },
+      "verification": {
+        "unverified": "Verification reset to not submitted",
+        "pending": "{actor} submitted the company for verification",
+        "under_review": "{actor} started reviewing the company",
+        "info_requested": "{actor} asked for more information",
+        "verified": "{actor} verified the company",
+        "rejected": "{actor} rejected the verification"
+      }
     }
   },
   "admin": {
@@ -1059,6 +1187,22 @@
     "payout_paid": {
       "title": "Payout paid",
       "body": "{amount} has been paid to your UPI account."
+    },
+    "admin_verification_requested": {
+      "title": "Company verification requested",
+      "body": "A company submitted its details for verification."
+    },
+    "team_invitation_accepted": {
+      "title": "Invitation accepted",
+      "body": "A new member joined your company team."
+    },
+    "team_role_changed": {
+      "title": "Your role changed",
+      "body": "Your role in the company team was updated."
+    },
+    "team_ownership_received": {
+      "title": "You're now the company owner",
+      "body": "Ownership of the company account was transferred to you."
     }
   }
 }
