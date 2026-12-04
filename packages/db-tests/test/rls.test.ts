@@ -482,23 +482,24 @@ describe('storage', () => {
 });
 
 describe('admins', () => {
-  it('read access requires MFA and the right permission', async () => {
-    const ops = await makeAdmin(db, 'operations');
+  it('read access requires MFA and an active Admin', async () => {
+    const ops = await makeAdmin(db);
     await as(db, claims.user(ops, 'aal1'), async (tx) => {
       expect(await rows(tx, `select * from public.companies`)).toEqual([]);
     });
     await as(db, claims.user(ops, 'aal2'), async (tx) => {
       expect((await rows(tx, `select * from public.companies`)).length).toBeGreaterThanOrEqual(2);
     });
-    const analyst = await makeAdmin(db, 'analyst');
-    await as(db, claims.user(analyst, 'aal2'), async (tx) => {
+    const inactive = await makeAdmin(db);
+    await db.query(`update public.admin_users set is_active = false where user_id = $1`, [inactive]);
+    await as(db, claims.user(inactive, 'aal2'), async (tx) => {
       expect(await rows(tx, `select * from public.companies`)).toEqual([]);
       expect(await rows(tx, `select * from public.orders`)).toEqual([]);
     });
   });
 
   it('even admins have no direct read of candidate PII tables (logged RPC only)', async () => {
-    const sa = await makeAdmin(db, 'super_admin');
+    const sa = await makeAdmin(db);
     await as(db, claims.user(sa, 'aal2'), async (tx) => {
       expect(await rows(tx, `select * from public.candidate_profiles`)).toEqual([]);
       expect(await rows(tx, `select * from public.candidate_files`)).toEqual([]);
@@ -562,10 +563,6 @@ describe('function privileges', () => {
         'company_team()',
         'company_activity(integer)',
         'admin_me()',
-        'admin_users_list()',
-        'admin_authorize_invite(text,text,text)',
-        'admin_set_admin_role(uuid,text,text)',
-        'admin_set_admin_active(uuid,boolean,text)',
         'save_job(uuid,jsonb)',
         'job_action(uuid,text,text)',
         'duplicate_job(uuid)',

@@ -147,7 +147,7 @@ describe('session claims', () => {
     const admin = sessionUserFromClaims({
       sub: 'a',
       user_role: 'admin',
-      admin_role: 'finance',
+      admin_role: 'admin',
       account_status: 'active',
       aal: 'aal1',
     });
@@ -159,12 +159,11 @@ describe('session claims', () => {
   });
 });
 
-it('shows admins only the navigation their role permits', () => {
-  const analyst = adminNavFor('analyst').map((i) => i.href);
-  expect(analyst).toEqual(['/', '/analytics']);
-  expect(adminNavFor('super_admin')).toHaveLength(15);
-  expect(adminNavFor('finance').map((i) => i.href)).toContain('/rewards');
-  expect(adminNavFor('operations').map((i) => i.href)).not.toContain('/rewards');
-  expect(adminNavFor('finance').map((i) => i.href)).toContain('/packages');
-  expect(adminNavFor('finance').map((i) => i.href)).not.toContain('/candidates');
+it('shows the single Admin the whole console navigation (D-109)', () => {
+  const hrefs = adminNavFor('admin').map((i) => i.href);
+  expect(hrefs).toHaveLength(14);
+  for (const h of ['/', '/analytics', '/rewards', '/packages', '/candidates', '/job-edits']) {
+    expect(hrefs).toContain(h);
+  }
+  expect(hrefs).not.toContain('/admins');
 });

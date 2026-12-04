@@ -13,7 +13,7 @@ test.describe('admin auth screens', () => {
   });
 
   test('MFA and admin pages send signed-out visitors to sign-in', async ({ page }) => {
-    for (const path of ['/mfa', '/admins']) {
+    for (const path of ['/mfa', '/job-edits', '/packages']) {
       await page.goto(`${ADMIN}${path}`);
       await expect(page).toHaveURL(`${ADMIN}/login`);
     }

@@ -139,12 +139,11 @@ describe('credit expiry and conditions (D-100)', () => {
   });
 
   it('admins with packages.manage change the term for new purchases only, with a reason', async () => {
-    const finance = await makeAdmin(db, 'finance');
-    const support = await makeAdmin(db, 'support');
+    const finance = await makeAdmin(db);
     const emp = await makeEmployer(db);
     const first = await buyBundle(emp.userId);
 
-    await rejects(rpc(support, `select public.admin_update_credit_policy('{"months":6,"reminder_days":[14]}', 'Policy review') as r`, [], 'aal2'), /forbidden/);
+    await rejects(rpc(emp.userId, `select public.admin_update_credit_policy('{"months":6,"reminder_days":[14]}', 'Policy review') as r`, [], 'aal2'), /forbidden/);
     await rejects(rpc(finance, `select public.admin_update_credit_policy('{"months":6,"reminder_days":[14]}', 'Policy review') as r`, [], 'aal1'), /forbidden/);
     expect(
       await rpc(finance, `select public.admin_update_credit_policy('{"months":0,"reminder_days":[]}', '') as r`, [], 'aal2'),
@@ -349,7 +348,7 @@ describe('fake payment provider guard (D-106)', () => {
   });
 
   it('no client role can change the switch', async () => {
-    const admin = await makeAdmin(db, 'super_admin');
+    const admin = await makeAdmin(db);
     await rejects(
       as(db, claims.user(admin, 'aal2'), (tx) =>
         tx.query(`update public.app_settings set value = 'true' where key = 'payments.fake_allowed'`),

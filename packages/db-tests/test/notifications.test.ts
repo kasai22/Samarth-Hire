@@ -75,7 +75,7 @@ const setting = (key: string, value: string) =>
 beforeAll(async () => {
   db = await bootDatabase();
   employer = await makeEmployer(db);
-  finance = await makeAdmin(db, 'finance');
+  finance = await makeAdmin(db);
 });
 afterAll(async () => {
   await db?.close();

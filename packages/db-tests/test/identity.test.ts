@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { PGlite } from '@electric-sql/pglite';
 import { as, bootDatabase, createAuthUser, fails, rejects } from '../src/harness';
 import { claims, makeAdmin, makeCandidate } from '../src/fixtures';
+import { PERMISSIONS } from '@samarth/shared';
 
 let db: PGlite;
 beforeAll(async () => {
@@ -45,14 +46,37 @@ describe('role assignment on sign-up', () => {
     expect(r.rows).toHaveLength(0);
   });
 
-  it('server-set app_metadata creates an admin with the requested admin role', async () => {
-    const id = await makeAdmin(db, 'finance');
+  it('server-set app_metadata creates the single Admin role; a requested admin_role is ignored (D-109)', async () => {
+    const id = await createAuthUser(db, {
+      email: 'legacy-role@example.test',
+      appMeta: { role: 'admin', admin_role: 'finance' },
+    });
     expect(await roleOf(id)).toBe('admin');
     const r = await db.query<{ r: string }>(
       `select admin_role::text r from public.admin_users where user_id = $1`,
       [id],
     );
-    expect(r.rows[0]!.r).toBe('finance');
+    expect(r.rows[0]!.r).toBe('admin');
+  });
+
+  it('retired multi-admin roles can no longer be stored (D-109)', async () => {
+    const id = await makeAdmin(db);
+    for (const role of ['super_admin', 'operations', 'finance', 'support', 'analyst']) {
+      await rejects(
+        db.query(
+          `update public.admin_users set admin_role = $2::public.admin_role where user_id = $1`,
+          [id, role],
+        ),
+        /admin_users_single_role/,
+      );
+      await rejects(
+        db.query(
+          `insert into public.admin_role_permissions (admin_role, permission) values ($1::public.admin_role, 'jobs.read')`,
+          [role],
+        ),
+        /admin_role_permissions_single_role/,
+      );
+    }
   });
 
   it('admins require an email address', async () => {
@@ -116,14 +140,14 @@ describe('role assignment on sign-up', () => {
 
 describe('access token hook', () => {
   it('adds role claims from the database, not from client metadata', async () => {
-    const id = await makeAdmin(db, 'operations');
+    const id = await makeAdmin(db);
     const r = await db.query<{ c: Record<string, unknown> }>(
       `select public.custom_access_token_hook(jsonb_build_object('user_id', $1::text, 'claims', '{"sub":"x","user_role":"candidate"}'::jsonb)) -> 'claims' c`,
       [id],
     );
     expect(r.rows[0]!.c).toMatchObject({
       user_role: 'admin',
-      admin_role: 'operations',
+      admin_role: 'admin',
       account_status: 'active',
     });
   });
@@ -161,25 +185,23 @@ describe('admin permissions', () => {
     });
 
   it('require MFA (aal2)', async () => {
-    const id = await makeAdmin(db, 'super_admin');
-    expect(await has(id, 'aal1', 'admins.manage')).toBe(false);
-    expect(await has(id, 'aal2', 'admins.manage')).toBe(true);
+    const id = await makeAdmin(db);
+    expect(await has(id, 'aal1', 'jobs.moderate')).toBe(false);
+    expect(await has(id, 'aal2', 'jobs.moderate')).toBe(true);
   });
 
-  it('follow the role matrix', async () => {
-    const analyst = await makeAdmin(db, 'analyst');
-    expect(await has(analyst, 'aal2', 'analytics.view')).toBe(true);
-    expect(await has(analyst, 'aal2', 'candidates.read')).toBe(false);
-    const finance = await makeAdmin(db, 'finance');
-    expect(await has(finance, 'aal2', 'payments.refund')).toBe(true);
-    expect(await has(finance, 'aal2', 'jobs.moderate')).toBe(false);
+  it('give the single Admin every platform permission and no admin management (D-109)', async () => {
+    const id = await makeAdmin(db);
+    for (const perm of PERMISSIONS) expect(await has(id, 'aal2', perm), perm).toBe(true);
+    expect(await has(id, 'aal2', 'admins.manage')).toBe(false);
+    expect(await has(id, 'aal2', 'no.such.permission')).toBe(false);
   });
 
   it('are lost when the admin is deactivated or suspended', async () => {
-    const id = await makeAdmin(db, 'super_admin');
+    const id = await makeAdmin(db);
     await db.query(`update public.admin_users set is_active = false where user_id = $1`, [id]);
     expect(await has(id, 'aal2', 'dashboard.view')).toBe(false);
-    const id2 = await makeAdmin(db, 'super_admin');
+    const id2 = await makeAdmin(db);
     await db.query(`update public.profiles set account_status = 'suspended' where user_id = $1`, [
       id2,
     ]);

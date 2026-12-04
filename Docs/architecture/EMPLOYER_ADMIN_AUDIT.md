@@ -43,7 +43,7 @@ This audit was done against the **working repository**, not the Phase 0 plan. Wh
 
 | Prompt § | Requirement | Exists | Gap |
 |---|---|---|---|
-| 13 | Roles: Super, Operations, Finance, **Support** | `admin_role` = super_admin, operations, finance, analyst | Add `support`; support permissions; admin user management (invite, role change, deactivate) |
+| 13 | Roles: ~~Super, Operations, Finance, Support~~ → **one Admin role (D-109)** | `admin_role` = super_admin, operations, finance, analyst | Add `support`; support permissions; admin user management (invite, role change, deactivate) |
 | 13 | MFA every login, separate session | aal2 gate + host cookies | Login + TOTP enrol/challenge UI; deactivated admins lose access (RLS already) |
 | 14 | Executive dashboard + charts + date range | — | `admin_dashboard(from, to)` RPC, token-themed SVG charts |
 | 15 | Employer directory, verification review, suspend/reactivate, details | read policies | RPCs + pages |

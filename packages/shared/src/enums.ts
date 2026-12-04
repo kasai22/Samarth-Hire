@@ -12,9 +12,22 @@ export type AccountStatus = (typeof ACCOUNT_STATUSES)[number];
 export const LANGUAGES = ['en', 'te'] as const;
 export type Language = (typeof LANGUAGES)[number];
 
-/** `analyst` is legacy (D-80): valid on existing rows, not offered when assigning roles. */
-export const ADMIN_ROLES = ['super_admin', 'operations', 'finance', 'analyst', 'support'] as const;
+/** D-109: the MVP has one Admin role with full administrative permissions. */
+export const ADMIN_ROLES = ['admin'] as const;
 export type AdminRole = (typeof ADMIN_ROLES)[number];
+
+/**
+ * Every value of the Postgres `admin_role` enum. Only `admin` can be stored (check constraint); the
+ * others are retired multi-role values that Postgres cannot drop safely (D-109).
+ */
+export const ADMIN_ROLE_DB_VALUES = [
+  'super_admin',
+  'operations',
+  'finance',
+  'analyst',
+  'support',
+  'admin',
+] as const;
 
 /** Job lifecycle (D-18). */
 export const JOB_STATUSES = [

@@ -387,8 +387,8 @@ describe('checkout rules and authorization', () => {
 
 describe('admin price list (packages.manage)', () => {
   it('changes prices with a reason; new orders use them, past orders keep their snapshot', async () => {
-    const finance = await makeAdmin(db, 'finance');
-    const ops = await makeAdmin(db, 'operations');
+    const finance = await makeAdmin(db);
+    const ops = (await makeEmployer(db)).userId; // not an admin: refused
     const list = await rpc(finance, `select public.admin_packages() as r`, [], 'aal2');
     const std = (list.packages as Json[]).find((p) => p.code === 'standard_post')!;
     expect(list.policies['credits.expiry_policy']).toMatchObject({ status: 'approved', enforce: true, months: 12 });

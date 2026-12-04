@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   PricingError,
+  ADMIN_ROLES,
+  PERMISSIONS,
   ROLE_PERMISSIONS,
   candidateProfileSchema,
   findProhibitedContent,
@@ -89,14 +91,16 @@ describe('pricing', () => {
   });
 });
 
-describe('permissions', () => {
-  it('restricts refunds and pricing to finance and super admin', () => {
-    expect(roleHasPermission('finance', 'payments.refund')).toBe(true);
-    expect(roleHasPermission('super_admin', 'packages.manage')).toBe(true);
-    expect(roleHasPermission('operations', 'payments.refund')).toBe(false);
-    expect(roleHasPermission('operations', 'packages.manage')).toBe(false);
-    expect(roleHasPermission('analyst', 'candidates.read')).toBe(false);
-    expect(ROLE_PERMISSIONS.analyst).not.toContain('exports.personal_data');
+describe('permissions (D-109: one Admin role)', () => {
+  it('gives the single Admin every permission except managing other admins', () => {
+    expect(ADMIN_ROLES).toEqual(['admin']);
+    expect([...ROLE_PERMISSIONS.admin].sort()).toEqual([...PERMISSIONS].sort());
+    expect(roleHasPermission('admin', 'payments.refund')).toBe(true);
+    expect(roleHasPermission('admin', 'packages.manage')).toBe(true);
+    expect(roleHasPermission('admin', 'rewards.manage')).toBe(true);
+    expect(roleHasPermission('admin', 'support.manage')).toBe(true);
+    expect((PERMISSIONS as readonly string[]).includes('admins.manage')).toBe(false);
+    expect(roleHasPermission('super_admin' as never, 'jobs.read')).toBe(false);
   });
 });
 

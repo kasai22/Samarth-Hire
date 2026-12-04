@@ -142,7 +142,7 @@ describe('company profile (save_company_profile)', () => {
 
 describe('verification submission (D-79)', () => {
   it('needs a verified mobile, moves to Submitted once, records history and alerts admins', async () => {
-    const admin = await makeAdmin(db, 'operations');
+    const admin = await makeAdmin(db);
     const owner = await makeEmployer(db);
     expect(await rpc(owner.userId, `select public.submit_company_verification('Please verify') r`)).toEqual({
       ok: false,

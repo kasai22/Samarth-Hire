@@ -1,6 +1,8 @@
 # Samarth MVP — Phased Implementation Plan
 
-Rule: no slice starts while the previous critical slice has failing tests or a broken build (master prompt §9). Each slice ends with a report covering changed files, commands run, test results, preview instructions and traceability updates.
+Rule: no slice starts while the previous critical slice has failing tests or a broken build (master prompt §9).
+
+Platform rule (D-107): every admin slice (A1–A7) is delivered in the admin web console of `apps/portal` on the admin host. No slice creates an Admin Android, iOS or React Native application; employee-app slices never add admin features. Admin access model (D-109): one Admin role with full permissions; no slice adds admin roles, role assignment or admin user management (A1's multi-role and admin-users work is withdrawn from the MVP). Each slice ends with a report covering changed files, commands run, test results, preview instructions and traceability updates.
 
 ## Phase 0 — Inspect and plan ✅ (this delivery; docs only)
 Outputs: `ARCHITECTURE.md`, `IMPLEMENTATION_PLAN.md`, `../Requirements/REQUIREMENTS_TRACEABILITY.md`, `../Requirements/DECISIONS_AND_ASSUMPTIONS.md`, `../design-system/IMPLEMENTATION_MAP.md`.

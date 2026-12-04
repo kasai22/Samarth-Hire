@@ -5,7 +5,7 @@ import type { PGlite } from '@electric-sql/pglite';
 import {
   ACCOUNT_STATUSES,
   ACTOR_KINDS,
-  ADMIN_ROLES,
+  ADMIN_ROLE_DB_VALUES,
   BILLING_ACCESS,
   COMPANY_PERMISSIONS,
   COMPANY_ROLE_PERMISSIONS,
@@ -67,7 +67,7 @@ describe('enum parity (packages/shared ↔ Postgres)', () => {
     user_role: USER_ROLES,
     account_status: ACCOUNT_STATUSES,
     app_language: LANGUAGES,
-    admin_role: ADMIN_ROLES,
+    admin_role: ADMIN_ROLE_DB_VALUES,
     job_status: JOB_STATUSES,
     application_status: APPLICATION_STATUSES,
     order_status: ORDER_STATUSES,

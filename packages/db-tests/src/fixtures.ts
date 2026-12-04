@@ -40,11 +40,12 @@ export async function makeEmployer(db: PGlite): Promise<{ userId: string; compan
   return { userId, companyId: r.rows[0]!.id };
 }
 
-export async function makeAdmin(db: PGlite, adminRole = 'super_admin'): Promise<string> {
+/** Creates the single Admin role's account (D-109); the role comes from server-set app_metadata. */
+export async function makeAdmin(db: PGlite): Promise<string> {
   const n = next();
   return createAuthUser(db, {
     email: `admin${n}@example.test`,
-    appMeta: { role: 'admin', admin_role: adminRole },
+    appMeta: { role: 'admin' },
   });
 }
 
@@ -181,7 +182,10 @@ export async function companyPayload(
 }
 
 /** A complete, publishable save_job payload (snake_case), deadline in 20 days. */
-export async function jobPayload(db: PGlite, over: Record<string, unknown> = {}): Promise<Record<string, unknown>> {
+export async function jobPayload(
+  db: PGlite,
+  over: Record<string, unknown> = {},
+): Promise<Record<string, unknown>> {
   const sector = await sectorId(db);
   const cat = await db.query<{ id: string }>(
     `select id from public.job_categories where sector_id = $1 and is_active order by sort_order limit 1`,
@@ -190,7 +194,9 @@ export async function jobPayload(db: PGlite, over: Record<string, unknown> = {})
   const exp = await db.query<{ code: string }>(
     `select code from public.taxonomy_options where kind = 'experience_band' and is_active order by sort_order limit 1`,
   );
-  const deadline = new Date(Date.now() + 5.5 * 3600_000 + 20 * 86400_000).toISOString().slice(0, 10);
+  const deadline = new Date(Date.now() + 5.5 * 3600_000 + 20 * 86400_000)
+    .toISOString()
+    .slice(0, 10);
   return {
     title: 'Warehouse picker',
     sector_id: sector,

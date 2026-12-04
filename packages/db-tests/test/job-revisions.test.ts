@@ -19,7 +19,7 @@ let db: PGlite;
 let moderator: string;
 beforeAll(async () => {
   db = await bootDatabase();
-  moderator = await makeAdmin(db, 'operations');
+  moderator = await makeAdmin(db);
 });
 afterAll(async () => {
   await db?.close();
@@ -375,11 +375,10 @@ describe('locks, conflicts and permissions (D-98, D-16)', () => {
     });
   });
 
-  it('only admins with jobs.moderate (and MFA) decide; employers see only their own', async () => {
+  it('only the Admin with MFA decides; employers see only their own', async () => {
     const { emp, id, base } = await liveJob();
     const r = await save(emp.userId, id, { ...base, contact_name: 'Ravi Kumar' });
-    const support = await makeAdmin(db, 'support');
-    await rejects(review(support, r.revision_id, 'approve'), /forbidden/);
+    await rejects(review(emp.userId, r.revision_id, 'approve'), /forbidden/);
     await rejects(
       rpc(
         moderator,
@@ -395,13 +394,14 @@ describe('locks, conflicts and permissions (D-98, D-16)', () => {
       ]),
       /forbidden/,
     );
-    // Support can read the queue; the detail says it cannot decide.
-    const list = await rpc(support, `select public.admin_job_revisions('open') as r`, [], 'aal2');
+    // The Admin (D-109) sees the queue and may decide; employers cannot read it.
+    const list = await rpc(moderator, `select public.admin_job_revisions('open') as r`, [], 'aal2');
     expect((list as Json[]).some((x) => x.id === r.revision_id)).toBe(true);
     expect(
-      (await rpc(support, `select public.admin_job_revision($1) as r`, [r.revision_id], 'aal2'))
+      (await rpc(moderator, `select public.admin_job_revision($1) as r`, [r.revision_id], 'aal2'))
         .can_moderate,
-    ).toBe(false);
+    ).toBe(true);
+    await rejects(rpc(emp.userId, `select public.admin_job_revisions('open') as r`, []), /forbidden/);
 
     const other = await makeEmployer(db);
     expect(

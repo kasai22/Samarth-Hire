@@ -52,6 +52,10 @@ No existing stack has to be kept, so the master prompt's baseline is used with *
 
 ## 3. Application architecture
 
+> **Approved platform split (D-107, 2026-12-04).** Employee = Android app (React Native + Expo). Employer = web (`apps/portal`, app host). Admin = **web only**, same `apps/portal` codebase on a separate admin hostname with its own login, session and TOTP MFA. There is no Admin Android, iOS or React Native app in the MVP, and none may be scaffolded without a new approved decision.
+>
+> **One Admin role (D-109, 2026-12-04)** with full administrative permissions; no role management or in-console admin invitations in the MVP. The Admin account is provisioned server-side once (D-108). Where this document or the permission matrix below mentions super_admin / operations / finance / analyst / support, read *the Admin* — those roles are retired for the MVP.
+
 ### 3.1 Employee Android app — `apps/employee`
 - **Expo (current stable SDK) + TypeScript strict + Expo Router.** Android-only build targets in MVP; iOS out of scope (PRD §3.2).
 - **Navigation:** Stack root → `(onboarding)` language → `(tabs)` with 4 tabs (Home, Find Jobs, My Applications, My Profile; D-61) rendered by the DS BottomNav. Saved jobs live inside Find Jobs. Notifications are reached from the AppBar bell (see D-13). Auth (phone, OTP) is a modal stack opened *at the moment of applying* (DS pattern, PRD §6.1).

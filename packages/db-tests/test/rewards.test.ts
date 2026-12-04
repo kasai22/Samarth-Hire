@@ -68,7 +68,7 @@ async function refer(code: string, opts: { complete?: boolean; pincode?: string 
 
 beforeAll(async () => {
   db = await bootDatabase();
-  finance = await makeAdmin(db, 'finance');
+  finance = await makeAdmin(db);
 });
 afterAll(async () => {
   await db?.close();
@@ -303,9 +303,10 @@ describe('payouts', () => {
 });
 
 describe('access', () => {
-  it('only rewards admins with MFA reach the queue; candidates and operations cannot', async () => {
+  it('only the Admin with MFA reaches the queue; candidates and deactivated admins cannot', async () => {
     const ref = await makeReferrer();
-    const ops = await makeAdmin(db, 'operations');
+    const ops = await makeAdmin(db);
+    await db.query(`update public.admin_users set is_active = false where user_id = $1`, [ops]);
     for (const [who, aal] of [
       [ref.id, 'aal1'],
       [ops, 'aal2'],

@@ -145,12 +145,11 @@ describe('live job edits (D-98)', () => {
     expect(get('notifications.job_edit_clarification.body')).toContain('{note}');
   });
 
-  it('puts the review queue in the console for moderators only', () => {
+  it('puts the review queue in the Admin console', () => {
     const item = ADMIN_NAV.find((i) => i.href === '/job-edits');
     expect(item?.permission).toBe('jobs.moderate');
-    expect(adminNavFor('operations').some((i) => i.href === '/job-edits')).toBe(true);
-    expect(adminNavFor('analyst').some((i) => i.href === '/job-edits')).toBe(false);
-    expect(roleHasPermission('support', 'jobs.moderate')).toBe(false);
+    expect(adminNavFor('admin').some((i) => i.href === '/job-edits')).toBe(true);
+    expect(roleHasPermission('admin', 'jobs.moderate')).toBe(true);
     expect(isRevisionFilter('open')).toBe(true);
     expect(isRevisionFilter('all')).toBe(false);
   });

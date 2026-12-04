@@ -164,13 +164,6 @@ export const ADMIN_NAV: AdminNavItem[] = [
     group: 'configure',
   },
   {
-    href: '/admins',
-    labelKey: 'admin.nav.admins',
-    icon: 'shield-check',
-    permission: 'admins.manage',
-    group: 'configure',
-  },
-  {
     href: '/audit',
     labelKey: 'admin.nav.audit',
     icon: 'eye-off',
