@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { IconName } from '@samarth/design-tokens/icons';
+import { currentNavHref } from '@/lib/nav';
 import { Icon } from './Icon';
 
 export type NavEntry =
@@ -27,8 +28,10 @@ export function SideNav({
 }) {
   // Admin pages are rewritten under /admin internally; compare against the public path.
   const pathname = usePathname().replace(/^\/admin(?=\/|$)/, '') || '/';
-  const isActive = (href: string) =>
-    pathname === href || (href !== '/' && pathname.startsWith(`${href}/`));
+  const currentHref = currentNavHref(
+    pathname,
+    entries.flatMap((e) => (e.type === 'group' ? [] : [e.href])),
+  );
   return (
     <nav className="sm-snav" aria-label={ariaLabel}>
       <div className="sm-snav__brand">
@@ -42,7 +45,7 @@ export function SideNav({
             </div>
           );
         }
-        const current = isActive(e.href) ? 'page' : undefined;
+        const current = e.href === currentHref ? 'page' : undefined;
         if (e.type === 'soon') {
           return (
             <Link key={e.href} className="sm-snav__item" href={e.href} aria-current={current}>

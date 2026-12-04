@@ -10,7 +10,7 @@ import {
 } from '@samarth/shared';
 
 /** Employer sections still served by the placeholder page (removed as each phase lands). */
-export const EMPLOYER_SECTIONS = ['applicants', 'billing', 'support'] as const;
+export const EMPLOYER_SECTIONS = ['applicants', 'support'] as const;
 export type EmployerSection = (typeof EMPLOYER_SECTIONS)[number];
 
 export interface EmployerNavItem {
@@ -64,7 +64,6 @@ export const ADMIN_SECTIONS = [
   'rewards',
   'analytics',
   'taxonomy',
-  'packages',
   'content',
   'audit',
   'data-requests',
@@ -186,4 +185,17 @@ export function adminNavFor(role: AdminRole): AdminNavItem[] {
 
 export function adminSectionPermission(section: AdminSection): Permission {
   return ADMIN_NAV.find((i) => i.href === `/${section}`)!.permission;
+}
+
+/**
+ * The one nav link to mark current for a path: the longest href that equals the path or is a
+ * parent of it, so /jobs/new marks "Post a job" and not also "Jobs".
+ */
+export function currentNavHref(pathname: string, hrefs: readonly string[]): string | undefined {
+  let best: string | undefined;
+  for (const href of hrefs) {
+    const match = pathname === href || (href !== '/' && pathname.startsWith(`${href}/`));
+    if (match && (!best || href.length > best.length)) best = href;
+  }
+  return best;
 }

@@ -892,7 +892,6 @@
       "publishTitle": "Ready to publish?",
       "publishMissing": "Complete these before publishing:",
       "publishReady": "All required details are complete.",
-      "checkoutSoon": "Checkout and publishing will be available in the next release.",
       "publishNeedsPermission": "Your company owner or HR administrator publishes jobs.",
       "otherField": "Other detail",
       "statsTitle": "Job performance",
@@ -1130,6 +1129,48 @@
         "self": "You can't change your own role or access.",
         "notFound": "We couldn't find that admin. Refresh the page.",
         "lastSuperAdmin": "At least one active Super Admin is required."
+      }
+    },
+    "packages": {
+      "title": "Price list",
+      "intro": "Prices and durations for job posts, featured listings and credit packs. Changes apply to new orders only; past orders keep the price they were sold at.",
+      "summary": "{price} + {gst}% GST",
+      "comingSoon": "Coming soon. Cannot be sold.",
+      "updated": "updated {at}",
+      "onSale": "On sale",
+      "notOnSale": "Not on sale",
+      "nameEn": "Name (English)",
+      "nameTe": "Name (Telugu)",
+      "descriptionEn": "Description (English)",
+      "descriptionTe": "Description (Telugu)",
+      "price": "Price before GST",
+      "gst": "GST rate (%)",
+      "gstHelper": "18% unless Finance approves otherwise.",
+      "validityDays": "Listing days",
+      "featuredDays": "Featured days",
+      "credits": "Credits in pack",
+      "creditValidityDays": "Credit validity (days)",
+      "creditValidityHelper": "Stored for a future expiry rule. Credits do not expire until the expiry policy is approved.",
+      "isActive": "Show in the price list",
+      "isPurchasable": "Available to buy",
+      "cdbLocked": "The candidate database cannot be sold.",
+      "save": "Save changes",
+      "saved": "Price list updated.",
+      "pendingApproval": "Pending approval",
+      "policiesTitle": "Credit policies",
+      "policiesNote": "These policies are business decisions awaiting approval. Until then, the safe default shown is applied.",
+      "policy": {
+        "expiry": "Credit expiry",
+        "expiryOff": "Credits do not expire.",
+        "expiryOn": "Credits expire after the pack's validity.",
+        "transfer": "Credit transfer",
+        "transferOff": "Credits cannot be moved between companies.",
+        "refund": "Unused credit refunds",
+        "refundManual": "No automatic refunds. Requests are reviewed by Finance."
+      },
+      "errors": {
+        "notAllowed": "This can't be changed.",
+        "inactive": "A package must be shown in the price list to be available to buy."
       }
     }
   },
@@ -1467,6 +1508,176 @@
     "team_ownership_received": {
       "title": "You're now the company owner",
       "body": "Ownership of the company account was transferred to you."
+    },
+    "payment_confirmed": {
+      "title": "Payment confirmed",
+      "body": "Payment for order {order_number} is confirmed. Your receipt is ready."
+    },
+    "payment_failed": {
+      "title": "Payment didn't go through",
+      "body": "The payment for order {order_number} failed. No money was taken for this attempt. You can try again."
+    },
+    "payment_needs_review": {
+      "title": "Payment received, under review",
+      "body": "We received the payment for order {order_number} but could not complete it automatically. Our team will contact you."
+    }
+  },
+  "billing": {
+    "title": "Billing",
+    "subtotal": "Subtotal",
+    "gst": "GST ({rate}%)",
+    "total": "Total",
+    "plusGst": "+ GST",
+    "backToBilling": "Back to billing",
+    "buyBundle": "Buy {name}",
+    "publishJob": "Publish job",
+    "renewJob": "Post again",
+    "continuePayment": "Continue payment",
+    "featureJob": "Feature this job",
+    "publishedWithCredit": "Your job is live. One posting credit was used.",
+    "publishRuleShort": "Publishing uses a posting credit or a paid listing. A paid job goes live as soon as the payment is confirmed.",
+    "credits": {
+      "title": "Posting credits",
+      "purchased": "Credits purchased",
+      "used": "Credits used",
+      "remaining": "Credits remaining",
+      "sharedNote": "Credits are shared by your company: anyone who can publish jobs can use them.",
+      "expiryOn": "Credits are shared by your company and expire on the date shown for each purchase."
+    },
+    "prices": {
+      "title": "Prices",
+      "gstNote": "Prices exclude GST. GST at 18% is added at checkout."
+    },
+    "orders": {
+      "title": "Orders and receipts",
+      "empty": "No orders yet.",
+      "bundle": "Posting credits",
+      "underReview": "Under review by Samarth"
+    },
+    "ledger": {
+      "title": "Credit history",
+      "empty": "No credits yet.",
+      "change": "Change",
+      "detail": "Details",
+      "balance": "Balance",
+      "reason": {
+        "purchase": "Purchased",
+        "publish": "Used to publish",
+        "adjustment": "Adjusted by Samarth"
+      }
+    },
+    "col": {
+      "order": "Order",
+      "for": "For",
+      "status": "Status",
+      "amount": "Amount",
+      "date": "Date",
+      "receipt": "Receipt",
+      "item": "Item",
+      "qty": "Qty",
+      "unit": "Unit price"
+    },
+    "orderStatus": {
+      "created": "Awaiting payment",
+      "pending": "Awaiting payment",
+      "paid": "Paid",
+      "failed": "Failed",
+      "cancelled": "Cancelled",
+      "expired": "Expired",
+      "refund_pending": "Refund in progress",
+      "refunded": "Refunded",
+      "partially_refunded": "Partly refunded"
+    },
+    "checkout": {
+      "title": "Publish job",
+      "featureTitle": "Feature this job",
+      "planTitle": "How do you want to publish?",
+      "choosePlan": "Choose an option",
+      "useCredit": "Use a posting credit",
+      "creditsLeft": "{count, plural, one {# credit left} other {# credits left}}. No payment needed.",
+      "postHelper": "One job, live for {days} days or until the application deadline, whichever is earlier.",
+      "bundleHelper": "{credits} posts, each live for {days} days. This job is published with one; {left} stay for later.",
+      "addFeatured": "Feature it for {days} days ({price} + GST)",
+      "featuredHelper": "Shown at the top of matching searches. Does not guarantee applications.",
+      "featuredAfterCredit": "You can feature the job after it is published.",
+      "askOwner": "Only the company owner can buy posts. Ask them to buy a credit pack, then you can publish with a credit.",
+      "listingRule": "The job goes live as soon as Samarth confirms the payment, not when the payment page closes.",
+      "publishRule": "The total is checked again when the order is created.",
+      "continueToPay": "Continue to payment",
+      "publishWithCredit": "Publish with a credit"
+    },
+    "order": {
+      "title": "Order {number}",
+      "summary": "Order summary",
+      "payment": "Payment",
+      "job": "Job",
+      "credits": "Credits",
+      "creditsLeft": "{remaining} of {total} left from this order",
+      "placed": "Placed",
+      "paidAt": "Paid",
+      "payNow": "Pay now",
+      "payBefore": "Complete payment before {time}. After that the order expires and the job returns to draft.",
+      "publishAfterConfirm": "Your job is published only after the payment is confirmed by the payment provider.",
+      "confirming": "Payment received. Waiting for confirmation from the payment provider…",
+      "stillConfirming": "Still waiting for confirmation. You can leave this page; we will notify you when it is confirmed.",
+      "paid": "Payment confirmed.",
+      "paidPublished": "Payment confirmed. Your job is live.",
+      "paidVia": "Paid by {method}. Reference {ref}.",
+      "failed": "The last payment attempt failed. No money was taken for it. You can try again.",
+      "review": "We received a payment for this order that needs a check by our team. We will contact you. No refund is made automatically.",
+      "cancel": "Cancel order",
+      "cancelled": "Order cancelled. The job is back in drafts.",
+      "state": {
+        "expiredWindow": "The payment window has ended. Start checkout again from the job.",
+        "closed": "This order can no longer be paid."
+      }
+    },
+    "receipt": {
+      "title": "Payment receipt",
+      "view": "View receipt",
+      "back": "Back to order",
+      "notInvoice": "This is a payment receipt. It is not a GST tax invoice.",
+      "number": "Receipt for order",
+      "paidOn": "Paid on",
+      "method": "Payment method",
+      "reference": "Payment reference",
+      "billedTo": "Paid by",
+      "customerGstin": "Your GSTIN (as provided)",
+      "from": "Paid to",
+      "totalPaid": "Total paid",
+      "footer": "Amounts in Indian rupees. Keep this receipt for your records."
+    },
+    "fake": {
+      "intro": "Test payments (development only). No real money moves.",
+      "success": "Pay (test)",
+      "delayed": "Pay, confirm later (test)",
+      "deliver": "Send confirmation now (test)",
+      "fail": "Fail payment (test)",
+      "wrongAmount": "Pay wrong amount (test)",
+      "done": {
+        "success": "Test payment sent.",
+        "success_delayed": "Test payment made. Confirmation not sent yet.",
+        "deliver": "Confirmation sent.",
+        "fail": "Test payment failed.",
+        "wrong_amount": "Wrong-amount payment sent."
+      }
+    },
+    "errors": {
+      "invalidState": "This job can't be published in its current status.",
+      "notReady": "Complete the job details before publishing.",
+      "openOrder": "This job already has an order waiting for payment.",
+      "invalidCombination": "This combination of options isn't available.",
+      "notPurchasable": "This option isn't available to buy.",
+      "featuredTooShort": "The listing ends too soon to be featured for the full period.",
+      "alreadyFeatured": "This job is already featured.",
+      "alreadyPublished": "This job is already live.",
+      "noCredits": "Your company has no posting credits left.",
+      "paymentInProgress": "A payment is being confirmed. Please wait a moment.",
+      "notPayable": "This order can't be paid now.",
+      "orderExpired": "This order has expired. Start checkout again.",
+      "paymentFailed": "The payment could not be confirmed.",
+      "signature": "We couldn't verify this payment. If money was taken, it will be confirmed automatically or returned by the provider.",
+      "provider": "The payment service is not available right now. Please try again."
     }
   }
 }

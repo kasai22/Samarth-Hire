@@ -23,7 +23,7 @@ export default async function JobPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ created?: string; saved?: string }>;
+  searchParams: Promise<{ created?: string; saved?: string; published?: string }>;
 }) {
   await requireCompany();
   const t = await getTranslator();
@@ -33,7 +33,7 @@ export default async function JobPage({
   const { job, can, stats } = detail;
   const o = await getJobFormOptions();
   const editable = can.manage && ['draft', 'active', 'paused'].includes(job.status);
-  const checklist = job.status === 'draft' ? publishChecklist(detail.publish_errors) : [];
+  const checklist = ['draft', 'closed', 'expired'].includes(job.status) ? publishChecklist(detail.publish_errors) : [];
   const salary = job.salary_disclosed ? formatSalaryRange(job.salary_min, job.salary_max) : null;
   const list = (opts: { value: string; label: string }[], codes: string[]) =>
     codes.length ? codes.map((c) => labelOf(opts, c)).join(', ') : '—';
@@ -86,6 +86,11 @@ export default async function JobPage({
           </div>
         </div>
       ) : null}
+      {sp.published === '1' ? (
+        <div className="sm-banner sm-banner--success portal-gap" role="status">
+          <div className="sm-banner__body">{t('billing.publishedWithCredit')}</div>
+        </div>
+      ) : null}
       {job.status === 'suspended' || job.status === 'removed' ? (
         <div className="sm-banner sm-banner--danger portal-gap" role="note">
           <div className="sm-banner__body">{t(`employer.jobs.moderated.${job.status}`)}</div>
@@ -98,6 +103,23 @@ export default async function JobPage({
       ) : null}
 
       <div className="portal-actions portal-gap">
+        {can.manage && can.publish && ['draft', 'closed', 'expired'].includes(job.status) && !checklist.length ? (
+          <Link href={`/jobs/${job.id}/checkout`} className="sm-btn sm-btn--primary sm-btn--sm">
+            {job.status === 'draft' ? t('billing.publishJob') : t('billing.renewJob')}
+          </Link>
+        ) : null}
+        {can.manage && job.status === 'payment_pending' ? (
+          <Link href={`/jobs/${job.id}/checkout`} className="sm-btn sm-btn--primary sm-btn--sm">
+            {t('billing.continuePayment')}
+          </Link>
+        ) : null}
+        {can.manage &&
+        (job.status === 'active' || job.status === 'paused') &&
+        !(job.featured_until && new Date(job.featured_until) > new Date()) ? (
+          <Link href={`/jobs/${job.id}/checkout?feature=1`} className="sm-btn sm-btn--secondary sm-btn--sm">
+            {t('billing.featureJob')}
+          </Link>
+        ) : null}
         {editable ? (
           <Link href={`/jobs/${job.id}/edit`} className="sm-btn sm-btn--primary sm-btn--sm">
             <Icon name="edit" />
@@ -150,7 +172,7 @@ export default async function JobPage({
             </p>
           )}
           <p className="portal-muted">
-            {can.publish ? t('employer.jobs.checkoutSoon') : t('employer.jobs.publishNeedsPermission')}
+            {can.publish ? t('billing.publishRuleShort') : t('employer.jobs.publishNeedsPermission')}
           </p>
         </section>
       ) : null}

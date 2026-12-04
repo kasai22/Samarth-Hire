@@ -95,8 +95,9 @@ export class FakePaymentProvider implements PaymentProvider {
 }
 
 /**
- * Razorpay TEST-mode provider. Signature verification is complete; creating orders against the
- * Razorpay test API is implemented in slice S6, when test keys are available.
+ * Razorpay TEST-mode provider. Orders are created through the Razorpay Orders API with test keys
+ * only: a key that is not `rzp_test_…` is refused here and by env validation, so no live-mode
+ * request can be made by this codebase.
  */
 export class RazorpayTestProvider implements PaymentProvider {
   readonly name = 'razorpay' as const;
@@ -104,14 +105,42 @@ export class RazorpayTestProvider implements PaymentProvider {
     private readonly keyId: string,
     private readonly keySecret: string,
     private readonly webhookSecret: string,
+    private readonly fetchImpl: typeof fetch = fetch,
   ) {
-    if (!keyId.startsWith('rzp_test_')) {
+    if (!/^rzp_test_[A-Za-z0-9]+$/.test(keyId)) {
       throw new Error('Only Razorpay TEST keys are allowed in the MVP build');
     }
   }
 
-  async createOrder(): Promise<ProviderOrder> {
-    throw new Error('Razorpay test-mode order creation is implemented in slice S6');
+  /** The key id is public by design (Razorpay Checkout needs it in the browser); the secret never leaves the server. */
+  get publicKeyId(): string {
+    return this.keyId;
+  }
+
+  async createOrder(input: CreateProviderOrderInput): Promise<ProviderOrder> {
+    if (!Number.isInteger(input.amountPaise) || input.amountPaise < 100) {
+      throw new Error('amount must be at least 100 paise');
+    }
+    const res = await this.fetchImpl('https://api.razorpay.com/v1/orders', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        authorization: `Basic ${Buffer.from(`${this.keyId}:${this.keySecret}`).toString('base64')}`,
+      },
+      body: JSON.stringify({
+        amount: input.amountPaise,
+        currency: input.currency,
+        receipt: input.orderId,
+        notes: { samarth_order_id: input.orderId },
+      }),
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!res.ok) throw new Error(`razorpay_order_failed:${res.status}`);
+    const body = (await res.json()) as { id?: unknown; amount?: unknown; currency?: unknown };
+    if (typeof body.id !== 'string' || body.amount !== input.amountPaise || body.currency !== input.currency) {
+      throw new Error('razorpay_order_mismatch');
+    }
+    return { provider: 'razorpay', providerOrderId: body.id, amountPaise: input.amountPaise, currency: input.currency };
   }
 
   verifyPaymentSignature(p: {

@@ -187,7 +187,7 @@ values
    39900, 'exclusive', 1800, 30, null, null, null, true, true, 10),
   ('featured_7d', 'featured_addon', 'Featured add-on', 'Shown at the top of matching searches for 7 days. Does not guarantee applications.',
    19900, 'exclusive', 1800, null, 7, null, null, true, true, 20),
-  ('bundle_5', 'bundle', '5-post bundle', 'Five standard posts. Each post is live for 30 days. Use within 180 days.',
+  ('bundle_5', 'bundle', '5-post bundle', 'Five standard posts. Each post is live for 30 days.',
    149900, 'exclusive', 1800, 30, null, 5, 180, true, true, 30),
   -- Coming Soon only. The schema forbids ever making this purchasable in the MVP.
   ('candidate_database', 'candidate_database', 'Candidate database', 'Coming soon.',

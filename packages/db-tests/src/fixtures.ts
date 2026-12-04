@@ -179,3 +179,35 @@ export async function companyPayload(
     ...over,
   };
 }
+
+/** A complete, publishable save_job payload (snake_case), deadline in 20 days. */
+export async function jobPayload(db: PGlite, over: Record<string, unknown> = {}): Promise<Record<string, unknown>> {
+  const sector = await sectorId(db);
+  const cat = await db.query<{ id: string }>(
+    `select id from public.job_categories where sector_id = $1 and is_active order by sort_order limit 1`,
+    [sector],
+  );
+  const exp = await db.query<{ code: string }>(
+    `select code from public.taxonomy_options where kind = 'experience_band' and is_active order by sort_order limit 1`,
+  );
+  const deadline = new Date(Date.now() + 5.5 * 3600_000 + 20 * 86400_000).toISOString().slice(0, 10);
+  return {
+    title: 'Warehouse picker',
+    sector_id: sector,
+    category_id: cat.rows[0]!.id,
+    description: 'Pick and pack orders in our Gajuwaka warehouse. Training provided on day one.',
+    vacancies: 2,
+    employment_type_code: 'full_time',
+    salary_disclosed: true,
+    salary_min: 12000,
+    salary_max: 15000,
+    salary_period: 'month',
+    locality_id: await localityId(db),
+    education_min_code: 'class_10',
+    experience_code: exp.rows[0]!.code,
+    shift_codes: ['day'],
+    application_deadline: deadline,
+    no_candidate_fees_confirmed: true,
+    ...over,
+  };
+}

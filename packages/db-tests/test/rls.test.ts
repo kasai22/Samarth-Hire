@@ -571,6 +571,15 @@ describe('function privileges', () => {
         'delete_job_draft(uuid)',
         'employer_jobs(jsonb)',
         'employer_job(uuid)',
+        // Checkout, credits and billing (Enterprise E5); payment-server functions are service-role only.
+        'create_checkout(uuid,jsonb,uuid)',
+        'cancel_checkout(uuid)',
+        'publish_with_credit(uuid)',
+        'employer_checkout(uuid)',
+        'employer_order(uuid)',
+        'employer_billing()',
+        'admin_packages()',
+        'admin_update_package(uuid,jsonb,text)',
         // Candidate RPCs (employee S1); each checks the caller inside.
         'activate_cv(uuid)',
         'admin_mark_payout_paid(uuid,text)',
