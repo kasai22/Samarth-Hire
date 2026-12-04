@@ -14,7 +14,11 @@
 // Production / real person:
 //   node scripts/bootstrap-admin.mjs --env apps/portal/.env.local --project-ref <ref> \
 //     --email <address> --name "<full name>"
-//   → Supabase emails a password-set link that opens on the admin host.
+//   → no password is set. The Admin opens <admin origin>/forgot-password in their own browser and
+//     requests the password-set email. That request uses the portal's PKCE flow, so the emailed link
+//     returns to the admin host as ?code=… and /auth/confirm can complete it in that browser. (A link
+//     requested here, server-side, would use the implicit flow: its session arrives in the URL
+//     fragment, which the server route never sees, so it would fail as "link expired".)
 // Development test account (address that cannot receive mail):
 //   ... --password-file <path outside the repository>
 //   → a generated password is written to that file (mode 600), not printed.
@@ -111,7 +115,7 @@ async function main() {
       throw new Error('refusing: --password-file must be outside the repository');
     if (existsSync(passwordFile)) throw new Error('refusing: --password-file already exists');
   } else if (!adminOrigin) {
-    throw new Error('NEXT_PUBLIC_ADMIN_ORIGIN is missing (needed for the password-set link)');
+    throw new Error('NEXT_PUBLIC_ADMIN_ORIGIN is missing (needed for the sign-in instructions)');
   }
 
   const headers = {
@@ -181,16 +185,9 @@ async function main() {
       `Admin ${userId} created (test account). Credentials written to the password file; not printed.`,
     );
   } else {
-    const redirect = encodeURIComponent(`${adminOrigin}/auth/confirm?next=/reset-password`);
-    const sent = await call(`/auth/v1/recover?redirect_to=${redirect}`, {
-      method: 'POST',
-      body: JSON.stringify({ email: payload.email }),
-    });
+    console.log(`Admin ${userId} created. No password was set.`);
     console.log(
-      `Admin ${userId} created.`,
-      sent.status < 300
-        ? 'Password-set email sent.'
-        : `Password-set email FAILED (HTTP ${sent.status}); use "Forgot password" on the admin host.`,
+      `Set the password: open ${adminOrigin}/forgot-password in your browser, request the email, and open its link in that same browser.`,
     );
   }
   console.log(
