@@ -212,7 +212,7 @@ describe('signed in, profile complete', () => {
 
   it('opens on Home with the four bottom-nav tabs', async () => {
     await renderRouter(APP_DIR, { initialUrl: '/' });
-    expect(await screen.findByText('Find work near you')).toBeTruthy();
+    expect(await screen.findByText(/^Good (morning|afternoon|evening), Asha$/)).toBeTruthy();
     for (const label of ['Home', 'Find Jobs', 'My Applications', 'My Profile']) {
       expect(screen.getByRole('tab', { name: label })).toBeTruthy();
     }
@@ -501,5 +501,90 @@ describe('Apply and My Applications (S6)', () => {
     await fireEvent.press(screen.getByTestId('segment-closed'));
     expect(await screen.findByTestId(`application-${CASHIER}`)).toBeTruthy();
     expect(screen.getByText('Not selected')).toBeTruthy();
+  });
+});
+
+describe('Home dashboard (S3)', () => {
+  beforeEach(() => fake.__reset({ signedIn: true, profile: fake.COMPLETE }));
+  const { HELPER, CASHIER } = fake.JOB_IDS;
+
+  it('greets by name and area, and shows every section from the feed', async () => {
+    await renderRouter(APP_DIR, { initialUrl: '/' });
+    expect(await screen.findByText(/^Good (morning|afternoon|evening), Asha$/)).toBeTruthy();
+    expect(screen.getByTestId('home-location')).toBeTruthy();
+    expect(screen.getByTestId('home-strength')).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Jobs open now: 2' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Saved jobs: 0' })).toBeTruthy();
+
+    // Recommended explains itself; the cashier job matches neither category nor area.
+    expect(screen.getByText('Matches your job category · your area', { exact: true })).toBeTruthy();
+    const recommended = screen.getByTestId('home-recommended');
+    expect(recommended).toBeTruthy();
+    for (const section of ['home-featured', 'home-near', 'home-categories', 'home-recent']) {
+      expect(screen.getByTestId(section)).toBeTruthy();
+    }
+    expect(screen.getByTestId(`category-${fake.IDS.CAT_A}`)).toBeTruthy();
+    expect(screen.getByText('REFER 5 FRIENDS. EARN ₹100.')).toBeTruthy();
+    expect(screen.getByText(`Your code: ${fake.REFERRAL_CODE}`)).toBeTruthy();
+    expect(screen.getAllByTestId(`apply-${CASHIER}`).length).toBeGreaterThan(0);
+  });
+
+  it('applies straight from a recommended card, Apply-first like everywhere else', async () => {
+    await renderRouter(APP_DIR, { initialUrl: '/' });
+    await fireEvent.press((await screen.findAllByTestId(`apply-${HELPER}`))[0]!);
+    await screen.findByText('Asha Kumari');
+    await fireEvent.press(screen.getByTestId('send-application'));
+    expect(await screen.findByText('Application sent')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('apply-done'));
+    await waitFor(() => expect(screen.queryAllByTestId(`apply-${HELPER}`)).toHaveLength(0));
+    expect(screen.getAllByTestId(`applied-${HELPER}`).length).toBeGreaterThan(0);
+  });
+
+  it('hands a search over to Find Jobs', async () => {
+    await renderRouter(APP_DIR, { initialUrl: '/' });
+    const search = await screen.findByTestId('home-search');
+    await fireEvent.changeText(search, 'cash');
+    await fireEvent(search, 'submitEditing');
+    await waitFor(() => expect(screen).toHavePathname('/jobs'));
+    await waitFor(() => expect(screen.queryByTestId(`job-${HELPER}`)).toBeNull());
+    expect(await screen.findByTestId(`job-${CASHIER}`)).toBeTruthy();
+    expect(screen.getByTestId('job-search').props.value).toBe('cash');
+  });
+
+  it('a popular category opens Find Jobs filtered to it', async () => {
+    await renderRouter(APP_DIR, { initialUrl: '/' });
+    await fireEvent.press(await screen.findByTestId(`category-${fake.IDS.CAT_B}`));
+    expect(await screen.findByRole('button', { name: 'Filters · 1' })).toBeTruthy();
+    expect(await screen.findByTestId(`job-${CASHIER}`)).toBeTruthy();
+    expect(screen.queryByTestId(`job-${HELPER}`)).toBeNull();
+  });
+
+  it('the Saved jobs shortcut opens the Saved list', async () => {
+    fake.db.saved = [CASHIER];
+    await renderRouter(APP_DIR, { initialUrl: '/' });
+    await fireEvent.press(await screen.findByRole('button', { name: 'Saved jobs: 1' }));
+    await waitFor(() => expect(screen).toHavePathname('/jobs'));
+    expect(await screen.findByTestId(`job-${CASHIER}`)).toBeTruthy();
+    expect(screen.queryByTestId(`job-${HELPER}`)).toBeNull();
+  });
+
+  it('shows an error with retry, then the sections once the feed loads', async () => {
+    fake.db.homeError = true;
+    await renderRouter(APP_DIR, { initialUrl: '/' });
+    const retries = await screen.findAllByRole('button', { name: 'Try again' });
+    expect(retries.length).toBeGreaterThan(0);
+    fake.db.homeError = false;
+    await fireEvent.press(retries[0]!);
+    expect(await screen.findByText('Matches your job category · your area')).toBeTruthy();
+  });
+
+  it('every section has an empty state when no jobs are open', async () => {
+    fake.db.jobs.forEach((j) => (j.live = false));
+    await renderRouter(APP_DIR, { initialUrl: '/' });
+    expect(await screen.findByText(/No matches yet/)).toBeTruthy();
+    expect(screen.getByText('No featured jobs right now.')).toBeTruthy();
+    expect(screen.getByText(/No jobs in your areas right now/)).toBeTruthy();
+    expect(screen.getByText(/No open jobs right now/)).toBeTruthy();
+    expect(screen.getByText('No new jobs this week.')).toBeTruthy();
   });
 });

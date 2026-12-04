@@ -115,12 +115,16 @@ export function JobCard({
   job,
   saved,
   onToggleSaved,
+  reasons,
 }: {
   job: api.JobCard;
   saved: boolean;
   onToggleSaved: () => void;
+  /** Why Home recommends this job (D-73), shown so the ranking is never a black box. */
+  reasons?: api.MatchReason[];
 }) {
   const t = useTranslations('employee.jobs.card');
+  const tr = useTranslations('employee.home.reasons');
   const { color, space, radius, size } = useTheme();
   const label = useLabel();
   const reference = useReferenceData().data;
@@ -207,6 +211,17 @@ export function JobCard({
         <Text variant="caption" tone="inkSubtle">
           {posted(job.published_at)}
         </Text>
+        {reasons?.length ? (
+          <View
+            style={{ flexDirection: 'row', alignItems: 'flex-start', gap: space[1] }}
+            testID={`reasons-${job.id}`}
+          >
+            <Icon name="star" size={16} color={color.brandGreen} />
+            <Text variant="caption" tone="brandGreen" weight={600} style={{ flexShrink: 1 }}>
+              {tr('prefix', { reasons: reasons.map((r) => tr(r)).join(' · ') })}
+            </Text>
+          </View>
+        ) : null}
       </Pressable>
 
       <View style={{ gap: space[2], paddingHorizontal: space[4], paddingBottom: space[4] }}>

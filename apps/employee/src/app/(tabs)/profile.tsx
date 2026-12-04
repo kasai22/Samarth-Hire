@@ -15,14 +15,11 @@ import {
   type EditableSection,
 } from '@/features/onboarding/ProfileSections';
 import { WithProfileData, type StepData } from '@/features/onboarding/StepScreen';
-import { profileStrength } from '@/features/profile/strength';
+import { openSection, profileStrength } from '@/features/profile/strength';
 import { useTheme } from '@/providers/AppProviders';
 import { Screen } from '@/ui/chrome';
 import { ProgressBar } from '@/ui/forms';
 import { Button, LanguageSwitch, ListRow, Text } from '@/ui/primitives';
-
-const openSection = (target: 'cv' | EditableSection) =>
-  router.push(target === 'cv' ? '/cv' : { pathname: '/edit/[section]', params: { section: target } });
 
 function initials(name: string | null): string {
   const parts = (name ?? '').trim().split(/\s+/).filter(Boolean);
@@ -46,7 +43,13 @@ function ProfileBody({ profile, reference }: StepData) {
   return (
     <Screen>
       <View
-        style={{ ...card, flexDirection: 'row', alignItems: 'center', gap: space[4], padding: space[4] }}
+        style={{
+          ...card,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: space[4],
+          padding: space[4],
+        }}
       >
         <View
           importantForAccessibility="no-hide-descendants"

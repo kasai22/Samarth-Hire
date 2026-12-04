@@ -1,14 +1,8 @@
 // Find Jobs (E-02, brief §6–7): search, filters & sort, paged results, and Saved jobs as a second
 // segment (no fifth tab, D-61). Results come from search_jobs (gated server-side, D-65).
 import { useEffect, useMemo, useState } from 'react';
-import {
-  ActivityIndicator,
-  FlatList,
-  Pressable,
-  RefreshControl,
-  TextInput,
-  View,
-} from 'react-native';
+import { useLocalSearchParams } from 'expo-router';
+import { ActivityIndicator, FlatList, RefreshControl, View } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import * as api from '@/lib/api';
@@ -24,9 +18,9 @@ import {
 import { AppliedStatus, JobCard } from '@/features/jobs/JobCard';
 import { useAppliedJobs } from '@/features/applications/hooks';
 import { useErrorMessage } from '@/features/onboarding/hooks';
-import { useLocale, useTheme } from '@/providers/AppProviders';
-import { textStyle } from '@/theme/theme';
-import { Button, EmptyState, Icon, Segments, Text } from '@/ui/primitives';
+import { SearchBox } from '@/features/jobs/SearchBox';
+import { useTheme } from '@/providers/AppProviders';
+import { Button, EmptyState, Segments, Text } from '@/ui/primitives';
 
 type Segment = 'all' | 'saved';
 
@@ -37,58 +31,6 @@ function useDebounced<T>(value: T, ms: number): T {
     return () => clearTimeout(id);
   }, [value, ms]);
   return v;
-}
-
-function SearchBox({ value, onChange }: { value: string; onChange: (v: string) => void }) {
-  const t = useTranslations('employee.jobs');
-  const { color, space, radius, size } = useTheme();
-  const { locale } = useLocale();
-  return (
-    <View
-      style={{
-        minHeight: size.touchMin,
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: space[2],
-        paddingLeft: space[3],
-        borderRadius: radius.pill,
-        borderWidth: 1,
-        borderColor: color.borderStrong,
-        backgroundColor: color.surface,
-      }}
-    >
-      <Icon name="search" size={20} color={color.inkMuted} />
-      <TextInput
-        accessibilityLabel={t('searchLabel')}
-        placeholder={t('searchPlaceholder')}
-        placeholderTextColor={color.inkSubtle}
-        value={value}
-        onChangeText={onChange}
-        returnKeyType="search"
-        maxLength={100}
-        testID="job-search"
-        style={[
-          textStyle('body', locale),
-          { flex: 1, color: color.ink, paddingVertical: space[2] },
-        ]}
-      />
-      {value ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('clearSearch')}
-          onPress={() => onChange('')}
-          style={{
-            width: size.touchMin,
-            height: size.touchMin,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <Icon name="x" size={20} color={color.inkMuted} />
-        </Pressable>
-      ) : null}
-    </View>
-  );
 }
 
 function SavedList() {
@@ -174,17 +116,42 @@ function SavedList() {
   );
 }
 
+/**
+ * What Home hands over (search text, a category, areas, a sort, or the Saved segment). `at` makes
+ * every hand-off distinct, so tapping the same shortcut twice applies it again.
+ */
+export type JobsHandoff = {
+  q?: string;
+  category?: string;
+  area?: string;
+  sort?: api.JobSort;
+  segment?: Segment;
+  at?: string;
+};
+
 export default function FindJobsScreen() {
   const t = useTranslations('employee.jobs');
   const tc = useTranslations('common');
   const { color, space } = useTheme();
   const message = useErrorMessage();
+  const params = useLocalSearchParams<JobsHandoff>();
   const [segment, setSegment] = useState<Segment>('all');
   const [text, setText] = useState('');
   const q = useDebounced(text.trim(), 400);
   const [filters, setFilters] = useState<api.JobFilters>({});
   const [sort, setSort] = useState<api.JobSort>('relevant');
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [handoff, setHandoff] = useState<string | undefined>();
+  if (params.at && params.at !== handoff) {
+    setHandoff(params.at);
+    setSegment(params.segment === 'saved' ? 'saved' : 'all');
+    setText(params.q ?? '');
+    setFilters({
+      ...(params.category ? { category_ids: params.category.split(',') } : {}),
+      ...(params.area ? { locality_ids: params.area.split(',') } : {}),
+    });
+    setSort(params.sort ?? 'relevant');
+  }
   const applied = useMemo(() => (q ? { ...filters, q } : filters), [filters, q]);
   const search = useJobSearch(applied, sort);
   const savedIds = useSavedIds();

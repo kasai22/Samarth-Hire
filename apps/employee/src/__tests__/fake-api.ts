@@ -65,6 +65,7 @@ export const db = {
   saved: [] as string[],
   reports: [] as string[],
   applications: [] as (Real.ApplicationDetail & { key: string })[],
+  homeError: false,
   listeners: new Set<Listener>(),
 };
 
@@ -77,6 +78,7 @@ export function __reset(opts: { signedIn?: boolean; profile?: Partial<Real.Profi
   db.saved = [];
   db.reports = [];
   db.applications = [];
+  db.homeError = false;
   db.listeners.clear();
 }
 
@@ -322,6 +324,38 @@ export async function fetchSavedJobs(): Promise<Real.SavedJob[]> {
 }
 export async function reportJob(id: string, reason: string, description: string) {
   db.reports.push(`${id}:${reason}:${description.trim()}`);
+}
+
+// ---------------- home ----------------
+export const REFERRAL_CODE = 'ASHA42K';
+/** Mirrors home_feed's rules on the sample jobs (the real scoring is tested in db-tests). */
+export async function fetchHomeFeed(): Promise<Real.HomeFeed> {
+  db.calls.push('fetchHomeFeed');
+  if (db.homeError) throw new ApiError('unknown');
+  const live = db.jobs.filter((j) => j.live).map(card);
+  const p = db.profile;
+  const applied = new Set(db.applications.map((a) => a.job_id));
+  const recommended = live
+    .filter((j) => !applied.has(j.id))
+    .map((j) => {
+      const reasons: Real.MatchReason[] = [];
+      if (p.preferred_category_ids.includes(j.category_id!)) reasons.push('category');
+      if (j.locality_id === p.locality_id) reasons.push('area');
+      return { ...j, reasons, score: reasons.length * 35 };
+    })
+    .filter((j) => j.reasons.length)
+    .sort((a, b) => b.score - a.score);
+  const counts = new Map<string, number>();
+  for (const j of live) counts.set(j.category_id!, (counts.get(j.category_id!) ?? 0) + 1);
+  return {
+    total_jobs: live.length,
+    recommended,
+    near: live.filter((j) => j.locality_id === p.locality_id),
+    recent: [...live].sort((a, b) => b.published_at.localeCompare(a.published_at)),
+    featured: live.filter((j) => j.is_featured),
+    categories: [...counts].map(([id, jobs]) => ({ id, jobs })),
+    rewards: { code: REFERRAL_CODE, amount_per_referral: 20, block_size: 5 },
+  };
 }
 
 // ---------------- applications ----------------

@@ -80,9 +80,44 @@
       "myProfile": "My Profile"
     },
     "home": {
-      "title": "Find work near you",
-      "body": "Jobs in delivery, shops, security, housekeeping and more across Visakhapatnam.",
-      "findJobs": "Find jobs"
+      "greeting": "{part, select, morning {Good morning} afternoon {Good afternoon} other {Good evening}}, {name}",
+      "greetingNoName": "{part, select, morning {Good morning} afternoon {Good afternoon} other {Good evening}}",
+      "sectionError": "We couldn't load these jobs. Check your connection and try again.",
+      "seeAll": "See all",
+      "savedJobs": "Saved jobs",
+      "allJobs": "Jobs open now",
+      "recommended": "Recommended for you",
+      "recommendedEmpty": "No matches yet. Add more job categories or areas in My Profile to get better matches.",
+      "featured": "Featured opportunities",
+      "featuredEmpty": "No featured jobs right now.",
+      "near": "Jobs near you",
+      "nearEmpty": "No jobs in your areas right now. Try Find Jobs to see other areas.",
+      "categories": "Popular job categories",
+      "categoriesEmpty": "No open jobs right now. Please check again later.",
+      "categoryA11y": "{name}, {count, plural, one {# job} other {# jobs}}",
+      "recent": "Recently posted",
+      "recentEmpty": "No new jobs this week.",
+      "reasons": {
+        "prefix": "Matches {reasons}",
+        "category": "your job category",
+        "area": "your area",
+        "preferred_area": "your preferred area",
+        "skills": "your skills",
+        "education": "your education",
+        "experience": "your experience",
+        "job_type": "your job type",
+        "shift": "your shift"
+      },
+      "rewards": {
+        "eyebrow": "SAMARTH REWARDS",
+        "title": "REFER {count} FRIENDS. EARN {amount}.",
+        "body": "Earn {amount} for every friend who joins with your code and completes their profile.",
+        "yourCode": "Your code: {code}",
+        "invite": "Invite friends",
+        "shareMessage": "Join me on Samarth to find jobs near you. Use my referral code {code} when you sign up.",
+        "shareMessageNoCode": "Join me on Samarth to find jobs near you.",
+        "terms": "Rewards are confirmed by Samarth after checks. Terms apply."
+      }
     },
     "jobs": {
       "title": "Jobs in Visakhapatnam",

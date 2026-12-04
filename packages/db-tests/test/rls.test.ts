@@ -531,6 +531,7 @@ describe('function privileges', () => {
         'complete_onboarding()',
         'confirm_age_18_plus(boolean)',
         'get_public_job(uuid)',
+        'home_feed()',
         'my_application(uuid)',
         'my_applications()',
         'my_profile_status()',

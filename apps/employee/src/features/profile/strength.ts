@@ -1,6 +1,8 @@
 // "Profile strength" on My Profile (DS ProgressBar + next best action, E-13). Required fields are
 // guaranteed by the completion gate (D-65), so they count as the base; the rest rewards optional
 // details that help employers, most useful first. Rule-based and explainable — no hidden scoring.
+import { router } from 'expo-router';
+
 import type { Profile } from '@/lib/api';
 import type { EditableSection } from '@/features/onboarding/ProfileSections';
 
@@ -40,3 +42,9 @@ export function profileStrength(p: Profile): { value: number; next: StrengthTip 
   }
   return { value: score / 100, next };
 }
+
+/** Opens where a tip's detail is added: the CV manager or a section editor. */
+export const openSection = (target: StrengthTip['target']) =>
+  router.push(
+    target === 'cv' ? '/cv' : { pathname: '/edit/[section]', params: { section: target } },
+  );

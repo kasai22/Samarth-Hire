@@ -391,6 +391,34 @@ export async function reportJob(id: string, reason: string, description: string)
   if (!r.ok) throw new ApiError(r.error ?? 'unknown');
 }
 
+// ---------------- home (S3, supabase/migrations/*_home.sql) ----------------
+/** Why a job was recommended; each reason is shown to the candidate (D-73). */
+export type MatchReason =
+  | 'category'
+  | 'area'
+  | 'preferred_area'
+  | 'skills'
+  | 'education'
+  | 'experience'
+  | 'job_type'
+  | 'shift';
+
+export type HomeFeed = {
+  total_jobs: number;
+  recommended: (JobCard & { score: number; reasons: MatchReason[] })[];
+  near: JobCard[];
+  recent: JobCard[];
+  featured: JobCard[];
+  categories: { id: string; jobs: number }[];
+  rewards: { code: string | null; amount_per_referral: number; block_size: number };
+};
+
+export async function fetchHomeFeed(): Promise<HomeFeed> {
+  const { data, error } = await db().rpc('home_feed');
+  if (error) raise(error);
+  return data as HomeFeed;
+}
+
 // ---------------- applications (S6, supabase/migrations/*_apply.sql) ----------------
 export type ApplicationStatus =
   'applied' | 'shortlisted' | 'contacted' | 'interview_scheduled' | 'selected' | 'rejected';
