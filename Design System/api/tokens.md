@@ -45,7 +45,7 @@ color: #1a2420;
 | `--ink` | #1a2420 | #eef3ef | Primary text on surface, surface-canvas, brand-gold. 15:1 on cream. |
 | `--ink-muted` | #4f5a55 | #b7c4bd | Secondary text, metadata (salary period, posted date) on surface/surface-canvas: 6.7:1. |
 | `--ink-subtle` | #646d68 | #97a69e | Placeholder, helper text, captions on surface/surface-canvas (5.0:1) and surface-sunken (4.6:1). Lowest text colour allowed. |
-| `--text-link` | #07472c | #4cb880 | Inline links on surface/surface-canvas; always underlined. |
+| `--text-link` | #013a22 | #4cb880 | Inline links on surface/surface-canvas; always underlined. |
 
 ## Color · Fills and status backgrounds
 
@@ -95,22 +95,22 @@ color: #e4dccc;
 
 ```css
 /* in a page’s CSS, in the light theme: the token’s name, with its value from the same row of the table below as the fallback, so the page draws whether or not it links tokens.css */
-color: var(--brand-green, #07472c);
+color: var(--brand-green, #013a22);
 /* a page in another theme: link or inline tokens.css, put data-theme="dark" on the element that wraps the page, and take each fallback from the dark column; where tokens.css cannot be linked, the value alone, from that theme’s column */
 color: var(--brand-green, #4cb880);
 /* on a slide, in a chart’s options, or anywhere else var() cannot go, and in an SVG attribute such as fill, which not every browser reads var() in: the value alone, from the column of the theme it is in */
-color: #07472c;
+color: #013a22;
 ```
 
 ### Tokens (30)
 
 | token | light | dark | usage |
 | --- | --- | --- | --- |
-| `--brand-green` | #07472c | #4cb880 | Primary brand colour, sampled from the logo. Primary buttons, active nav, selected chips, links on surface-canvas/surface (10.1:1). White text on it 10.8:1. |
-| `--brand-green-hover` | #0c5a39 | #66c896 | Hover fill for primary buttons (web). Text on-brand reads 8.3:1. |
-| `--brand-green-pressed` | #05361f | #3a9e6a | Pressed fill for primary buttons and the app bar on Android. |
-| `--brand-gold` | #f3ac1b | #f3ac1b | Accent sampled from the logo. FILL ONLY — highlights, 'Featured/Coming Soon' pills, illustration accents, on-dark emphasis. Never text or icons on light grounds (1.8:1 on cream). ink on it 8.1:1; it reads 5.5:1 on brand-green. |
-| `--gold-hover` | #e09a0b | #f6bd48 | Hover fill for gold (accent) buttons; ink text on it. |
+| `--brand-green` | #013a22 | #4cb880 | Primary brand colour, sampled from the logo. Primary buttons, active nav, selected chips, links on surface-canvas/surface (12.1:1). White text on it 12.9:1. |
+| `--brand-green-hover` | #064b2f | #66c896 | Hover fill for primary buttons (web). Text on-brand reads 10.2:1. |
+| `--brand-green-pressed` | #012d1b | #3a9e6a | Pressed fill for primary buttons and the app bar on Android. |
+| `--brand-gold` | #fcaa01 | #fcaa01 | Accent sampled from the logo. FILL ONLY — highlights, 'Featured/Coming Soon' pills, illustration accents, on-dark emphasis. Never text or icons on light grounds (1.8:1 on cream). ink on it 8.3:1; it reads 6.7:1 on brand-green. |
+| `--gold-hover` | #e69900 | #fdbb34 | Hover fill for gold (accent) buttons; ink text on it. |
 | `--gold-text` | #7a5200 | #f3c35a | Text/icons that must read as gold on light grounds (surface, surface-canvas, gold-100): 6.1–6.5:1. |
 | `--focus-ring` | #1b5fc1 | #8ab8ff | 2px focus ring with 2px offset, so it lands on the surrounding surface: 6.1:1 on surface, 5.7:1 on cream. Blue so it never blends into brand-green controls. |
 | `--success` | #187a43 | #62cf8f | Success text/icons (payment verified, job published) on surface: 5.4:1. Always paired with a check icon. |
@@ -131,7 +131,7 @@ color: #07472c;
 | `--inverse-ink` | #fcf7ef | #1a2420 | Text on inverse-surface. |
 | `--inverse-link` | #f3c35a | #7a5200 | Action label inside a toast (Undo, View) on inverse-surface. |
 | `--skeleton` | #ece5d7 | #22312a | Skeleton blocks on surface/surface-canvas. |
-| `--nav-surface` | #05361f | #0b130f | Android app bar and admin side nav ground. |
+| `--nav-surface` | #012d1b | #0b130f | Android app bar and admin side nav ground. |
 
 | ramp | step and value (light) | step and value (dark) |
 | --- | --- | --- |

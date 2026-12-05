@@ -34,8 +34,8 @@
       [
         "expo-notifications",
         {
-          "icon": "./assets/images/android-icon-monochrome.png",
-          "color": "#07472c",
+          "icon": "./assets/images/notification-icon.png",
+          "color": "#013a22",
           "defaultChannel": "default"
         }
       ],
@@ -44,8 +44,8 @@
         {
           "backgroundColor": "#fcf7ef",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76,
-          "dark": { "backgroundColor": "#0f1914" }
+          "imageWidth": 120,
+          "dark": { "backgroundColor": "#0f1914", "image": "./assets/images/splash-icon-dark.png" }
         }
       ],
       [

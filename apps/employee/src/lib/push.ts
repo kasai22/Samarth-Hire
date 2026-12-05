@@ -1,9 +1,9 @@
 // Android push (S8, D-75) through expo-notifications and Expo Push. Everything that touches the native
 // module lives here, so screens and tests depend on this small surface only. Pushes carry a
 // notification id and an in-app link; the text is rendered on the server in the user's language.
+import { requireOptionalNativeModule } from 'expo';
 import Constants from 'expo-constants';
 import * as Device from 'expo-device';
-import * as Notifications from 'expo-notifications';
 import { Storage as KvStore } from 'expo-sqlite/kv-store';
 import { Linking, Platform } from 'react-native';
 
@@ -15,27 +15,43 @@ export type PushData = { notification_id?: string; link?: string };
 const TOKEN_KEY = 'samarth.push_token';
 const CHANNEL = 'default'; // the dispatcher sends to this channel id
 
-Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldShowBanner: true,
-    shouldShowList: true,
-    shouldPlaySound: true,
-    shouldSetBadge: false,
-  }),
-});
+type NotificationsModule = typeof import('expo-notifications');
+let loaded: NotificationsModule | null | undefined;
 
-async function ensureChannel(): Promise<void> {
+/**
+ * expo-notifications, or null when this binary was built without it (Expo Go, or a development
+ * build older than S8). Loading it there throws "Cannot find native module", which would take the
+ * whole app down; without it the app works and push reports "unavailable" until a rebuild.
+ */
+function notificationsModule(): NotificationsModule | null {
+  if (loaded !== undefined) return loaded;
+  loaded = requireOptionalNativeModule('ExpoPushTokenManager')
+    ? // eslint-disable-next-line @typescript-eslint/no-require-imports -- loaded only when the native side exists
+      (require('expo-notifications') as NotificationsModule)
+    : null;
+  loaded?.setNotificationHandler({
+    handleNotification: async () => ({
+      shouldShowBanner: true,
+      shouldShowList: true,
+      shouldPlaySound: true,
+      shouldSetBadge: false,
+    }),
+  });
+  return loaded;
+}
+
+async function ensureChannel(Notifications: NotificationsModule): Promise<void> {
   if (Platform.OS !== 'android') return;
   // Android 13+ shows the permission prompt only once a channel exists.
   await Notifications.setNotificationChannelAsync(CHANNEL, {
     name: 'Samarth',
-    // eslint-disable-next-line import/namespace -- enum re-exported via `export *`, which the resolver misses
     importance: Notifications.AndroidImportance.HIGH,
   });
 }
 
 export async function getPushPermission(): Promise<PushPermission> {
-  if (!Device.isDevice) return 'unavailable';
+  const Notifications = notificationsModule();
+  if (!Notifications || !Device.isDevice) return 'unavailable';
   const p = await Notifications.getPermissionsAsync();
   if (p.granted) return 'granted';
   return p.canAskAgain ? 'undetermined' : 'denied';
@@ -48,9 +64,10 @@ function projectId(): string | undefined {
 
 /** Registers this phone for pushes when permission is granted. False when it cannot (no FCM, offline). */
 export async function syncPushToken(): Promise<boolean> {
-  if ((await getPushPermission()) !== 'granted') return false;
+  const Notifications = notificationsModule();
+  if (!Notifications || (await getPushPermission()) !== 'granted') return false;
   try {
-    await ensureChannel();
+    await ensureChannel(Notifications);
     const { data: token } = await Notifications.getExpoPushTokenAsync({ projectId: projectId() });
     await api.registerPushToken(token, Constants.expoConfig?.version ?? 'unknown');
     KvStore.setItemSync(TOKEN_KEY, token);
@@ -62,9 +79,10 @@ export async function syncPushToken(): Promise<boolean> {
 
 /** Asks for permission (once Android allows it) and registers the phone. */
 export async function enablePush(): Promise<PushPermission> {
+  const Notifications = notificationsModule();
   let state = await getPushPermission();
-  if (state === 'undetermined') {
-    await ensureChannel();
+  if (Notifications && state === 'undetermined') {
+    await ensureChannel(Notifications);
     await Notifications.requestPermissionsAsync();
     state = await getPushPermission();
   }
@@ -91,6 +109,8 @@ export function subscribePushEvents(handlers: {
   onReceive: () => void;
   onOpen: (data: PushData) => void;
 }): () => void {
+  const Notifications = notificationsModule();
+  if (!Notifications) return () => undefined;
   const received = Notifications.addNotificationReceivedListener(() => handlers.onReceive());
   const opened = Notifications.addNotificationResponseReceivedListener((r) => {
     handlers.onOpen(r.notification.request.content.data as PushData);

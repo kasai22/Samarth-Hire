@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import type { ReactNode } from 'react';
 import { supabaseConfigured } from '@/lib/env';
 import { getTranslator } from '@/i18n/server';
@@ -16,7 +17,14 @@ export async function AuthCard({
   return (
     <main id="main" className="shell-auth">
       <section className="shell-card shell-auth__card" aria-labelledby="auth-title">
-        <p className="shell-auth__brand">{t('common.appName')}</p>
+        <Image
+          src="/brand/samarth-logo-lockup.png"
+          alt={t('common.appName')}
+          width={1662}
+          height={523}
+          className="shell-auth__brand"
+          preload
+        />
         <h1 id="auth-title" className="shell-title">
           {title}
         </h1>

@@ -7,7 +7,7 @@ import { useUnreadCount } from '@/features/notifications/hooks';
 import { useTheme } from '@/providers/AppProviders';
 import { Icon, Text } from '@/ui/primitives';
 
-export function NotificationBell({ onNav }: { onNav: boolean }) {
+export function NotificationBell() {
   const t = useTranslations('employee.notifications');
   const { color, size, radius } = useTheme();
   const unread = useUnreadCount();
@@ -24,7 +24,7 @@ export function NotificationBell({ onNav }: { onNav: boolean }) {
         justifyContent: 'center',
       }}
     >
-      <Icon name="bell" color={onNav ? color.onNav : color.ink} />
+      <Icon name="bell" color={color.ink} />
       {unread ? (
         <View
           testID="unread-badge"

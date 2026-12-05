@@ -1,12 +1,12 @@
 /* Samarth — generated from tokens.json */
 :root, [data-theme="light"] {
-  --brand-green: #07472c; /* Primary brand colour, sampled from the logo. Primary buttons, active nav, selected chips, links on surface-canvas/surface (10.1:1). White text on it 10.8:1. */
-  --brand-green-hover: #0c5a39; /* Hover fill for primary buttons (web). Text on-brand reads 8.3:1. */
-  --brand-green-pressed: #05361f; /* Pressed fill for primary buttons and the app bar on Android. */
-  --green-100: #dcebe2; /* Tint: Shortlisted badge, selected chip fill, success banners. brand-green text on it 8.8:1. */
+  --brand-green: #013a22; /* Primary brand colour, sampled from the logo. Primary buttons, active nav, selected chips, links on surface-canvas/surface (12.1:1). White text on it 12.9:1. */
+  --brand-green-hover: #064b2f; /* Hover fill for primary buttons (web). Text on-brand reads 10.2:1. */
+  --brand-green-pressed: #012d1b; /* Pressed fill for primary buttons and the app bar on Android. */
+  --green-100: #dcebe2; /* Tint: Shortlisted badge, selected chip fill, success banners. brand-green text on it 10.4:1. */
   --green-050: #eef5f0; /* Subtle tint: highlighted rows, selected list items. */
-  --brand-gold: #f3ac1b; /* Accent sampled from the logo. FILL ONLY — highlights, 'Featured/Coming Soon' pills, illustration accents, on-dark emphasis. Never text or icons on light grounds (1.8:1 on cream). ink on it 8.1:1; it reads 5.5:1 on brand-green. */
-  --gold-hover: #e09a0b; /* Hover fill for gold (accent) buttons; ink text on it. */
+  --brand-gold: #fcaa01; /* Accent sampled from the logo. FILL ONLY — highlights, 'Featured/Coming Soon' pills, illustration accents, on-dark emphasis. Never text or icons on light grounds (1.8:1 on cream). ink on it 8.3:1; it reads 6.7:1 on brand-green. */
+  --gold-hover: #e69900; /* Hover fill for gold (accent) buttons; ink text on it. */
   --gold-100: #fdefcf; /* Tint: Interview Scheduled badge, Coming Soon card ground, warning banners. gold-text on it 6.1:1. */
   --gold-text: #7a5200; /* Text/icons that must read as gold on light grounds (surface, surface-canvas, gold-100): 6.1–6.5:1. */
   --surface-canvas: #fcf7ef; /* App/page background, sampled from the logo ground. Warm cream, not white. */
@@ -41,7 +41,7 @@
   --inverse-ink: #fcf7ef; /* Text on inverse-surface. */
   --inverse-link: #f3c35a; /* Action label inside a toast (Undo, View) on inverse-surface. */
   --skeleton: #ece5d7; /* Skeleton blocks on surface/surface-canvas. */
-  --nav-surface: #05361f; /* Android app bar and admin side nav ground. */
+  --nav-surface: #012d1b; /* Android app bar and admin side nav ground. */
   --on-nav: #fcf7ef; /* Text/icons on nav-surface. */
   --on-nav-muted: #b9cfc2; /* Inactive items on nav-surface. */
   --shadow-sm: 0 1px 2px rgba(26,36,32,0.08); /* Resting cards on surface-canvas (with border). */
@@ -54,8 +54,8 @@
   --brand-green-pressed: #3a9e6a;
   --green-100: #183d2a;
   --green-050: #132a1f;
-  --brand-gold: #f3ac1b;
-  --gold-hover: #f6bd48;
+  --brand-gold: #fcaa01;
+  --gold-hover: #fdbb34;
   --gold-100: #3a2e12;
   --gold-text: #f3c35a;
   --surface-canvas: #0f1914;

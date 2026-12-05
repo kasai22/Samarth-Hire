@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { IconName } from '@samarth/design-tokens/icons';
@@ -35,7 +36,16 @@ export function SideNav({
   return (
     <nav className="sm-snav" aria-label={ariaLabel}>
       <div className="sm-snav__brand">
-        {brand} <span className="shell-brand-suffix">{brandSuffix}</span>
+        {/* Reversed logo (cream + gold) on the dark-green nav-surface. */}
+        <Image
+          src="/brand/samarth-logo-horizontal-reversed.png"
+          alt={brand}
+          width={659}
+          height={192}
+          className="shell-brand-logo"
+          loading="eager"
+        />
+        <span className="shell-brand-suffix">{brandSuffix}</span>
       </div>
       {entries.map((e, i) => {
         if (e.type === 'group') {

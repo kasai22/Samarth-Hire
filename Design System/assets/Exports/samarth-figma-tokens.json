@@ -4,23 +4,23 @@
   "light": {
    "brand-green": {
     "$type": "color",
-    "$value": "#07472c",
-    "$description": "Primary brand colour, sampled from the logo. Primary buttons, active nav, selected chips, links on surface-canvas/surface (10.1:1). White text on it 10.8:1."
+    "$value": "#013a22",
+    "$description": "Primary brand colour, sampled from the logo. Primary buttons, active nav, selected chips, links on surface-canvas/surface (12.1:1). White text on it 12.9:1."
    },
    "brand-green-hover": {
     "$type": "color",
-    "$value": "#0c5a39",
-    "$description": "Hover fill for primary buttons (web). Text on-brand reads 8.3:1."
+    "$value": "#064b2f",
+    "$description": "Hover fill for primary buttons (web). Text on-brand reads 10.2:1."
    },
    "brand-green-pressed": {
     "$type": "color",
-    "$value": "#05361f",
+    "$value": "#012d1b",
     "$description": "Pressed fill for primary buttons and the app bar on Android."
    },
    "green-100": {
     "$type": "color",
     "$value": "#dcebe2",
-    "$description": "Tint: Shortlisted badge, selected chip fill, success banners. brand-green text on it 8.8:1."
+    "$description": "Tint: Shortlisted badge, selected chip fill, success banners. brand-green text on it 10.4:1."
    },
    "green-050": {
     "$type": "color",
@@ -29,12 +29,12 @@
    },
    "brand-gold": {
     "$type": "color",
-    "$value": "#f3ac1b",
-    "$description": "Accent sampled from the logo. FILL ONLY — highlights, 'Featured/Coming Soon' pills, illustration accents, on-dark emphasis. Never text or icons on light grounds (1.8:1 on cream). ink on it 8.1:1; it reads 5.5:1 on brand-green."
+    "$value": "#fcaa01",
+    "$description": "Accent sampled from the logo. FILL ONLY — highlights, 'Featured/Coming Soon' pills, illustration accents, on-dark emphasis. Never text or icons on light grounds (1.8:1 on cream). ink on it 8.3:1; it reads 6.7:1 on brand-green."
    },
    "gold-hover": {
     "$type": "color",
-    "$value": "#e09a0b",
+    "$value": "#e69900",
     "$description": "Hover fill for gold (accent) buttons; ink text on it."
    },
    "gold-100": {
@@ -209,7 +209,7 @@
    },
    "nav-surface": {
     "$type": "color",
-    "$value": "#05361f",
+    "$value": "#012d1b",
     "$description": "Android app bar and admin side nav ground."
    },
    "on-nav": {
@@ -227,12 +227,12 @@
    "brand-green": {
     "$type": "color",
     "$value": "#4cb880",
-    "$description": "Primary brand colour, sampled from the logo. Primary buttons, active nav, selected chips, links on surface-canvas/surface (10.1:1). White text on it 10.8:1."
+    "$description": "Primary brand colour, sampled from the logo. Primary buttons, active nav, selected chips, links on surface-canvas/surface (12.1:1). White text on it 12.9:1."
    },
    "brand-green-hover": {
     "$type": "color",
     "$value": "#66c896",
-    "$description": "Hover fill for primary buttons (web). Text on-brand reads 8.3:1."
+    "$description": "Hover fill for primary buttons (web). Text on-brand reads 10.2:1."
    },
    "brand-green-pressed": {
     "$type": "color",
@@ -242,7 +242,7 @@
    "green-100": {
     "$type": "color",
     "$value": "#183d2a",
-    "$description": "Tint: Shortlisted badge, selected chip fill, success banners. brand-green text on it 8.8:1."
+    "$description": "Tint: Shortlisted badge, selected chip fill, success banners. brand-green text on it 10.4:1."
    },
    "green-050": {
     "$type": "color",
@@ -251,12 +251,12 @@
    },
    "brand-gold": {
     "$type": "color",
-    "$value": "#f3ac1b",
-    "$description": "Accent sampled from the logo. FILL ONLY — highlights, 'Featured/Coming Soon' pills, illustration accents, on-dark emphasis. Never text or icons on light grounds (1.8:1 on cream). ink on it 8.1:1; it reads 5.5:1 on brand-green."
+    "$value": "#fcaa01",
+    "$description": "Accent sampled from the logo. FILL ONLY — highlights, 'Featured/Coming Soon' pills, illustration accents, on-dark emphasis. Never text or icons on light grounds (1.8:1 on cream). ink on it 8.3:1; it reads 6.7:1 on brand-green."
    },
    "gold-hover": {
     "$type": "color",
-    "$value": "#f6bd48",
+    "$value": "#fdbb34",
     "$description": "Hover fill for gold (accent) buttons; ink text on it."
    },
    "gold-100": {

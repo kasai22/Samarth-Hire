@@ -22,7 +22,7 @@ export default function TabsLayout() {
           <AppBar
             variant={route.name === 'index' ? 'brand' : 'standard'}
             title={title(route.name)}
-            action={<NotificationBell onNav={route.name === 'index'} />}
+            action={<NotificationBell />}
           />
         ),
         sceneStyle: { backgroundColor: color.surfaceCanvas },

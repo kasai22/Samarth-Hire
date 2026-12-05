@@ -12,10 +12,10 @@ describe('design tokens', () => {
   });
 
   it('keeps brand colours and resolves aliases per theme', () => {
-    expect(colors.light.brandGreen).toBe('#07472c');
-    expect(colors.light.brandGold).toBe('#f3ac1b');
+    expect(colors.light.brandGreen).toBe('#013a22');
+    expect(colors.light.brandGold).toBe('#fcaa01');
     expect(colors.light.surfaceCanvas).toBe('#fcf7ef');
-    expect(colors.light.textLink).toBe('#07472c'); // alias {brand-green}
+    expect(colors.light.textLink).toBe('#013a22'); // alias {brand-green}
     expect(colors.dark.textLink).toBe('#4cb880');
     expect(colors.light.onGold).toBe('#1a2420'); // never white on gold
   });

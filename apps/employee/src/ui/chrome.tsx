@@ -12,7 +12,52 @@ import { useTranslations } from 'use-intl';
 import { useTheme } from '@/providers/AppProviders';
 import { Icon, Text } from '@/ui/primitives';
 
-/** brand = nav-surface with the Samarth wordmark (Home); standard = surface + title. */
+/** Logo artwork (D-71). Full colour on light grounds; reversed (cream + gold) on dark ones. */
+const LOGO = {
+  lockup: {
+    light: require('../../assets/images/samarth-logo-lockup.png'),
+    dark: require('../../assets/images/samarth-logo-lockup-reversed.png'),
+    ratio: 1662 / 523,
+  },
+  horizontal: {
+    light: require('../../assets/images/samarth-logo-horizontal.png'),
+    dark: require('../../assets/images/samarth-logo-horizontal-reversed.png'),
+    ratio: 659 / 192,
+  },
+  mark: {
+    light: require('../../assets/images/samarth-mark.png'),
+    dark: require('../../assets/images/samarth-mark-reversed.png'),
+    ratio: 219 / 256,
+  },
+} as const;
+
+/** One logo variant at a given height, switching to the reversed artwork in dark mode. */
+function Logo({
+  kind,
+  height,
+  label,
+}: {
+  kind: keyof typeof LOGO;
+  height: number;
+  label?: string;
+}) {
+  const { name } = useTheme();
+  const art = LOGO[kind];
+  return (
+    <Image
+      source={name === 'dark' ? art.dark : art.light}
+      accessible={!!label}
+      accessibilityLabel={label}
+      contentFit="contain"
+      style={{ width: height * art.ratio, height }}
+    />
+  );
+}
+
+/**
+ * Top app bar. brand = the Samarth logo (Home); standard = the S mark + screen title.
+ * Both sit on surface so the logo shows in its own green and gold.
+ */
 export function AppBar({
   variant,
   title,
@@ -29,30 +74,39 @@ export function AppBar({
     <View
       style={{
         paddingTop: insets.top,
-        backgroundColor: brand ? color.navSurface : color.surface,
-        borderBottomWidth: brand ? 0 : 1,
+        backgroundColor: color.surface,
+        borderBottomWidth: 1,
         borderBottomColor: color.border,
       }}
     >
-      <StatusBar style={brand || name === 'dark' ? 'light' : 'dark'} />
+      <StatusBar style={name === 'dark' ? 'light' : 'dark'} />
       <View
         style={{
           height: size.appbarH,
           flexDirection: 'row',
           alignItems: 'center',
+          gap: space[3],
           paddingHorizontal: space[4],
         }}
       >
-        <Text
-          variant={brand ? 'h2' : 'h3'}
-          tone={brand ? 'onNav' : 'ink'}
-          accessibilityRole="header"
-          numberOfLines={1}
-          weight={brand ? 700 : undefined}
-          style={{ flexShrink: 1 }}
-        >
-          {title}
-        </Text>
+        {brand ? (
+          <View accessible accessibilityRole="header" accessibilityLabel={title}>
+            <Logo kind="horizontal" height={36} />
+          </View>
+        ) : (
+          <>
+            <Logo kind="mark" height={28} />
+            <Text
+              variant="h3"
+              tone="ink"
+              accessibilityRole="header"
+              numberOfLines={1}
+              style={{ flexShrink: 1 }}
+            >
+              {title}
+            </Text>
+          </>
+        )}
         {action ? <View style={{ marginLeft: 'auto' }}>{action}</View> : null}
       </View>
     </View>
@@ -148,25 +202,21 @@ export function Screen({ children }: { children: ReactNode }) {
   );
 }
 
-/** Aspect ratio of assets/images/samarth-logo-lockup.png (1600 × 498, transparent background). */
-const LOCKUP_RATIO = 1600 / 498;
-
 /** Primary logo (D-71): S mark, wordmark and tagline on a transparent background. */
 export function BrandLockup({ width = 280 }: { width?: number }) {
   const t = useTranslations('common');
   return (
-    <Image
-      source={require('../../assets/images/samarth-logo-lockup.png')}
-      accessibilityLabel={`${t('appName')}. ${t('tagline')}`}
-      contentFit="contain"
-      style={{ width, height: width / LOCKUP_RATIO }}
+    <Logo
+      kind="lockup"
+      height={width / LOGO.lockup.ratio}
+      label={`${t('appName')}. ${t('tagline')}`}
     />
   );
 }
 
 /** Screen 1: splash shown while the session and profile state load. */
 export function BrandSplash() {
-  const { color } = useTheme();
+  const { name, color } = useTheme();
   return (
     <View
       testID="brand-splash"
@@ -177,7 +227,7 @@ export function BrandSplash() {
         backgroundColor: color.surfaceCanvas,
       }}
     >
-      <StatusBar style="dark" />
+      <StatusBar style={name === 'dark' ? 'light' : 'dark'} />
       <BrandLockup width={300} />
     </View>
   );
@@ -235,6 +285,9 @@ export function FormScreen({
             <Icon name="arrow-left" color={color.ink} />
           </Pressable>
         ) : null}
+        <View style={{ marginLeft: onBack ? space[1] : space[2] }}>
+          <Logo kind="horizontal" height={28} />
+        </View>
       </View>
       <ScrollView
         keyboardShouldPersistTaps="handled"
