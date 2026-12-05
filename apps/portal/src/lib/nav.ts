@@ -61,21 +61,6 @@ export function employerNavFor(permissions: readonly CompanyPermission[]) {
 /** The Candidate Database entry: always "Soon", never a working feature in the MVP (BRL-10). */
 export const CANDIDATE_DATABASE_HREF = '/candidate-database';
 
-export const ADMIN_SECTIONS = [
-  'candidates',
-  'employers',
-  'jobs',
-  'reports',
-  'orders',
-  'rewards',
-  'analytics',
-  'taxonomy',
-  'content',
-  'audit',
-  'data-requests',
-] as const;
-export type AdminSection = (typeof ADMIN_SECTIONS)[number];
-
 export interface AdminNavItem {
   href: string;
   labelKey: string;
@@ -135,25 +120,18 @@ export const ADMIN_NAV: AdminNavItem[] = [
     group: 'operate',
   },
   {
+    href: '/refunds',
+    labelKey: 'admin.nav.refunds',
+    icon: 'rupee',
+    permission: 'payments.read',
+    group: 'operate',
+  },
+  {
     href: '/rewards',
     labelKey: 'admin.nav.rewards',
     icon: 'star',
     permission: 'rewards.manage',
     group: 'operate',
-  },
-  {
-    href: '/analytics',
-    labelKey: 'admin.nav.analytics',
-    icon: 'trend-up',
-    permission: 'analytics.view',
-    group: 'operate',
-  },
-  {
-    href: '/taxonomy',
-    labelKey: 'admin.nav.taxonomy',
-    icon: 'filter',
-    permission: 'taxonomy.manage',
-    group: 'configure',
   },
   {
     href: '/packages',
@@ -163,9 +141,9 @@ export const ADMIN_NAV: AdminNavItem[] = [
     group: 'configure',
   },
   {
-    href: '/content',
-    labelKey: 'admin.nav.content',
-    icon: 'edit',
+    href: '/settings',
+    labelKey: 'admin.nav.settings',
+    icon: 'settings',
     permission: 'content.manage',
     group: 'configure',
   },
@@ -187,10 +165,6 @@ export const ADMIN_NAV: AdminNavItem[] = [
 
 export function adminNavFor(role: AdminRole): AdminNavItem[] {
   return ADMIN_NAV.filter((item) => roleHasPermission(role, item.permission));
-}
-
-export function adminSectionPermission(section: AdminSection): Permission {
-  return ADMIN_NAV.find((i) => i.href === `/${section}`)!.permission;
 }
 
 /**

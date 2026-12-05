@@ -161,8 +161,8 @@ describe('session claims', () => {
 
 it('shows the single Admin the whole console navigation (D-109)', () => {
   const hrefs = adminNavFor('admin').map((i) => i.href);
-  expect(hrefs).toHaveLength(14);
-  for (const h of ['/', '/analytics', '/rewards', '/packages', '/candidates', '/job-edits']) {
+  expect(hrefs).toHaveLength(13);
+  for (const h of ['/', '/refunds', '/settings', '/rewards', '/packages', '/candidates', '/job-edits']) {
     expect(hrefs).toContain(h);
   }
   expect(hrefs).not.toContain('/admins');

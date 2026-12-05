@@ -81,6 +81,7 @@ export const ORDER_EXCEPTIONS = [
   'amount_mismatch',
   'late_payment',
   'duplicate_payment',
+  'webhook_delayed',
 ] as const;
 export type OrderException = (typeof ORDER_EXCEPTIONS)[number];
 

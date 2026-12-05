@@ -45,10 +45,11 @@ test.describe('applicant tracking', () => {
   });
 
   test('applicant pages and the CV route do not exist on the admin host', async ({ page }) => {
-    // Signed-out admin-host visitors go to the admin sign-in; the employer pages are never served there.
+    // The employer pages are never served there: the admin console has no catch-all section route
+    // (release Phase 1), so they are plain 404s and never the employer sign-in.
     for (const path of ['/applicants', '/interviews']) {
-      await page.goto(`${ADMIN}${path}`);
-      await expect(page).toHaveURL(`${ADMIN}/login`);
+      const res = await page.goto(`${ADMIN}${path}`);
+      expect(res?.status(), path).toBe(404);
       await expect(page.getByText('Sign in to Samarth for employers')).toHaveCount(0);
     }
     for (const path of [`/applicants/${ID}`, '/api/v1/files/cv']) {

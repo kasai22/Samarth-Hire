@@ -13,10 +13,11 @@ describe('i18n', () => {
     expect(missing).not.toContain('common.languageName.te');
   });
 
-  it('has a Telugu string for every key (machine-translated pending review, D-70)', () => {
+  it('has a Telugu string for every user-facing key (machine-translated pending review, D-70)', () => {
     const missing: string[] = [];
     getMessages('te', (k) => missing.push(k));
-    expect(missing).toEqual([]);
+    // The admin console is staff-only and English-only (D-111); every other key needs Telugu.
+    expect(missing.filter((k) => !k.startsWith('admin.'))).toEqual([]);
   });
 
   it('has a message for every shared validation key', () => {

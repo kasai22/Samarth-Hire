@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { ADMIN_ROLES, PERMISSIONS, roleHasPermission } from '@samarth/shared';
-import { ADMIN_NAV, ADMIN_SECTIONS, adminNavFor } from '@/lib/nav';
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { ADMIN_NAV, adminNavFor } from '@/lib/nav';
 import { sessionUserFromClaims, gateFor } from '@/lib/session';
 
 describe('single Admin role (D-109)', () => {
@@ -13,7 +16,18 @@ describe('single Admin role (D-109)', () => {
   it('shows the Admin every console section and no Admin users page', () => {
     expect(adminNavFor('admin')).toEqual(ADMIN_NAV);
     expect(ADMIN_NAV.map((i) => i.href)).not.toContain('/admins');
-    expect(ADMIN_SECTIONS as readonly string[]).not.toContain('admins');
+  });
+
+  it('links every console nav item to a built page, with no placeholder sections (release Phase 1)', () => {
+    const dir = fileURLToPath(new URL('../src/app/admin/(console)/', import.meta.url));
+    for (const item of ADMIN_NAV) {
+      const page = item.href === '/' ? 'page.tsx' : `${item.href.slice(1)}/page.tsx`;
+      expect(existsSync(resolve(dir, page)), item.href).toBe(true);
+    }
+    expect(existsSync(resolve(dir, '[section]'))).toBe(false);
+    for (const deferred of ['/analytics', '/taxonomy', '/content']) {
+      expect(ADMIN_NAV.map((i) => i.href)).not.toContain(deferred);
+    }
   });
 });
 

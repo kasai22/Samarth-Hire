@@ -6,6 +6,8 @@
  *    with --strict (go-live gate) they fail too.
  * Telugu is machine-drafted for now (D-70, amends D-43); every string still needs native review before
  * release — tracked in packages/i18n/TELUGU_REVIEW.md.
+ * The admin console is operated by Samarth staff in English (D-111): null Telugu under `admin.*` is
+ * allowed even with --strict, because no candidate or employer ever sees those strings.
  */
 import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -30,7 +32,10 @@ const teKeys = flatten(te);
 const missing = [...enKeys.keys()].filter((k) => !teKeys.has(k));
 const extra = [...teKeys.keys()].filter((k) => !enKeys.has(k));
 const emptyEn = [...enKeys].filter(([, v]) => typeof v !== 'string' || v.trim() === '').map(([k]) => k);
-const pending = [...teKeys].filter(([, v]) => v === null).map(([k]) => k);
+const ENGLISH_ONLY = ['admin.'];
+const englishOnly = (k) => ENGLISH_ONLY.some((p) => k.startsWith(p));
+const pending = [...teKeys].filter(([k, v]) => v === null && !englishOnly(k)).map(([k]) => k);
+const adminEnglish = [...teKeys].filter(([k, v]) => v === null && englishOnly(k)).length;
 const badTe = [...teKeys].filter(([, v]) => v !== null && (typeof v !== 'string' || v.trim() === '')).map(([k]) => k);
 
 let failed = false;
@@ -51,5 +56,6 @@ if (pending.length) {
     console.error(`✗ ${line}`);
   } else console.warn(`! ${line} Run with --strict for the go-live gate.`);
 }
+if (adminEnglish) console.log(`  ${adminEnglish} admin console strings are English-only (D-111).`);
 if (failed) process.exit(1);
 console.log(`✓ i18n catalogs have matching keys (${enKeys.size} keys)`);

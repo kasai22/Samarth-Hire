@@ -32,6 +32,7 @@ create table auth.users (
   raw_user_meta_data jsonb not null default '{}'::jsonb,
   is_anonymous boolean not null default false,
   last_sign_in_at timestamptz, -- GoTrue column read by company_team()
+  deleted_at timestamptz, -- GoTrue soft delete, read by admin_finish_erasure()
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );

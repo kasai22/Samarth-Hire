@@ -28,6 +28,24 @@ export interface PaymentProvider {
   }): boolean;
   /** Webhook signature: HMAC-SHA256(rawBody, webhookSecret). Must use the raw request body. */
   verifyWebhookSignature(rawBody: string, signature: string): boolean;
+  /**
+   * Asks the gateway to refund part or all of a captured payment (D-81). Only ever called after an
+   * Admin approved the refund at aal2; the outcome is recorded by payment_refund_result.
+   */
+  refund(input: RefundInput): Promise<ProviderRefund>;
+}
+
+export interface RefundInput {
+  refundId: string; // our refunds.id (sent as the gateway receipt / note for reconciliation)
+  providerPaymentId: string;
+  amountPaise: number;
+}
+
+export interface ProviderRefund {
+  providerRefundId: string;
+  /** processed = money returned; pending = accepted, final result arrives by webhook; failed = refused. */
+  status: 'processed' | 'pending' | 'failed';
+  error?: string;
 }
 
 export function hmacSha256Hex(secret: string, payload: string): string {
@@ -91,6 +109,14 @@ export class FakePaymentProvider implements PaymentProvider {
 
   verifyWebhookSignature(rawBody: string, signature: string) {
     return signaturesMatch(hmacSha256Hex(this.webhookSecret, rawBody), signature);
+  }
+
+  /** Simulated refund: no money moves. Labelled "fake" everywhere it is shown (D-81). */
+  async refund(input: RefundInput): Promise<ProviderRefund> {
+    if (!Number.isInteger(input.amountPaise) || input.amountPaise <= 0) {
+      return { providerRefundId: '', status: 'failed', error: 'invalid_amount' };
+    }
+    return { providerRefundId: `fake_rfnd_${randomUUID()}`, status: 'processed' };
   }
 }
 
@@ -156,5 +182,37 @@ export class RazorpayTestProvider implements PaymentProvider {
 
   verifyWebhookSignature(rawBody: string, signature: string) {
     return signaturesMatch(hmacSha256Hex(this.webhookSecret, rawBody), signature);
+  }
+
+  /** Razorpay Refunds API (test keys only here). A pending refund is finished by the refund webhook. */
+  async refund(input: RefundInput): Promise<ProviderRefund> {
+    const res = await this.fetchImpl(
+      `https://api.razorpay.com/v1/payments/${encodeURIComponent(input.providerPaymentId)}/refund`,
+      {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          authorization: `Basic ${Buffer.from(`${this.keyId}:${this.keySecret}`).toString('base64')}`,
+        },
+        body: JSON.stringify({
+          amount: input.amountPaise,
+          speed: 'normal',
+          receipt: input.refundId,
+          notes: { samarth_refund_id: input.refundId },
+        }),
+        signal: AbortSignal.timeout(15_000),
+      },
+    );
+    const body = (await res.json().catch(() => ({}))) as {
+      id?: unknown;
+      status?: unknown;
+      error?: { code?: unknown };
+    };
+    if (!res.ok || typeof body.id !== 'string') {
+      const code = typeof body.error?.code === 'string' ? body.error.code : `http_${res.status}`;
+      return { providerRefundId: '', status: 'failed', error: code.slice(0, 100) };
+    }
+    const status = body.status === 'processed' ? 'processed' : body.status === 'failed' ? 'failed' : 'pending';
+    return { providerRefundId: body.id, status };
   }
 }
