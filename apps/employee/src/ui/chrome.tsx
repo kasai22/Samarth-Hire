@@ -355,6 +355,7 @@ export function Sheet({
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <KeyboardAvoidingView behavior="height" style={{ flex: 1 }}>
         <Pressable
+          accessibilityRole="button"
           accessibilityLabel={t('close')}
           onPress={onClose}
           style={{ flex: 1, backgroundColor: color.scrim }}

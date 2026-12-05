@@ -5,6 +5,12 @@
 The product owner approved machine translation for development (2026-12-03, D-70, amending D-43).
 A native Telugu reviewer must sign off before release. This is a go-live gate.
 
+## Review package and workflow
+The reviewer works from CSV files, not from this JSON: see `Docs/release/telugu-review/README.md`.
+`pnpm i18n:review export` writes them; `pnpm i18n:review import <csv> --reviewer "Name"` applies
+corrections and records who reviewed what (`te-review-status.json`); `pnpm i18n:review status`
+shows progress. A string counts as reviewed **only** through that import.
+
 ## What to review
 - `messages/te.json`: all keys. Keep `{placeholders}` exactly as they are.
 - Taxonomy labels in the database (`label_te` / `name_te`: sectors, categories, localities,

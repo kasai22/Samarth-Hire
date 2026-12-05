@@ -304,6 +304,8 @@ export function ChipGroup({
               accessibilityLabel={o.label}
               disabled={blocked}
               onPress={() => toggle(o.value)}
+              // 40dp chip, 48dp touch target (Android / WCAG 2.5.8).
+              hitSlop={{ top: 4, bottom: 4 }}
               style={{
                 minHeight: 40,
                 flexDirection: 'row',
@@ -545,6 +547,7 @@ function OptionSheet({
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <Pressable
+        accessibilityRole="button"
         accessibilityLabel={t('close')}
         onPress={onClose}
         style={{ flex: 1, backgroundColor: color.scrim }}

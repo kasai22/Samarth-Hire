@@ -248,6 +248,7 @@ export function LanguageSwitch() {
             accessibilityState={{ checked: selected }}
             accessibilityLanguage={option === 'te' ? 'te-IN' : 'en-IN'}
             onPress={() => setLocale(option)}
+            hitSlop={{ top: 4, bottom: 4 }}
             style={{
               minHeight: 40,
               minWidth: 72,
@@ -353,6 +354,7 @@ export function Segments<V extends string>({
             accessibilityRole="tab"
             accessibilityState={{ selected }}
             onPress={() => onChange(o.value)}
+            hitSlop={{ top: 4, bottom: 4 }}
             testID={`segment-${o.value}`}
             style={{
               flex: 1,
