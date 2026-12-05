@@ -13,6 +13,7 @@ test.describe('employer app host', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     const headers = res!.headers();
     expect(headers['x-frame-options']).toBe('DENY');
+    expect(headers['strict-transport-security']).toBe('max-age=63072000');
     expect(headers['x-content-type-options']).toBe('nosniff');
     expect(headers['x-powered-by']).toBeUndefined();
   });

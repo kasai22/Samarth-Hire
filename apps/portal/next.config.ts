@@ -1,8 +1,11 @@
 import type { NextConfig } from 'next';
 
 // Security headers for every response. The nonce-based Content-Security-Policy is set per request
-// by src/proxy.ts (src/lib/csp.ts); HSTS is sent by the hosting platform on the production domains.
+// by src/proxy.ts (src/lib/csp.ts). HSTS is sent by the app as well as the host, so it holds on any
+// platform; browsers ignore it over plain http (local development). It covers only the host that
+// sends it: adding includeSubDomains or preload is a domain-owner decision (DEPLOYMENT.md).
 const securityHeaders = [
+  { key: 'Strict-Transport-Security', value: 'max-age=63072000' },
   { key: 'X-Frame-Options', value: 'DENY' },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },

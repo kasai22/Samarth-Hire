@@ -27,6 +27,9 @@ export async function userClient(): Promise<SupabaseClient | null> {
     cookieOptions: {
       name: authCookieName(surface),
       sameSite: 'lax',
+      // No browser code reads the session (there is no client-side Supabase client in the portal),
+      // so scripts never need it: HttpOnly keeps tokens out of reach of any injected script.
+      httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
     },
     cookies: {

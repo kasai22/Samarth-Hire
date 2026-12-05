@@ -20,8 +20,8 @@ export async function AuthCard({
         <Image
           src="/brand/samarth-logo-lockup.png"
           alt={t('common.appName')}
-          width={1662}
-          height={523}
+          width={220}
+          height={69}
           className="shell-auth__brand"
           preload
         />

@@ -142,5 +142,7 @@ and a registered template for every SMS.
 - `frame-ancestors 'none'`, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`;
 - `upgrade-insecure-requests` on https.
 
-The browser tests check that both hosts send it and that pages run with no violations. HSTS is
-sent by the hosting platform on the production domains (see `DEPLOYMENT.md`).
+The browser tests check that both hosts send it and that pages run with no violations. The app
+also sends `Strict-Transport-Security: max-age=63072000` (two years) on every response; browsers
+ignore it over plain http. Adding `includeSubDomains` or `preload` is a domain-owner decision (see
+`DEPLOYMENT.md`).

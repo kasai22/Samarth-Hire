@@ -6,10 +6,13 @@ import './globals.css';
 import './portal.css';
 
 const notoSans = Noto_Sans({ subsets: ['latin'], variable: '--font-noto-sans', display: 'swap' });
+// Not preloaded: the face is ~120 KB and its unicode-range already makes the browser fetch it only
+// when Telugu text is on the page, so English pages do not pay for it.
 const notoTelugu = Noto_Sans_Telugu({
   subsets: ['telugu'],
   variable: '--font-noto-telugu',
   display: 'swap',
+  preload: false,
 });
 
 export const metadata: Metadata = {

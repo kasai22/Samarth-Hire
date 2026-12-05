@@ -22,8 +22,8 @@ export async function AuthShell({
         <Image
           src="/brand/samarth-logo-lockup.png"
           alt={t('common.appName')}
-          width={1662}
-          height={523}
+          width={200}
+          height={63}
           className="portal-auth__brand"
           preload
         />

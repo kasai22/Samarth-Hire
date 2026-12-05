@@ -13,8 +13,8 @@ export default async function SetupLayout({ children }: { children: React.ReactN
         <Image
           src="/brand/samarth-logo-horizontal.png"
           alt={t('common.appName')}
-          width={659}
-          height={192}
+          width={110}
+          height={32}
           className="portal-setup__logo"
           preload
         />
