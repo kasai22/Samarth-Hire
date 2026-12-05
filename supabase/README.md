@@ -121,6 +121,24 @@ contains `prod`. `pnpm auth:check` (part of `pnpm check` and CI) then requires:
 ```
 
 The production remote must also set `"hook": { "send_sms": { "enabled": false } }` under `auth`.
+
+**Or, for an Indian DLT provider (built: MSG91, `Docs/release/INTEGRATIONS.md` §2):** no built-in
+provider, and the Send SMS hook points at the portal instead:
+
+```jsonc
+"auth": {
+  "sms": { "enabled": true, "test_otp": {} },
+  "hook": {
+    "send_sms": {
+      "enabled": true,
+      "uri": "https://<app host>/api/v1/auth/send-sms",
+      "secrets": "env(SUPABASE_AUTH_HOOK_SEND_SMS_SECRETS)"   // same value as the portal's SEND_SMS_HOOK_SECRET
+    }
+  }
+}
+```
+
+`pnpm auth:check` accepts exactly one sender: one provider **or** an https hook, never both.
 The check fails if production has any test OTP, keeps the dev refuse-all SMS hook, has no SMS provider (or more than one), or if
 any provider secret is written literally instead of through `env(...)`. Before launch, also confirm
 DLT sender/template registration for Indian SMS with the chosen provider (D-22).

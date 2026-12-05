@@ -1,9 +1,36 @@
 import { describe, expect, it } from 'vitest';
 import { employerJobActions, memberPermissionAllowed } from '@samarth/shared';
 import { parseExpiryMonths, parseReminderDays } from '@/lib/admin-packages';
-import { assertStartupEnv, deploymentEnv, fakePaymentsProblem, parseServerEnv } from '@/lib/env';
+import { assertStartupEnv, deploymentEnv, fakePaymentsProblem, originsProblem, parseServerEnv } from '@/lib/env';
 import { checkoutErrorKey } from '@/lib/payments';
 import { teamErrorKey } from '@/lib/team';
+
+describe('production origins guard (D-53)', () => {
+  const pub = (app: string, admin: string) => ({
+    NEXT_PUBLIC_APP_ORIGIN: app,
+    NEXT_PUBLIC_ADMIN_ORIGIN: admin,
+  });
+  const prod = { NODE_ENV: 'production', VERCEL_ENV: 'production', PAYMENT_PROVIDER: 'razorpay_test' };
+
+  it('needs https and two different hosts in production only', () => {
+    expect(originsProblem('production', 'https://app.example.in', 'https://admin.example.in')).toBeNull();
+    expect(originsProblem('production', 'http://app.example.in', 'https://admin.example.in')).toMatch(/https/);
+    expect(originsProblem('production', 'https://example.in', 'https://example.in:8443')).toMatch(/different hosts/);
+    expect(originsProblem('production', 'not a url', 'https://admin.example.in')).toMatch(/valid URLs/);
+    expect(originsProblem('preview', 'http://localhost:3000', 'http://localhost:3000')).toBeNull();
+    expect(originsProblem('development', 'http://localhost:3000', 'http://admin.localhost:3000')).toBeNull();
+  });
+
+  it('refuses to start a production server built with local origins', () => {
+    expect(() => assertStartupEnv(prod, pub('http://localhost:3000', 'http://admin.localhost:3000'))).toThrow(
+      /Refusing to start: .*https/,
+    );
+    expect(() => assertStartupEnv(prod, pub('https://app.example.in', 'https://admin.example.in'))).not.toThrow();
+    expect(() =>
+      assertStartupEnv({ NODE_ENV: 'production', SAMARTH_ENV: 'test' }, pub('http://localhost:3100', 'http://admin.localhost:3100')),
+    ).not.toThrow();
+  });
+});
 
 describe('fake payment provider guard (D-106)', () => {
   it('derives the deployment, letting any production signal win', () => {

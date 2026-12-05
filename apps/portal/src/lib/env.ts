@@ -90,9 +90,38 @@ export function fakePaymentsProblem(env: Record<string, string | undefined>): st
   return null;
 }
 
-/** Called once at server start (instrumentation.ts): refuse to boot with a forbidden configuration. */
-export function assertStartupEnv(env: Record<string, string | undefined>): void {
-  const problem = fakePaymentsProblem(env);
+/**
+ * Production must serve the employer app and the admin console over https on two different hosts:
+ * sessions are separated by host (D-53), and if both origins named the same host every request
+ * would be treated as the admin console. Returns the problem, or null when the origins are allowed.
+ */
+export function originsProblem(where: DeploymentEnv, appOrigin: string, adminOrigin: string): string | null {
+  if (where !== 'production') return null;
+  let app: URL;
+  let admin: URL;
+  try {
+    app = new URL(appOrigin);
+    admin = new URL(adminOrigin);
+  } catch {
+    return 'NEXT_PUBLIC_APP_ORIGIN and NEXT_PUBLIC_ADMIN_ORIGIN must be valid URLs.';
+  }
+  if (app.protocol !== 'https:' || admin.protocol !== 'https:') {
+    return 'NEXT_PUBLIC_APP_ORIGIN and NEXT_PUBLIC_ADMIN_ORIGIN must use https in production.';
+  }
+  if (app.hostname === admin.hostname) {
+    return 'NEXT_PUBLIC_APP_ORIGIN and NEXT_PUBLIC_ADMIN_ORIGIN must be different hosts (D-53).';
+  }
+  return null;
+}
+
+/**
+ * Called once at server start (instrumentation.ts): refuse to boot with a forbidden configuration.
+ * The origins are checked as built (public values are inlined at build time), not as set at runtime.
+ */
+export function assertStartupEnv(env: Record<string, string | undefined>, pub: PublicEnv = readPublicEnv()): void {
+  const problem =
+    fakePaymentsProblem(env) ??
+    originsProblem(deploymentEnv(env), pub.NEXT_PUBLIC_APP_ORIGIN, pub.NEXT_PUBLIC_ADMIN_ORIGIN);
   if (problem) throw new Error(`Refusing to start: ${problem}`);
 }
 

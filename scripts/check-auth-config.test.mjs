@@ -51,6 +51,33 @@ test('a correct production setup (Twilio Verify, no test OTPs) passes', () => {
   assert.deepEqual(checkConfig(ok), []);
 });
 
+test('production may send SMS through an https Send SMS hook instead of a provider', () => {
+  const hook = (send_sms, sms = { enabled: true, test_otp: {} }) => ({
+    ...base,
+    remotes: { production: { project_id: 'x', auth: { sms, hook: { send_sms } } } },
+  });
+  const portalHook = {
+    enabled: true,
+    uri: 'https://app.example.in/api/v1/auth/send-sms',
+    secrets: 'env(SUPABASE_AUTH_HOOK_SEND_SMS_SECRETS)',
+  };
+  assert.deepEqual(checkConfig(hook(portalHook)), []);
+  // Not both: a provider and a hook would be two senders.
+  const both = hook(portalHook, { enabled: true, test_otp: {}, twilio_verify: { enabled: true } });
+  assert.ok(checkConfig(both).some((e) => /exactly one SMS sender/.test(e)));
+  // Plain http is not a sender, and the signing secret must not be written in the file.
+  assert.ok(
+    checkConfig(hook({ ...portalHook, uri: 'http://app.example.in/x' })).some((e) =>
+      /found 0/.test(e),
+    ),
+  );
+  assert.ok(
+    checkConfig(hook({ ...portalHook, secrets: 'v1,whsec_abc' })).some((e) =>
+      /secrets must use env/.test(e),
+    ),
+  );
+});
+
 test('production rejects the dev placeholder provider credentials', () => {
   const errors = checkConfig(
     prodSms({

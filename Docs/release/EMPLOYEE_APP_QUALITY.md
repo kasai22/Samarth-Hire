@@ -68,7 +68,7 @@ person with a phone and is listed in `HUMAN_ACTIONS_REQUIRED.md`.
 
 | Item | State |
 |---|---|
-| Permissions | Only what features need: internet, notifications (asked only when the person taps the in-app "turn on notifications" prompt; Android 13+), and file picking for the CV through the system picker, which needs no storage permission. `RECORD_AUDIO` and `SYSTEM_ALERT_WINDOW` are explicitly blocked. No location, camera or contacts. |
+| Permissions | Final list, checked against the generated manifest and the native libraries' manifests (release Phase 7): `INTERNET`, `ACCESS_NETWORK_STATE`, `VIBRATE`, `RECEIVE_BOOT_COMPLETED` and `POST_NOTIFICATIONS` (Android 13+, asked only when the person taps the in-app "turn on notifications" prompt), plus the push permissions Firebase Cloud Messaging adds at build time. **Correction:** the Expo template and `expo-file-system` / `expo-image` also requested `READ_EXTERNAL_STORAGE` and `WRITE_EXTERNAL_STORAGE`; they are now blocked, since the CV is picked through the system picker and copied into the app's cache, which needs no permission (confirm CV upload on a device). `RECORD_AUDIO` and `SYSTEM_ALERT_WINDOW` are blocked. No location, camera or contacts. |
 | Backup | `allowBackup: false`, so session tokens in secure storage and the encrypted cache never go to cloud backup. |
 | Secrets | Only public `EXPO_PUBLIC_*` values are in the bundle (`scripts/check-client-secrets.mjs` in CI). FCM uses `google-services.json` from an EAS file variable. No Firebase service-account key is in the app. |
 | Back navigation | Predictive back is disabled until it has been tested with the onboarding flow. The system back button works on every screen (Expo Router stack). |

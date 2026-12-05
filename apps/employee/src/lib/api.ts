@@ -2,6 +2,7 @@
 // swap this module for an in-memory fake (src/__tests__/fake-api.ts). The database is the authority
 // for every rule (RLS + RPCs, supabase/migrations/*_onboarding.sql); nothing here grants access.
 import type { Session } from '@supabase/supabase-js';
+import Constants from 'expo-constants';
 import { randomUUID } from 'expo-crypto';
 import { File, UploadType } from 'expo-file-system';
 import * as WebBrowser from 'expo-web-browser';
@@ -851,8 +852,12 @@ export function track(
   props: Record<string, string | number | boolean> = {},
 ): void {
   if (!supabase) return;
-  void supabase.rpc('track_event', { p_event: event, p_props: props, p_app_version: '0.1.0' }).then(
-    () => undefined,
-    () => undefined,
-  );
+  // The installed build's version (app.json "version"), so events from each release can be told apart.
+  const appVersion = Constants.expoConfig?.version ?? 'unknown';
+  void supabase
+    .rpc('track_event', { p_event: event, p_props: props, p_app_version: appVersion })
+    .then(
+      () => undefined,
+      () => undefined,
+    );
 }

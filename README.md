@@ -77,7 +77,20 @@ point the CLI at production from a developer machine. Full procedure:
 - [Docs/architecture/ARCHITECTURE.md](Docs/architecture/ARCHITECTURE.md) — system design, security model, data flows
 - [Docs/Requirements/DECISIONS_AND_ASSUMPTIONS.md](Docs/Requirements/DECISIONS_AND_ASSUMPTIONS.md) — every product and engineering decision (D-xx)
 - [Docs/Requirements/REQUIREMENTS_TRACEABILITY.md](Docs/Requirements/REQUIREMENTS_TRACEABILITY.md) — PRD requirement → code → test evidence
-- [Docs/release/](Docs/release/) — release readiness report, runbooks, human actions, business and legal inputs
+- [Docs/release/](Docs/release/) — release documents:
+  - [RELEASE_READINESS_REPORT.md](Docs/release/RELEASE_READINESS_REPORT.md): start here.
+  - [HUMAN_ACTIONS_REQUIRED.md](Docs/release/HUMAN_ACTIONS_REQUIRED.md)
+  - [DEPLOYMENT.md](Docs/release/DEPLOYMENT.md), [ROLLBACK.md](Docs/release/ROLLBACK.md) and
+    [INCIDENT_RESPONSE.md](Docs/release/INCIDENT_RESPONSE.md)
+  - [RELEASE_CHECKLIST.md](Docs/release/RELEASE_CHECKLIST.md) and
+    [ANDROID_RELEASE.md](Docs/release/ANDROID_RELEASE.md)
+  - security, QA, backup, integrations, business and legal inputs.
+- [Docs/runbooks/](Docs/runbooks/) — day-to-day operations:
+  - [employer onboarding](Docs/runbooks/EMPLOYER_ONBOARDING.md)
+  - [admin operations](Docs/runbooks/ADMIN_OPERATIONS.md)
+  - [payment exceptions](Docs/runbooks/PAYMENT_EXCEPTIONS.md)
+  - [moderation](Docs/runbooks/MODERATION.md)
+  - [data requests](Docs/runbooks/DATA_REQUESTS.md)
 
 Security in one paragraph: every table has row-level security with default deny; clients write only through
 `SECURITY DEFINER` functions that check role, company permission or admin permission (aal2) and write an
