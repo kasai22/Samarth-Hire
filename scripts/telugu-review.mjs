@@ -33,7 +33,7 @@ export function surfaceOf(key) {
     if (/^(application_|job_alert|referral_|reward_|payout_)/.test(second)) return 'candidate-app';
     return 'employer-portal';
   }
-  if (top === 'employer' || top === 'billing' || top === 'shell') return 'employer-portal';
+  if (top === 'employer' || top === 'billing' || top === 'shell' || top === 'email') return 'employer-portal';
   if (top === 'auth') return second === 'otp' || second === 'phone' ? 'candidate-app' : 'employer-portal';
   return 'shared';
 }

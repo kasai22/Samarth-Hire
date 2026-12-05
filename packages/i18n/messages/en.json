@@ -2832,5 +2832,15 @@
       "noRefund": "Unused credits are not refunded automatically. Exceptional refund requests are reviewed by Samarth under the refund policy.",
       "shared": "Credits are shared by everyone in your company who can publish jobs."
     }
+  },
+  "email": {
+    "team_invitation": {
+      "subject": "You're invited to join {company} on Samarth",
+      "greeting": "Hello,",
+      "body": "{company} has invited you to join their hiring team on Samarth as {role, select, owner {Owner} hr_admin {HR Admin} recruiter {Recruiter} hiring_manager {Hiring Manager} other {team member}}. Accept the invitation to start working on their job posts and applicants.",
+      "cta": "Accept invitation",
+      "linkHelp": "If the button does not work, copy this link into your browser. The link works once and expires in 7 days.",
+      "footer": "You received this email because someone at {company} invited this address to their Samarth team. If you were not expecting it, you can ignore it."
+    }
   }
 }

@@ -7,6 +7,10 @@ import { Linking, Share } from 'react-native';
 import * as fake from './fake-api';
 import { __resetPush, pushState } from './fake-push';
 
+// Whole-app renders (route tree, fonts, providers) take a few seconds under the parallel
+// `pnpm check` run; 5 s timed out intermittently on cold starts.
+jest.setTimeout(30_000);
+
 jest.mock('@/lib/api', () => jest.requireActual('./fake-api'));
 jest.mock('@/lib/push', () => jest.requireActual('./fake-push'));
 jest.mock('expo-sqlite/kv-store', () => {

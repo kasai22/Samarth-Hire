@@ -6,3 +6,25 @@ export async function register(): Promise<void> {
     await import('./instrumentation-node');
   }
 }
+
+/**
+ * Unhandled server errors (render, route handlers, server actions) go to the error reporter.
+ * Only the route, method and kind are attached: never headers, cookies, bodies or query strings.
+ */
+export async function onRequestError(
+  error: unknown,
+  request: { path: string; method: string },
+  context: { routePath?: string; routeType?: string },
+): Promise<void> {
+  if (process.env.NEXT_RUNTIME !== 'nodejs') return;
+  try {
+    const { adapters } = await import('./server/adapters');
+    adapters().errors.capture(error, {
+      route: context.routePath ?? request.path.split('?')[0],
+      method: request.method,
+      routeType: context.routeType,
+    });
+  } catch {
+    // Reporting must never turn one error into two.
+  }
+}

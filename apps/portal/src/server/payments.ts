@@ -103,13 +103,22 @@ export async function processWebhook(
   }
   const event = parseProviderEvent(rawBody, eventIdHeader);
   if (!event) return { status: 400, result: 'invalid_body' };
-  const { data, error } = await serviceClient().rpc('payment_process_event', {
-    p_provider: provider.name,
-    p_event_id: event.eventId,
-    p_event_type: event.type,
-    p_payload: event.redacted,
-    p_payment: event.payment,
-  });
+  const { data, error } =
+    event.kind === 'refund'
+      ? await serviceClient().rpc('payment_process_refund_event', {
+          p_provider: provider.name,
+          p_event_id: event.eventId,
+          p_event_type: event.type,
+          p_payload: event.redacted,
+          p_refund: event.refund,
+        })
+      : await serviceClient().rpc('payment_process_event', {
+          p_provider: provider.name,
+          p_event_id: event.eventId,
+          p_event_type: event.type,
+          p_payload: event.redacted,
+          p_payment: event.payment,
+        });
   if (error) {
     // 500 makes the provider retry; the event inbox keeps the retry idempotent.
     logger.error('payments.webhook_failed', { code: error.code, type: event.type });

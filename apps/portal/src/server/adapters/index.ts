@@ -16,6 +16,9 @@ import {
 } from './messaging';
 import { FakePaymentProvider, RazorpayTestProvider, type PaymentProvider } from './payments';
 import { expoPushSender } from './expo-push';
+import { resendEmailSender } from './email';
+import { msg91SmsSender } from './sms';
+import { sentryErrorReporter } from './sentry';
 
 export interface Adapters {
   payments: PaymentProvider;
@@ -37,8 +40,23 @@ export function buildAdapters(env: ServerEnv, log: Logger = rootLogger): Adapter
       : new FakePaymentProvider();
   return {
     payments,
-    email: consoleEmailSender(log.child({ adapter: 'email' })),
-    sms: consoleSmsSender(log.child({ adapter: 'sms' })),
+    email:
+      env.EMAIL_PROVIDER === 'resend'
+        ? resendEmailSender({
+            apiKey: env.RESEND_API_KEY!,
+            from: env.EMAIL_FROM!,
+            replyTo: env.EMAIL_REPLY_TO,
+            log: log.child({ adapter: 'email' }),
+          })
+        : consoleEmailSender(log.child({ adapter: 'email' })),
+    sms:
+      env.SMS_PROVIDER === 'msg91'
+        ? msg91SmsSender({
+            authKey: env.MSG91_AUTH_KEY!,
+            templates: { otp: env.MSG91_OTP_TEMPLATE_ID! },
+            log: log.child({ adapter: 'sms' }),
+          })
+        : consoleSmsSender(log.child({ adapter: 'sms' })),
     push:
       env.PUSH_PROVIDER === 'expo'
         ? expoPushSender({ accessToken: env.EXPO_ACCESS_TOKEN })
@@ -47,7 +65,14 @@ export function buildAdapters(env: ServerEnv, log: Logger = rootLogger): Adapter
       env.ANALYTICS_PROVIDER === 'none'
         ? noopAnalytics
         : consoleAnalytics(log.child({ adapter: 'analytics' })),
-    errors: consoleErrorReporter(log.child({ adapter: 'errors' })),
+    errors:
+      env.ERROR_REPORTER === 'sentry'
+        ? sentryErrorReporter({
+            dsn: env.SENTRY_DSN!,
+            environment: env.SENTRY_ENVIRONMENT ?? env.SAMARTH_ENV ?? env.VERCEL_ENV ?? env.NODE_ENV,
+            log: log.child({ adapter: 'errors' }),
+          })
+        : consoleErrorReporter(log.child({ adapter: 'errors' })),
   };
 }
 

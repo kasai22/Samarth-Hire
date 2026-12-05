@@ -1,10 +1,12 @@
-// Scheduler entry point (S8): delivers queued pushes. Call every minute with
-// `Authorization: Bearer $CRON_SECRET` (Vercel Cron, or pg_cron + pg_net). Off when the secret is unset.
+// Scheduler entry point: call every minute with `Authorization: Bearer $CRON_SECRET` (Vercel Cron,
+// or pg_cron + pg_net). Off (404) when the secret is unset. `?task=push` runs one task only.
+// Answers 200 when every task is ok or not configured, 500 when any task failed (so the scheduler
+// shows it), with the per-task outcome in the body. No personal data is returned or logged.
 import { timingSafeEqual } from 'node:crypto';
 import { parseServerEnv } from '@/lib/env';
 import { adapters } from '@/server/adapters';
+import { JOB_TASKS, runJobs, type JobTask } from '@/server/scheduled-jobs';
 import { logger } from '@/server/logger';
-import { dispatchPush, type ClaimedPush, type PushResult } from '@/server/push-dispatch';
 import { serviceClient } from '@/server/supabase';
 
 export const dynamic = 'force-dynamic';
@@ -21,33 +23,20 @@ async function run(request: Request): Promise<Response> {
   if (!authorised(request.headers.get('authorization'), env.CRON_SECRET)) {
     return Response.json({ error: 'not_found' }, { status: 404 });
   }
-  const push = adapters().push;
-  if (push.name !== 'expo') {
-    // Never mark anything as sent without a real provider.
-    return Response.json({ push: 'not_configured' }, { status: 503 });
+  const only = new URL(request.url).searchParams.get('task');
+  if (only && !(JOB_TASKS as readonly string[]).includes(only)) {
+    return Response.json({ error: 'unknown_task' }, { status: 400 });
   }
-  const db = serviceClient();
-  try {
-    const result = await dispatchPush(
-      {
-        async claim(limit) {
-          const { data, error } = await db.rpc('claim_push_outbox', { p_limit: limit });
-          if (error) throw new Error(`claim_push_outbox: ${error.code}`);
-          return (data ?? []) as ClaimedPush[];
-        },
-        async complete(results: PushResult[]) {
-          const { error } = await db.rpc('complete_push_outbox', { p_results: results });
-          if (error) throw new Error(`complete_push_outbox: ${error.code}`);
-        },
-      },
-      push,
-    );
-    logger.info('jobs.push', result);
-    return Response.json({ push: result }, { headers: { 'cache-control': 'no-store' } });
-  } catch (error) {
-    logger.error('jobs.push_failed', { error });
-    return Response.json({ error: 'failed' }, { status: 500 });
+  const tasks: readonly JobTask[] = only ? [only as JobTask] : JOB_TASKS;
+  const result = await runJobs(serviceClient(), adapters(), tasks);
+  const failed = Object.entries(result).filter(([, o]) => o.status === 'error');
+  for (const [task, o] of Object.entries(result)) {
+    if (o.status === 'error') {
+      logger.error('jobs.task_failed', { job: task, error: o.error });
+      adapters().errors.capture(new Error(`job ${task} failed: ${o.error}`), { job: task });
+    } else logger.info('jobs.task', { job: task, status: o.status });
   }
+  return Response.json(result, { status: failed.length ? 500 : 200, headers: { 'cache-control': 'no-store' } });
 }
 
 export const GET = run;

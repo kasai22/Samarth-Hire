@@ -113,22 +113,46 @@ export const serverSchema = z
       )
       .optional(),
     // Payments: only the fake provider and Razorpay TEST mode exist in this codebase.
-    PAYMENT_PROVIDER: z.enum(['fake', 'razorpay_test']).default('fake'),
+    PAYMENT_PROVIDER: z
+      .enum(['fake', 'razorpay_test'], {
+        message:
+          "PAYMENT_PROVIDER must be 'fake' or 'razorpay_test'. Live Razorpay is not part of this build: it needs the owner's written approval and a reviewed code change (Docs/release/INTEGRATIONS.md)",
+      })
+      .default('fake'),
     RAZORPAY_KEY_ID: z
       .string()
       .regex(/^rzp_test_/, 'Only Razorpay TEST keys (rzp_test_…) are allowed')
       .optional(),
     RAZORPAY_KEY_SECRET: optionalSecret,
     RAZORPAY_WEBHOOK_SECRET: optionalSecret,
-    EMAIL_PROVIDER: z.enum(['console']).default('console'),
-    SMS_PROVIDER: z.enum(['console']).default('console'),
+    // Email: console logs only; resend sends through the Resend HTTP API (Docs/release/INTEGRATIONS.md).
+    EMAIL_PROVIDER: z.enum(['console', 'resend']).default('console'),
+    RESEND_API_KEY: optionalSecret,
+    EMAIL_FROM: z
+      .string()
+      .regex(/^[^<>@\s][^<>]*<[^<>\s@]+@[^<>\s@]+\.[^<>\s@]+>$|^[^<>\s@]+@[^<>\s@]+\.[^<>\s@]+$/, 'EMAIL_FROM must be an address or "Name <address>"')
+      .optional(),
+    EMAIL_REPLY_TO: z.string().email().optional(),
+    // SMS (India, DLT): console logs only; msg91 sends DLT-registered templates through MSG91.
+    // OTP SMS reaches it only through the Supabase Send SMS hook (/api/v1/auth/send-sms).
+    SMS_PROVIDER: z.enum(['console', 'msg91']).default('console'),
+    MSG91_AUTH_KEY: optionalSecret,
+    MSG91_OTP_TEMPLATE_ID: z.string().regex(/^[A-Za-z0-9]{8,40}$/, 'MSG91_OTP_TEMPLATE_ID looks wrong').optional(),
+    SMS_SENDER_ID: z.string().regex(/^[A-Z]{6}$/, 'SMS_SENDER_ID must be the 6-letter DLT header').optional(),
+    SMS_DLT_ENTITY_ID: z.string().regex(/^\d{10,25}$/, 'SMS_DLT_ENTITY_ID must be the numeric DLT principal entity id').optional(),
+    SMS_DLT_OTP_TEMPLATE_ID: z.string().regex(/^\d{10,25}$/, 'SMS_DLT_OTP_TEMPLATE_ID must be the numeric DLT template id').optional(),
+    // Standard Webhooks secret Supabase shows for the HTTP Send SMS hook ("v1,whsec_…").
+    SEND_SMS_HOOK_SECRET: z.string().regex(/^v1,whsec_[A-Za-z0-9+/=]{24,}$/, 'SEND_SMS_HOOK_SECRET must be "v1,whsec_…"').optional(),
     // Push: 'expo' sends through the Expo Push API (FCM credentials live in the EAS project, C-8).
     PUSH_PROVIDER: z.enum(['console', 'expo']).default('console'),
     EXPO_ACCESS_TOKEN: optionalSecret,
     // Bearer secret for /api/v1/internal/run-jobs (the scheduler). Unset = the endpoint is off.
     CRON_SECRET: z.string().min(32, 'CRON_SECRET must be at least 32 characters').optional(),
     ANALYTICS_PROVIDER: z.enum(['console', 'none']).default('console'),
-    ERROR_REPORTER: z.enum(['console']).default('console'),
+    // Errors: console logs only; sentry sends redacted events to a Sentry-compatible DSN.
+    ERROR_REPORTER: z.enum(['console', 'sentry']).default('console'),
+    SENTRY_DSN: z.string().url().regex(/^https:\/\/[0-9a-f]+@[^/]+\/\d+$/, 'SENTRY_DSN must be https://<key>@<host>/<project>').optional(),
+    SENTRY_ENVIRONMENT: z.string().regex(/^[a-z0-9-]{1,40}$/).optional(),
     LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info'),
     // Support contact shown in the portal when the admin setting `support.contact` is empty (D-44).
     SUPPORT_EMAIL: z.string().email('SUPPORT_EMAIL must be an email address').optional(),
@@ -141,6 +165,22 @@ export const serverSchema = z
   .superRefine((env, ctx) => {
     const fake = fakePaymentsProblem(env as unknown as Record<string, string | undefined>);
     if (fake) ctx.addIssue({ code: 'custom', path: ['PAYMENT_PROVIDER'], message: fake });
+    const need = (when: boolean, provider: string, names: (keyof typeof env)[]) => {
+      const missing = names.filter((n) => !env[n]);
+      if (when && missing.length) {
+        ctx.addIssue({ code: 'custom', path: [names[0] as string], message: `${provider} needs ${missing.join(', ')}` });
+      }
+    };
+    need(env.EMAIL_PROVIDER === 'resend', 'EMAIL_PROVIDER=resend', ['RESEND_API_KEY', 'EMAIL_FROM']);
+    need(env.SMS_PROVIDER === 'msg91', 'SMS_PROVIDER=msg91', [
+      'MSG91_AUTH_KEY',
+      'MSG91_OTP_TEMPLATE_ID',
+      'SMS_SENDER_ID',
+      'SMS_DLT_ENTITY_ID',
+      'SMS_DLT_OTP_TEMPLATE_ID',
+      'SEND_SMS_HOOK_SECRET',
+    ]);
+    need(env.ERROR_REPORTER === 'sentry', 'ERROR_REPORTER=sentry', ['SENTRY_DSN']);
     if (
       env.PAYMENT_PROVIDER === 'razorpay_test' &&
       !(env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET && env.RAZORPAY_WEBHOOK_SECRET)

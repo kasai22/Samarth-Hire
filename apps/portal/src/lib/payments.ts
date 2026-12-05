@@ -15,10 +15,24 @@ export interface ProviderPayment {
   error_reason: string | null;
 }
 
+/** Refund fields from a refund.* event (nothing personal). */
+export interface ProviderRefundEntity {
+  id: string | null;
+  payment_id: string | null;
+  amount: number | null;
+  currency: string | null;
+  status: string | null;
+  /** Our refunds.id, sent to the gateway in notes when the refund was requested. */
+  samarth_refund_id: string | null;
+}
+
 export interface ParsedEvent {
   eventId: string;
   type: string;
+  /** refund.* events are handled by payment_process_refund_event; everything else as a payment. */
+  kind: 'payment' | 'refund';
   payment: ProviderPayment;
+  refund: ProviderRefundEntity | null;
   /** What is stored in payment_events (no personal data). */
   redacted: Record<string, unknown>;
 }
@@ -38,7 +52,11 @@ export function parseProviderEvent(rawBody: string, eventIdHeader: string | null
     return null;
   }
   if (!body || typeof body !== 'object') return null;
-  const b = body as { event?: unknown; created_at?: unknown; payload?: { payment?: { entity?: Record<string, unknown> } } };
+  const b = body as {
+    event?: unknown;
+    created_at?: unknown;
+    payload?: { payment?: { entity?: Record<string, unknown> }; refund?: { entity?: Record<string, unknown> } };
+  };
   const type = str(b.event, 60);
   if (!type) return null;
   const e = b.payload?.payment?.entity ?? {};
@@ -52,13 +70,67 @@ export function parseProviderEvent(rawBody: string, eventIdHeader: string | null
     error_code: str(e.error_code),
     error_reason: str(e.error_reason) ?? str(e.error_description, 200),
   };
+  const kind = type.startsWith('refund.') ? 'refund' : 'payment';
+  let refund: ProviderRefundEntity | null = null;
+  if (kind === 'refund') {
+    const r = b.payload?.refund?.entity ?? {};
+    const notes = (r.notes && typeof r.notes === 'object' ? r.notes : {}) as Record<string, unknown>;
+    const ours = str(notes.samarth_refund_id, 36) ?? str(r.receipt, 36);
+    refund = {
+      id: str(r.id),
+      payment_id: str(r.payment_id) ?? payment.id,
+      amount: typeof r.amount === 'number' && Number.isInteger(r.amount) ? r.amount : null,
+      currency: str(r.currency, 3),
+      status: str(r.status, 30),
+      samarth_refund_id: ours && UUID.test(ours) ? ours : null,
+    };
+  }
   const header = eventIdHeader && /^[A-Za-z0-9_-]{1,100}$/.test(eventIdHeader) ? eventIdHeader : null;
   return {
     eventId: header ?? `sha256_${createHash('sha256').update(rawBody).digest('hex')}`,
     type,
+    kind,
     payment,
-    redacted: { event: type, created_at: typeof b.created_at === 'number' ? b.created_at : null, payment },
+    refund,
+    redacted: {
+      event: type,
+      created_at: typeof b.created_at === 'number' ? b.created_at : null,
+      payment,
+      ...(refund ? { refund } : {}),
+    },
   };
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** A refund webhook body in Razorpay's format (fake provider and tests). */
+export function fakeRefundWebhookBody(p: {
+  type: 'refund.created' | 'refund.processed' | 'refund.failed';
+  refundId: string;
+  providerRefundId: string;
+  paymentId: string;
+  amountPaise: number;
+}): string {
+  return JSON.stringify({
+    entity: 'event',
+    event: p.type,
+    contains: ['refund', 'payment'],
+    created_at: Math.floor(Date.now() / 1000),
+    payload: {
+      refund: {
+        entity: {
+          id: p.providerRefundId,
+          entity: 'refund',
+          amount: p.amountPaise,
+          currency: 'INR',
+          payment_id: p.paymentId,
+          notes: { samarth_refund_id: p.refundId },
+          receipt: p.refundId,
+          status: p.type === 'refund.processed' ? 'processed' : p.type === 'refund.failed' ? 'failed' : 'pending',
+        },
+      },
+    },
+  });
 }
 
 /** A webhook body in Razorpay's format, for the fake provider (dev checkout and tests). */

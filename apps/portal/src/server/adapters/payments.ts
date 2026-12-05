@@ -33,6 +33,28 @@ export interface PaymentProvider {
    * Admin approved the refund at aal2; the outcome is recorded by payment_refund_result.
    */
   refund(input: RefundInput): Promise<ProviderRefund>;
+  /** Reconciliation: the payments the gateway holds for one of our provider orders. */
+  fetchOrderPayments(providerOrderId: string): Promise<GatewayPayment[]>;
+  /** Reconciliation: the gateway's current state of a refund, or null when it does not know it. */
+  fetchRefund(providerPaymentId: string, providerRefundId: string): Promise<GatewayRefund | null>;
+}
+
+/** A payment as the gateway reports it (no personal fields: no email, phone, VPA or card). */
+export interface GatewayPayment {
+  id: string;
+  order_id: string;
+  amount: number;
+  currency: string;
+  status: string;
+  method: string | null;
+  error_code: string | null;
+  error_reason: string | null;
+}
+
+export interface GatewayRefund {
+  id: string;
+  amount: number;
+  status: 'pending' | 'processed' | 'failed';
 }
 
 export interface RefundInput {
@@ -117,6 +139,15 @@ export class FakePaymentProvider implements PaymentProvider {
       return { providerRefundId: '', status: 'failed', error: 'invalid_amount' };
     }
     return { providerRefundId: `fake_rfnd_${randomUUID()}`, status: 'processed' };
+  }
+
+  /** The fake gateway keeps no records: reconciliation finds nothing and changes nothing. */
+  async fetchOrderPayments(): Promise<GatewayPayment[]> {
+    return [];
+  }
+
+  async fetchRefund(): Promise<GatewayRefund | null> {
+    return null;
   }
 }
 
@@ -214,5 +245,49 @@ export class RazorpayTestProvider implements PaymentProvider {
     }
     const status = body.status === 'processed' ? 'processed' : body.status === 'failed' ? 'failed' : 'pending';
     return { providerRefundId: body.id, status };
+  }
+
+  private async get(path: string): Promise<{ status: number; body: Record<string, unknown> }> {
+    const res = await this.fetchImpl(`https://api.razorpay.com/v1${path}`, {
+      headers: { authorization: `Basic ${Buffer.from(`${this.keyId}:${this.keySecret}`).toString('base64')}` },
+      signal: AbortSignal.timeout(10_000),
+    });
+    const body = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+    return { status: res.status, body };
+  }
+
+  async fetchOrderPayments(providerOrderId: string): Promise<GatewayPayment[]> {
+    const { status, body } = await this.get(`/orders/${encodeURIComponent(providerOrderId)}/payments`);
+    if (status !== 200) throw new Error(`razorpay_fetch_payments_failed:${status}`);
+    const items = Array.isArray(body.items) ? (body.items as Record<string, unknown>[]) : [];
+    const s = (v: unknown, max = 100) => (typeof v === 'string' && v ? v.slice(0, max) : null);
+    return items.flatMap((p) => {
+      const id = s(p.id);
+      const orderId = s(p.order_id);
+      if (!id || orderId !== providerOrderId || typeof p.amount !== 'number') return [];
+      return [
+        {
+          id,
+          order_id: orderId,
+          amount: p.amount,
+          currency: s(p.currency, 3) ?? '',
+          status: s(p.status, 30) ?? '',
+          method: s(p.method, 30),
+          error_code: s(p.error_code),
+          error_reason: s(p.error_reason) ?? s(p.error_description, 200),
+        },
+      ];
+    });
+  }
+
+  async fetchRefund(providerPaymentId: string, providerRefundId: string): Promise<GatewayRefund | null> {
+    const { status, body } = await this.get(
+      `/payments/${encodeURIComponent(providerPaymentId)}/refunds/${encodeURIComponent(providerRefundId)}`,
+    );
+    if (status === 404) return null;
+    if (status !== 200) throw new Error(`razorpay_fetch_refund_failed:${status}`);
+    if (body.id !== providerRefundId || typeof body.amount !== 'number') return null;
+    const st = body.status === 'processed' ? 'processed' : body.status === 'failed' ? 'failed' : 'pending';
+    return { id: providerRefundId, amount: body.amount, status: st };
   }
 }

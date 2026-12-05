@@ -8,6 +8,7 @@ import { echoValues, formText, type FormState } from '@/lib/forms';
 import { invitationLink, isAssignableRole, isForbidden, isInvitationToken, teamErrorKey } from '@/lib/team';
 import { adapters } from '@/server/adapters';
 import { getEmployerContext } from '@/server/employer';
+import { recordDelivery } from '@/server/deliveries';
 import { logger } from '@/server/logger';
 import { userClient } from '@/server/supabase';
 
@@ -31,14 +32,18 @@ async function deliverInvitation(r: RpcResult, companyName: string, role: string
   const link = invitationLink(readPublicEnv().NEXT_PUBLIC_APP_ORIGIN, r.token!);
   const sender = adapters().email;
   try {
-    await sender.send({
+    const sent = await sender.send({
       to: r.email!,
       template: 'team_invitation',
       params: { company: companyName, role, link },
       dedupeKey: `team_invitation:${r.invitation_id}:${Date.now()}`,
     });
+    if (sender.name !== 'console') {
+      await recordDelivery({ channel: 'email', template: 'team_invitation', provider: sender.name, to: r.email!, status: 'sent', providerMessageId: sent.id });
+    }
   } catch (err) {
     logger.warn('team.invitation_email_failed', { message: (err as Error).message });
+    await recordDelivery({ channel: 'email', template: 'team_invitation', provider: sender.name, to: r.email!, status: 'failed', error: (err as Error).message.slice(0, 100) });
     return { status: 'success', message: 'employer.team.inviteNotSent', data: { link } };
   }
   // D-85: a console "send" is not a delivery; never claim the email went out.

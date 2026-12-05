@@ -1,7 +1,7 @@
 import type { NextConfig } from 'next';
 
-// Security headers for every response. A nonce-based Content-Security-Policy is added in slice S10
-// (it needs per-request nonces for Next's inline scripts); these headers are safe to apply now.
+// Security headers for every response. The nonce-based Content-Security-Policy is set per request
+// by src/proxy.ts (src/lib/csp.ts); HSTS is sent by the hosting platform on the production domains.
 const securityHeaders = [
   { key: 'X-Frame-Options', value: 'DENY' },
   { key: 'X-Content-Type-Options', value: 'nosniff' },

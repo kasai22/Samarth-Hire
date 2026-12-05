@@ -17,7 +17,7 @@ export interface EmailMessage {
 }
 export interface EmailSender {
   /** 'console' only logs: callers must never tell a user that a console email was delivered (D-85). */
-  readonly name: 'console';
+  readonly name: 'console' | 'resend';
   send(msg: EmailMessage): Promise<{ id: string }>;
 }
 
@@ -26,8 +26,12 @@ export interface SmsMessage {
   template: string;
   params: Record<string, string | number>;
 }
-/** OTP SMS is sent by Supabase Auth itself; this adapter is for non-OTP service messages only. */
+/**
+ * SMS in India must use a DLT-registered sender header and template. OTP SMS reaches this adapter
+ * only through the Supabase Send SMS hook; 'console' never delivers (it logs the template name only).
+ */
 export interface SmsSender {
+  readonly name: 'console' | 'msg91';
   send(msg: SmsMessage): Promise<{ id: string }>;
 }
 
@@ -47,6 +51,7 @@ export interface PushSender {
 }
 
 export interface ErrorReporter {
+  readonly name: 'console' | 'sentry';
   capture(error: unknown, context?: Record<string, unknown>): void;
 }
 
@@ -71,9 +76,11 @@ export function consoleEmailSender(log: Logger): EmailSender {
 
 export function consoleSmsSender(log: Logger): SmsSender {
   return {
+    name: 'console',
     async send(msg) {
       const id = nextId('sms');
-      log.info('sms.send (console)', { id, template: msg.template, to: msg.to });
+      // Never the parameters: an OTP must not reach a log (PRD §20).
+      log.info('sms.send (console)', { id, template: msg.template });
       return { id };
     },
   };
@@ -110,6 +117,7 @@ export const noopAnalytics: AnalyticsAdapter = { track() {} };
 
 export function consoleErrorReporter(log: Logger): ErrorReporter {
   return {
+    name: 'console',
     capture(error, context) {
       log.error('error.captured', { error, ...context });
     },

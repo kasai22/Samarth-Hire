@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
+import { buildCsp, makeNonce } from '@/lib/csp';
 import { readPublicEnv } from '@/lib/env';
 import {
   authCookieName,
@@ -24,20 +25,34 @@ export async function proxy(request: NextRequest) {
   requestHeaders.set(SURFACE_HEADER, surface); // overwrites any client-sent value
   // Correlation id for logs and the audit trail (D-91); never taken from the client.
   requestHeaders.set(REQUEST_ID_HEADER, crypto.randomUUID());
+  // Per-request CSP nonce: Next reads it from the request header and stamps its inline scripts.
+  const csp = buildCsp({
+    nonce: makeNonce(),
+    supabaseUrl: env.NEXT_PUBLIC_SUPABASE_URL,
+    surface,
+    dev: process.env.NODE_ENV === 'development',
+    https: request.nextUrl.protocol === 'https:',
+  });
+  requestHeaders.set('content-security-policy', csp);
+
+  const withCsp = (r: NextResponse) => {
+    r.headers.set('content-security-policy', csp);
+    return r;
+  };
 
   if (decision.kind === 'notFound') {
     const url = request.nextUrl.clone();
     url.pathname = NOT_FOUND_PATH;
-    return NextResponse.rewrite(url, { request: { headers: requestHeaders } });
+    return withCsp(NextResponse.rewrite(url, { request: { headers: requestHeaders } }));
   }
 
   const build = () => {
     if (decision.kind === 'rewrite') {
       const url = request.nextUrl.clone();
       url.pathname = decision.pathname;
-      return NextResponse.rewrite(url, { request: { headers: requestHeaders } });
+      return withCsp(NextResponse.rewrite(url, { request: { headers: requestHeaders } }));
     }
-    return NextResponse.next({ request: { headers: requestHeaders } });
+    return withCsp(NextResponse.next({ request: { headers: requestHeaders } }));
   };
   let response = build();
 
