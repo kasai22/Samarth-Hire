@@ -9,10 +9,6 @@ import {
   type Permission,
 } from '@samarth/shared';
 
-/** Employer sections still served by the placeholder page (removed as each phase lands). */
-export const EMPLOYER_SECTIONS = ['support'] as const;
-export type EmployerSection = (typeof EMPLOYER_SECTIONS)[number];
-
 export interface EmployerNavItem {
   href: string;
   labelKey: string;
@@ -39,6 +35,12 @@ export const EMPLOYER_NAV: { main: EmployerNavItem[]; account: EmployerNavItem[]
       permission: 'applications.view_assigned',
     },
     {
+      href: '/analytics',
+      labelKey: 'employer.nav.analytics',
+      icon: 'bar-chart',
+      permission: 'analytics.view',
+    },
+    {
       href: '/billing',
       labelKey: 'employer.nav.billing',
       icon: 'credit-card',
@@ -49,6 +51,7 @@ export const EMPLOYER_NAV: { main: EmployerNavItem[]; account: EmployerNavItem[]
     { href: '/company', labelKey: 'employer.nav.company', icon: 'settings', permission: 'company.view' },
     { href: '/team', labelKey: 'employer.nav.team', icon: 'users', permission: 'team.view' },
     { href: '/activity', labelKey: 'employer.nav.activity', icon: 'clock', permission: 'activity.view' },
+    { href: '/notifications', labelKey: 'employer.nav.notifications', icon: 'bell' },
     { href: '/support', labelKey: 'employer.nav.support', icon: 'help-circle' },
   ],
 };

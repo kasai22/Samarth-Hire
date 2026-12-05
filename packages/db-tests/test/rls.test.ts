@@ -585,6 +585,9 @@ describe('function privileges', () => {
         'employer_job_revisions(uuid)',
         'withdraw_job_revision(uuid)',
         'admin_update_package(uuid,jsonb,text)',
+        // Release Phase 2 employer insights; scoped by app.can_view_job / applications / billing.view.
+        'employer_dashboard()',
+        'employer_analytics(integer)',
         // Release candidate admin operations; each requires app.has_permission (single Admin, aal2).
         'admin_add_note(text,uuid,text)',
         'admin_audit_categories()',

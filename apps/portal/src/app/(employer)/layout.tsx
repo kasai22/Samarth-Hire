@@ -1,6 +1,7 @@
 import { getTranslator } from '@/i18n/server';
 import { CANDIDATE_DATABASE_HREF, employerNavFor } from '@/lib/nav';
 import { requireCompany } from '@/server/employer';
+import { getUnreadCount } from '@/server/notifications';
 import { SideNav, type NavEntry } from '@/ui/SideNav';
 import { SignOutButton } from '@/ui/SignOutButton';
 
@@ -9,7 +10,7 @@ import { SignOutButton } from '@/ui/SignOutButton';
 // re-checks, and RLS enforces the same rules in the database.
 export default async function EmployerLayout({ children }: { children: React.ReactNode }) {
   const ctx = await requireCompany();
-  const t = await getTranslator();
+  const [t, unread] = await Promise.all([getTranslator(), getUnreadCount()]);
   const nav = employerNavFor(ctx.permissions);
   const entries: NavEntry[] = [
     ...nav.main.map((i) => ({
@@ -30,6 +31,8 @@ export default async function EmployerLayout({ children }: { children: React.Rea
       href: i.href,
       label: t(i.labelKey as never),
       icon: i.icon,
+      badge:
+        i.href === '/notifications' ? { count: unread, label: t('employer.notifications.unreadCount', { count: unread }) } : undefined,
     })),
   ];
   return (

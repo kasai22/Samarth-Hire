@@ -25,3 +25,9 @@ export function fmtPercent(part: number, whole: number): string {
 export function todayInIndia(now: Date = new Date()): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(now);
 }
+
+/** Paise → "₹399" or "₹470.82" (Indian digit grouping). */
+export function paiseToRupees(paise: number | string | null | undefined): string {
+  const n = Number(paise ?? 0) / 100;
+  return `₹${n.toLocaleString('en-IN', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
+}

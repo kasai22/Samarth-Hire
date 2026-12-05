@@ -22,9 +22,9 @@ test.describe('admin auth screens', () => {
   test('admin password reset exists on the admin host only', async ({ page }) => {
     await page.goto(`${ADMIN}/forgot-password`);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Reset your password');
-    // On the app host /mfa is just an unknown employer section: sign-in, never the admin MFA screen.
-    await page.goto(`${APP}/mfa`);
-    await expect(page).toHaveURL(`${APP}/login`);
+    // On the app host /mfa is not a page at all (404), never the admin MFA screen.
+    const res = await page.goto(`${APP}/mfa`);
+    expect(res?.status()).toBe(404);
     await expect(page.getByRole('heading', { name: 'Set up two-step verification' })).toHaveCount(0);
   });
 

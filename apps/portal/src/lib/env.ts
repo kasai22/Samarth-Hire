@@ -130,6 +130,13 @@ export const serverSchema = z
     ANALYTICS_PROVIDER: z.enum(['console', 'none']).default('console'),
     ERROR_REPORTER: z.enum(['console']).default('console'),
     LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info'),
+    // Support contact shown in the portal when the admin setting `support.contact` is empty (D-44).
+    SUPPORT_EMAIL: z.string().email('SUPPORT_EMAIL must be an email address').optional(),
+    SUPPORT_PHONE: z
+      .string()
+      .regex(/^\+?[0-9 ()-]{6,20}$/, 'SUPPORT_PHONE must be a phone number')
+      .optional(),
+    SUPPORT_HOURS: z.string().max(120).optional(),
   })
   .superRefine((env, ctx) => {
     const fake = fakePaymentsProblem(env as unknown as Record<string, string | undefined>);

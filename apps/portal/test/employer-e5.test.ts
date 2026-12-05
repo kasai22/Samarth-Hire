@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { packageFieldErrors, paiseToRupeesInput, percentToBps, rupeesToPaise, wholeOrUndefined } from '@/lib/admin-packages';
 import { checkoutErrorKey, checkoutLines, fakeWebhookBody, isPackageCode, ORDER_STATUS_BADGE, parseProviderEvent } from '@/lib/payments';
-import { EMPLOYER_SECTIONS, employerNavFor } from '@/lib/nav';
+import { employerNavFor } from '@/lib/nav';
 import { FakePaymentProvider, hmacSha256Hex, RazorpayTestProvider } from '@/server/adapters/payments';
 
 // The payment server talks to the database through the service client; mock it to observe calls.
@@ -180,7 +180,6 @@ describe('admin price list helpers (E5)', () => {
 
 describe('billing navigation (E5)', () => {
   it('billing is a real page now and stays limited to billing.view', () => {
-    expect(EMPLOYER_SECTIONS).not.toContain('billing');
     expect(employerNavFor(['billing.view']).main.map((i) => i.href)).toContain('/billing');
     expect(employerNavFor(['jobs.publish']).main.map((i) => i.href)).not.toContain('/billing');
   });

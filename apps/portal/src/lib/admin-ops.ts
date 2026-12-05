@@ -185,10 +185,7 @@ export function rupeesToPaise(v: string): number | null {
   return paise > 0 ? paise : null;
 }
 
-export function paiseToRupees(paise: number | string | null | undefined): string {
-  const n = Number(paise ?? 0) / 100;
-  return `₹${n.toLocaleString('en-IN', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
-}
+export { paiseToRupees } from './format';
 
 type Get = (key: string) => FormDataEntryValue | null;
 

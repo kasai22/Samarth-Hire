@@ -12,7 +12,7 @@ import {
   parseApplicantFilters,
   statusChoices,
 } from '@/lib/applicants';
-import { EMPLOYER_SECTIONS, employerNavFor } from '@/lib/nav';
+import { employerNavFor } from '@/lib/nav';
 
 // E6 applicant tracking (brief §9): portal helpers, the CV download route and the server actions.
 // The database enforces scope, permissions and transitions (packages/db-tests applicant-tracking).
@@ -153,7 +153,6 @@ describe('messages', () => {
 
 describe('navigation (D-76 roles)', () => {
   it('Applicants and Interviews are real pages, shown to roles that see applicants', () => {
-    expect(EMPLOYER_SECTIONS as readonly string[]).not.toContain('applicants');
     const hrefs = (p: Parameters<typeof employerNavFor>[0]) => employerNavFor(p).main.map((i) => i.href);
     expect(hrefs(['applications.view_assigned'])).toEqual(expect.arrayContaining(['/applicants', '/interviews']));
     expect(hrefs(['billing.view'])).not.toContain('/applicants');
