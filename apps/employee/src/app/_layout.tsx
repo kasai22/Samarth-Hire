@@ -11,6 +11,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 
 import { usePushLifecycle } from '@/features/notifications/hooks';
+import { clearPendingJob, pendingJob } from '@/lib/pending-job';
 import { DataProviders, useSession, type Gate } from '@/lib/session';
 import { AppProviders, useTheme } from '@/providers/AppProviders';
 import { BrandSplash } from '@/ui/chrome';
@@ -75,6 +76,26 @@ function useGateTransitions(gate: Gate) {
   }, [gate.kind, navReady, segments]);
 }
 
+/**
+ * Opens a job link that arrived while the marketplace was closed (signed out or onboarding), once
+ * the person reaches it. Waits for an allowed screen and skips "onboarding complete", so it never
+ * races the gate's own redirect. The job screen clears the link when it shows that job.
+ */
+function usePendingJob(gate: Gate) {
+  const segments = useSegments();
+  const navReady = !!useRootNavigationState()?.key;
+  useEffect(() => {
+    if (!navReady || gate.kind !== 'ready') return;
+    const top = segments[0] ?? '';
+    if (!ALLOWED.ready.includes(top) || top === 'onboarding-complete') return;
+    if (top === '(manage)' && segments[1] === 'job') return;
+    const id = pendingJob();
+    if (!id) return;
+    clearPendingJob();
+    router.push({ pathname: '/job/[id]', params: { id } });
+  }, [gate.kind, navReady, segments]);
+}
+
 const gateKey = (g: Gate) => (g.kind === 'onboarding' ? `onboarding:${g.step}` : g.kind);
 
 function RootStack() {
@@ -87,6 +108,7 @@ function RootStack() {
   if (live.kind !== 'loading' && gateKey(live) !== gateKey(gate)) setGate(live);
   if (live.kind === 'error' && gate.kind === 'error' && live.retry !== gate.retry) setGate(live);
   useGateTransitions(gate);
+  usePendingJob(gate);
   usePushLifecycle(gate.kind === 'ready');
 
   useEffect(() => {

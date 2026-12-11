@@ -5,7 +5,7 @@ import { Linking, Share } from 'react-native';
 import { useTranslations } from 'use-intl';
 
 import * as api from '@/lib/api';
-import { referralLink } from '@/lib/referral-link';
+import { PLAY_STORE_URL } from '@/lib/store-link';
 
 export const REWARDS_KEY = ['rewards'] as const;
 
@@ -26,13 +26,13 @@ export function isUpiId(v: string): boolean {
   return /^[a-z0-9._-]{2,128}@[a-z][a-z0-9]{1,63}$/.test(v.trim().toLowerCase());
 }
 
-/** Shares the code with the link, then counts the share ("Total invited"). */
+/** Shares the code with the Play Store link, then counts the share ("Total invited"). */
 export function useShareReferral() {
   const t = useTranslations('employee.rewards');
   const queryClient = useQueryClient();
   return async (code: string | null | undefined, via: 'whatsapp' | 'native') => {
     const message = code
-      ? t('shareMessage', { code, link: referralLink(code) })
+      ? t('shareMessage', { code, link: PLAY_STORE_URL })
       : t('shareMessageNoCode');
     if (via === 'whatsapp') {
       // wa.me opens WhatsApp when installed and the web version otherwise; no package query needed.

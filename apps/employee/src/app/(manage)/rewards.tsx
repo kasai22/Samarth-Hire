@@ -8,7 +8,6 @@ import { useTranslations } from 'use-intl';
 
 import type * as api from '@/lib/api';
 import { formatRupees, timestampToDisplayDate } from '@/lib/format';
-import { referralLink } from '@/lib/referral-link';
 import { useErrorMessage } from '@/features/onboarding/hooks';
 import { PayoutSheet } from '@/features/rewards/PayoutSheet';
 import { useRewards, useShareReferral } from '@/features/rewards/hooks';
@@ -110,9 +109,6 @@ function Dashboard({ r }: { r: api.Rewards }) {
           selectable
         >
           {r.code}
-        </Text>
-        <Text variant="caption" tone="inkMuted" style={{ textAlign: 'center' }} selectable>
-          {referralLink(r.code)}
         </Text>
         <Button
           icon="send"

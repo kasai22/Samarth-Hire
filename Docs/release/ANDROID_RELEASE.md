@@ -125,7 +125,10 @@ A 1024×500 feature graphic in brand colours, made from the existing brand asset
 - [ ] Sign-in with a test number; onboarding completed; job search, save, apply, track
 - [ ] CV upload and replacement (after the storage permission change)
 - [ ] Notifications: prompt appears only after tapping; a test push arrives and opens the right screen
-- [ ] Deep link from a referral share opens the app
+- [ ] Referral and job shares (WhatsApp and the share sheet) carry the Play Store link and the
+      referral code; the link opens the Play listing
+- [ ] A `samarth://job/<id>` link opened while signed out opens that job after sign-in, and a
+      `samarth://r/<code>` link pre-fills the referral step
 - [ ] TalkBack pass and largest font size (`EMPLOYEE_APP_QUALITY.md` §2)
 - [ ] Offline and poor network: clear messages, no crash
 - [ ] Account deletion request from the app reaches the Admin queue

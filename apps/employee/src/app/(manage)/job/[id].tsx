@@ -1,7 +1,6 @@
 // Job detail (E-04, brief §8): everything the employer published, a no-fees safety note, share and
 // report. The footer leads with Apply Now (or Applied / Job closed) and keeps Save beside it. A job
 // that is no longer listed shows a neutral "no longer available" state (never the old details).
-import * as Linking from 'expo-linking';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, Share, View } from 'react-native';
@@ -9,6 +8,8 @@ import { useTranslations } from 'use-intl';
 
 import * as api from '@/lib/api';
 import { toDisplayDate } from '@/lib/format';
+import { clearPendingJob, pendingJob } from '@/lib/pending-job';
+import { PLAY_STORE_URL } from '@/lib/store-link';
 import { ApplySheet } from '@/features/applications/ApplySheet';
 import { useApplyState } from '@/features/applications/hooks';
 import { useJob, useJobText, useToggleSaved } from '@/features/jobs/hooks';
@@ -74,7 +75,7 @@ function Detail({ job, saved }: { job: api.JobDetail; saved: boolean }) {
         title: job.title,
         company: job.company_name,
         area: area ?? '',
-        link: Linking.createURL(`/job/${job.id}`),
+        link: PLAY_STORE_URL,
       }),
     });
 
@@ -218,6 +219,10 @@ export default function JobDetailScreen() {
   const job = useJob(id);
   const toggle = useToggleSaved();
   const applyState = useApplyState()({ id });
+  // A job link kept through sign-in (lib/pending-job) is done once its job is on screen.
+  useEffect(() => {
+    if (pendingJob() === id) clearPendingJob();
+  }, [id]);
 
   if (job.isPending) {
     return (

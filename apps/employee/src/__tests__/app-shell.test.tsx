@@ -4,6 +4,10 @@
 import { fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 import { Linking, Share } from 'react-native';
 
+import { redirectSystemPath } from '@/app/+native-intent';
+import { clearPendingJob, pendingJob } from '@/lib/pending-job';
+import { PLAY_STORE_URL } from '@/lib/store-link';
+
 import * as fake from './fake-api';
 import { __resetPush, pushState } from './fake-push';
 
@@ -616,7 +620,7 @@ describe('Samarth Rewards (S7)', () => {
     expect(screen.getByText('Reward unlocked (block 1)')).toBeTruthy();
   });
 
-  it('shares the code on WhatsApp with the referral link and counts the share', async () => {
+  it('shares the code on WhatsApp with the Play Store link and counts the share', async () => {
     const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
     await renderRouter(APP_DIR, { initialUrl: '/rewards' });
     await fireEvent.press(await screen.findByTestId('share-whatsapp'));
@@ -625,7 +629,8 @@ describe('Samarth Rewards (S7)', () => {
     expect(url.startsWith('https://wa.me/?text=')).toBe(true);
     const text = decodeURIComponent(url.split('text=')[1]!);
     expect(text).toContain(fake.REFERRAL_CODE);
-    expect(text).toContain(`/r/${fake.REFERRAL_CODE}`);
+    expect(text).toContain(`code ${fake.REFERRAL_CODE}. Get the app: ${PLAY_STORE_URL}`);
+    expect(text).not.toContain('samarth://');
     expect(fake.db.calls).toContain('track:referral_link_shared');
     expect(await screen.findByLabelText('Times shared: 4')).toBeTruthy();
     open.mockRestore();
@@ -796,5 +801,64 @@ describe('Notifications (S8)', () => {
     await renderRouter(APP_DIR, { initialUrl: '/profile' });
     await fireEvent.press(await screen.findByTestId('sign-out'));
     await waitFor(() => expect(fake.db.calls).toContain('disablePushOnThisDevice'));
+  });
+});
+
+describe('Shared job links', () => {
+  const { HELPER } = fake.JOB_IDS;
+  beforeEach(() => clearPendingJob());
+
+  it('sharing a job sends the Play Store link, not an app-only link', async () => {
+    fake.__reset({ signedIn: true, profile: fake.COMPLETE });
+    const share = jest
+      .spyOn(Share, 'share')
+      .mockResolvedValue({ action: Share.sharedAction, activityType: undefined });
+    await renderRouter(APP_DIR, { initialUrl: `/job/${HELPER}` });
+    await press('Share');
+    const message = (share.mock.calls[0]![0] as { message: string }).message;
+    expect(message.startsWith('Store helper at ')).toBe(true);
+    expect(message.endsWith(`See it in the Samarth app: ${PLAY_STORE_URL}`)).toBe(true);
+    expect(message).not.toContain('samarth://');
+    share.mockRestore();
+  });
+
+  it('a job link opened while signed out opens that job after signing in', async () => {
+    fake.__reset({ profile: fake.COMPLETE });
+    redirectSystemPath({ path: `samarth://job/${HELPER}`, initial: true });
+    await renderRouter(APP_DIR, { initialUrl: `/job/${HELPER}` });
+    expect(await screen.findByText('Find work. Build your future.')).toBeTruthy();
+
+    await press('Get Started');
+    await press('Continue');
+    await fireEvent.changeText(await screen.findByTestId('phone-input'), '99999 00001');
+    await press('Send OTP');
+    await fireEvent.changeText(await screen.findByTestId('otp-input'), fake.TEST_OTP);
+
+    expect(await screen.findByText('About the job')).toBeTruthy();
+    expect(screen.getAllByText('Store helper').length).toBeGreaterThan(0);
+    expect(pendingJob()).toBeNull();
+  });
+
+  it('waits until onboarding-complete is dismissed, then opens the job once', async () => {
+    fake.__reset({ signedIn: true, profile: fake.COMPLETE });
+    redirectSystemPath({ path: `samarth://job/${HELPER}`, initial: false });
+    await renderRouter(APP_DIR, { initialUrl: '/onboarding-complete' });
+    await fireEvent.press(await screen.findByTestId('start-browsing'));
+    expect(await screen.findByText('About the job')).toBeTruthy();
+    expect(pendingJob()).toBeNull();
+  });
+
+  it('a job link opened while signed in shows the job and is not opened again later', async () => {
+    fake.__reset({ signedIn: true, profile: fake.COMPLETE });
+    redirectSystemPath({ path: `samarth://job/${HELPER}`, initial: true });
+    await renderRouter(APP_DIR, { initialUrl: `/job/${HELPER}` });
+    expect(await screen.findByText('About the job')).toBeTruthy();
+    expect(pendingJob()).toBeNull();
+  });
+
+  it('ignores links that are not job links', () => {
+    redirectSystemPath({ path: 'samarth://r/K7M2Q9P', initial: true });
+    redirectSystemPath({ path: 'samarth://job/../../etc', initial: true });
+    expect(pendingJob()).toBeNull();
   });
 });

@@ -74,7 +74,7 @@ person with a phone and is listed in `HUMAN_ACTIONS_REQUIRED.md`.
 | Back navigation | Predictive back is disabled until it has been tested with the onboarding flow. The system back button works on every screen (Expo Router stack). |
 | Edge-to-edge | SDK default; safe-area insets are applied in the app bar, sheets and tab bar. |
 | Dark theme | `userInterfaceStyle: automatic` with design-system dark tokens. |
-| Deep links | Scheme `samarth` (production), used for notification links and referrals. Links are validated before navigating (`lib/notification-link.ts`). |
+| Deep links | Scheme `samarth` (production), used for notification links, referral codes (`samarth://r/<code>`) and jobs (`samarth://job/<id>`). Links are validated before navigating (`lib/notification-link.ts`, `lib/pending-job.ts`). A job link opened while signed out or onboarding is kept and opened once the marketplace is available. **Shared messages carry the Google Play link** (`lib/store-link.ts`), because WhatsApp does not make custom schemes tappable; verified https links (App Links) need the website domain and the Play signing certificate. |
 | Builds | EAS profiles for development (dev client APK), preview (internal APK) and production (AAB with remote version code, auto-incremented). **No production build has been made, and no signing key created or uploaded** (needs approval; see HUMAN_ACTIONS). |
 | Target SDK | The Expo SDK 58 default. Confirm in the first production build log that it meets Google Play's current target API requirement. |
 
