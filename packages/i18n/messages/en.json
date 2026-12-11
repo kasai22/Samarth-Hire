@@ -1,7 +1,7 @@
 {
   "common": {
-    "appName": "Samarth",
-    "tagline": "Work. Opportunity. Progress.",
+    "appName": "Samarth Hire",
+    "tagline": "Frontline and Bulk Hiring",
     "languageName": {
       "en": "English",
       "te": "తెలుగు"
@@ -581,7 +581,7 @@
     },
     "brandSuffix": "for employers",
     "signIn": {
-      "title": "Sign in to Samarth for employers",
+      "title": "Sign in to Samarth Hire for employers",
       "body": "Post jobs and manage applicants in Visakhapatnam."
     },
     "errors": {
@@ -787,7 +787,7 @@
       "billingAccessChanged": "Billing access updated."
     },
     "invite": {
-      "title": "Join {company} on Samarth",
+      "title": "Join {company} on Samarth Hire",
       "body": "You've been invited as {role}. This invitation is valid until {date}.",
       "unavailableTitle": "This invitation can't be used",
       "goToSignIn": "Go to sign in",
@@ -1320,7 +1320,7 @@
     },
     "notifications": {
       "title": "Notifications",
-      "generic": "Update from Samarth",
+      "generic": "Update from Samarth Hire",
       "markAllRead": "Mark all as read",
       "markRead": "Mark as read",
       "open": "Open",
@@ -1337,7 +1337,7 @@
     "support": {
       "title": "Help & support",
       "intro": "Questions about your account, jobs, payments or invoices? Contact the Samarth team.",
-      "contactTitle": "Contact Samarth",
+      "contactTitle": "Contact Samarth Hire",
       "notConfiguredTitle": "Support contact not set up yet.",
       "notConfiguredBody": "The support email and phone number will appear here once Samarth publishes them.",
       "email": "Email",
@@ -1475,7 +1475,7 @@
       }
     },
     "signIn": {
-      "title": "Samarth admin",
+      "title": "Samarth Hire admin",
       "body": "For invited Samarth staff only. All activity is recorded."
     },
     "brandSuffix": "admin",
@@ -1495,12 +1495,12 @@
       "enrollTitle": "Set up two-step verification",
       "enrollBody": "Admin accounts need an authenticator app. You'll enter a code from it every time you sign in.",
       "challengeTitle": "Enter your verification code",
-      "challengeBody": "Open your authenticator app and enter the 6-digit code for Samarth admin.",
+      "challengeBody": "Open your authenticator app and enter the 6-digit code for Samarth Hire admin.",
       "step1": "Install an authenticator app (for example Google Authenticator or Microsoft Authenticator).",
       "step2": "Scan the QR code we show you, or type the setup key.",
       "step3": "Enter the 6-digit code from the app to finish.",
       "start": "Show QR code",
-      "qrAlt": "QR code to add Samarth admin to your authenticator app",
+      "qrAlt": "QR code to add Samarth Hire admin to your authenticator app",
       "manual": "Can't scan? Enter this setup key:",
       "codeLabel": "6-digit code",
       "codeHelper": "The code changes every 30 seconds.",
@@ -2247,7 +2247,7 @@
       "label": "Mobile number",
       "helper": "10 digits, without 0 or +91",
       "sendOtp": "Send OTP",
-      "consent": "By continuing, you agree to Samarth's terms and privacy notice."
+      "consent": "By continuing, you agree to Samarth Hire's terms and privacy notice."
     },
     "otp": {
       "title": "Enter the code",
@@ -2835,7 +2835,7 @@
   },
   "email": {
     "team_invitation": {
-      "subject": "You're invited to join {company} on Samarth",
+      "subject": "You're invited to join {company} on Samarth Hire",
       "greeting": "Hello,",
       "body": "{company} has invited you to join their hiring team on Samarth as {role, select, owner {Owner} hr_admin {HR Admin} recruiter {Recruiter} hiring_manager {Hiring Manager} other {team member}}. Accept the invitation to start working on their job posts and applicants.",
       "cta": "Accept invitation",

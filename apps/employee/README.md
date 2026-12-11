@@ -1,4 +1,4 @@
-# Samarth employee app (Android)
+# Samarth Hire employee app (Android)
 
 Expo SDK 58 · Expo Router · React Native 0.88. Android only (PRD §3.2); no Android Studio needed.
 EAS project: **@samarthapp/employee** (`e6224dbf-6a11-4961-975b-da6e9b4dfa33`, stored in

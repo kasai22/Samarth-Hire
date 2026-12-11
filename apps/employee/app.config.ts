@@ -120,7 +120,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   }
   return {
     ...config,
-    name: `${config.name ?? 'Samarth'}${v.nameSuffix}`,
+    name: `${config.name ?? 'Samarth Hire'}${v.nameSuffix}`,
     slug: config.slug ?? 'employee',
     scheme: v.scheme,
     android: {

@@ -50,7 +50,7 @@ test.describe('applicant tracking', () => {
     for (const path of ['/applicants', '/interviews']) {
       const res = await page.goto(`${ADMIN}${path}`);
       expect(res?.status(), path).toBe(404);
-      await expect(page.getByText('Sign in to Samarth for employers')).toHaveCount(0);
+      await expect(page.getByText('Sign in to Samarth Hire for employers')).toHaveCount(0);
     }
     for (const path of [`/applicants/${ID}`, '/api/v1/files/cv']) {
       const res = await page.goto(`${ADMIN}${path}`);

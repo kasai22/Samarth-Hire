@@ -10,9 +10,9 @@ Legal.
 
 ## App name (max 30 characters)
 
-**Samarth: Local Jobs** (19 characters)
+**Samarth Hire: Local Jobs** (24 characters)
 
-Alternative: "Samarth – Jobs in Vizag". Only use a city name if launch is limited to Visakhapatnam (D-36).
+Alternative: "Samarth Hire – Jobs in Vizag" (28 characters). Only use a city name if launch is limited to Visakhapatnam (D-36).
 
 ## Short description (max 80 characters)
 

@@ -54,7 +54,7 @@ export function renderEmail(template: string, params: Record<string, string | nu
   const html = `<!doctype html><html lang="${locale}"><body style="margin:0;background:#fcf7ef;font-family:'Noto Sans',Arial,sans-serif;color:#1a2420">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px">
 <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border:1px solid #e4dccc;border-radius:12px">
-<tr><td style="background:#013a22;color:#fcf7ef;padding:16px 24px;border-radius:12px 12px 0 0;font-weight:700;font-size:18px">Samarth</td></tr>
+<tr><td style="background:#013a22;color:#fcf7ef;padding:16px 24px;border-radius:12px 12px 0 0;font-weight:700;font-size:18px">Samarth Hire</td></tr>
 <tr><td style="padding:24px;font-size:16px;line-height:24px">
 ${paragraphs.map((p) => `<p style="margin:0 0 16px">${esc(p)}</p>`).join('\n')}
 ${link ? `<p style="margin:24px 0"><a href="${esc(link)}" style="display:inline-block;background:#013a22;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:600">${esc(cta!)}</a></p>

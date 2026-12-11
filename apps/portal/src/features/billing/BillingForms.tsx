@@ -267,7 +267,7 @@ export function RazorpayPayButton({
       order_id: providerOrderId,
       amount: amountPaise,
       currency: 'INR',
-      name: 'Samarth',
+      name: 'Samarth Hire',
       description: companyName,
       handler: async (r: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) => {
         const res = await confirm({

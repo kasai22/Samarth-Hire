@@ -23,7 +23,7 @@ const json = (status: number, body: unknown) =>
 describe('provider configuration', () => {
   it('needs every value a provider uses, and refuses live Razorpay with a clear message', () => {
     expect(() => parseServerEnv({ EMAIL_PROVIDER: 'resend' })).toThrow(/RESEND_API_KEY, EMAIL_FROM/);
-    expect(parseServerEnv({ EMAIL_PROVIDER: 'resend', RESEND_API_KEY: 're_x', EMAIL_FROM: 'Samarth <no-reply@example.com>' }).EMAIL_PROVIDER).toBe('resend');
+    expect(parseServerEnv({ EMAIL_PROVIDER: 'resend', RESEND_API_KEY: 're_x', EMAIL_FROM: 'Samarth Hire <no-reply@example.com>' }).EMAIL_PROVIDER).toBe('resend');
     expect(() => parseServerEnv({ EMAIL_PROVIDER: 'resend', RESEND_API_KEY: 're_x', EMAIL_FROM: 'not an address' })).toThrow(/EMAIL_FROM/);
     expect(() => parseServerEnv({ SMS_PROVIDER: 'msg91', MSG91_AUTH_KEY: 'k' })).toThrow(/MSG91_OTP_TEMPLATE_ID.*SEND_SMS_HOOK_SECRET/);
     expect(() => parseServerEnv({ SMS_SENDER_ID: 'samrth' })).toThrow(/6-letter DLT header/);
@@ -41,7 +41,7 @@ describe('email', () => {
       role: 'hr_admin',
       link: 'https://app.example.in/invite/abc',
     });
-    expect(r.subject).toBe("You're invited to join <script>alert(1)</script> & Co on Samarth");
+    expect(r.subject).toBe("You're invited to join <script>alert(1)</script> & Co on Samarth Hire");
     expect(r.html).not.toContain('<script>alert(1)</script>');
     expect(r.html).toContain('&lt;script&gt;alert(1)&lt;/script&gt; &amp; Co');
     expect(r.text).toContain('as HR Admin');
@@ -59,7 +59,7 @@ describe('email', () => {
   it('sends through Resend with an idempotency key and never logs the address', async () => {
     const { lines, log } = capture();
     const fetchImpl = vi.fn(async () => json(200, { id: 'em_1' }));
-    const sender = resendEmailSender({ apiKey: 're_secret', from: 'Samarth <no-reply@example.com>', log, fetchImpl });
+    const sender = resendEmailSender({ apiKey: 're_secret', from: 'Samarth Hire <no-reply@example.com>', log, fetchImpl });
     const r = await sender.send({ to: 'person@example.com', template: 'team_invitation', params: { company: 'Acme', role: 'recruiter', link: 'https://x.example/i' }, dedupeKey: 'team_invitation:1' });
     expect(r.id).toBe('em_1');
     const [url, init] = fetchImpl.mock.calls[0]! as unknown as [string, RequestInit];

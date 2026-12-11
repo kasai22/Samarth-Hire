@@ -8,7 +8,7 @@ test.describe('employer app host', () => {
     const res = await page.goto(`${APP}/login`);
     expect(res?.status()).toBe(200);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      'Sign in to Samarth for employers',
+      'Sign in to Samarth Hire for employers',
     );
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     const headers = res!.headers();
@@ -43,12 +43,12 @@ test.describe('admin host', () => {
   test('renders the admin sign-in page and sends signed-out visitors there', async ({ page }) => {
     await page.goto(`${ADMIN}/`);
     await expect(page).toHaveURL(`${ADMIN}/login`);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Samarth admin');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Samarth Hire admin');
   });
 
   test('employer pages and APIs are not served on the admin host', async ({ page }) => {
     await page.goto(`${ADMIN}/candidate-database`);
-    await expect(page.getByText('Sign in to Samarth for employers')).toHaveCount(0);
+    await expect(page.getByText('Sign in to Samarth Hire for employers')).toHaveCount(0);
     for (const path of ['/admin/login', '/api/v1/jobs']) {
       const res = await page.goto(`${ADMIN}${path}`);
       expect(res?.status(), path).toBe(404);

@@ -308,7 +308,7 @@
       // If enabled, users need to confirm their phone number before signing in.
       "enable_confirmations": true,
       // Template for sending OTP to users
-      "template": "Your Samarth code is {{ .Code }}. It expires in 5 minutes. Do not share it.",
+      "template": "Your Samarth Hire code is {{ .Code }}. It expires in 5 minutes. Do not share it.",
       // Controls the minimum amount of time that must pass before sending another sms otp.
       // EMP-004 resend cooldown.
       "max_frequency": "30s",

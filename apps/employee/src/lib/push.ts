@@ -44,7 +44,7 @@ async function ensureChannel(Notifications: NotificationsModule): Promise<void> 
   if (Platform.OS !== 'android') return;
   // Android 13+ shows the permission prompt only once a channel exists.
   await Notifications.setNotificationChannelAsync(CHANNEL, {
-    name: 'Samarth',
+    name: 'Samarth Hire',
     importance: Notifications.AndroidImportance.HIGH,
   });
 }

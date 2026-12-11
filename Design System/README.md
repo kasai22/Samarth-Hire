@@ -1,4 +1,4 @@
-Samarth is a local hiring marketplace for frontline work in Visakhapatnam: an Android app for job seekers, a web app for employers and a web console for admins. The tagline is **Work. Opportunity. Progress.** Design for a first-time smartphone user on a low-cost Android phone, reading in Telugu, on patchy mobile data.
+Samarth Hire is a local hiring marketplace for frontline work in Visakhapatnam: an Android app for job seekers, a web app for employers and a web console for admins. The tagline is **Frontline and Bulk Hiring** Design for a first-time smartphone user on a low-cost Android phone, reading in Telugu, on patchy mobile data.
 
 ## Principles
 
@@ -84,8 +84,9 @@ The palette comes from the logo: forest green, marigold gold and a warm cream gr
 
 - Use `assets/Logos/samarth-logo-lockup.png` (horizontal lockup with tagline) on `surface-canvas` or `surface`.
 - Clear space: the height of the “S” mark’s gold stroke on every side. Minimum width 120px for the lockup on screens.
-- Don’t recolour, outline, stretch or place it on photos or on `brand-gold`. On `brand-green`, a reversed (cream + gold) version is needed — not yet supplied.
-- The supplied file is a raster with a cream background; production needs SVG masters (full lockup, lockup without tagline, mark only, reversed).
+- Use `samarth-logo-horizontal.png` (mark + “Samarth Hire”, no tagline) in app bars and the side nav, and `samarth-mark.png` where space is tight.
+- Don’t recolour, outline, stretch or place it on photos or on `brand-gold`. On `brand-green`, nav surfaces or dark themes, use the `-reversed` files (cream + gold).
+- The files are transparent PNGs; production still needs SVG masters (full lockup, lockup without tagline, mark only, reversed).
 
 ## Platforms
 

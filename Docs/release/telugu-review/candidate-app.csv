@@ -346,7 +346,7 @@ auth.phone.subtitle,candidate-app,P1,We'll send you a 6-digit code by SMS to con
 auth.phone.label,candidate-app,P1,Mobile number,మొబైల్ నంబర్,,,,
 auth.phone.helper,candidate-app,P1,"10 digits, without 0 or +91","10 అంకెలు, 0 లేదా +91 లేకుండా",,,,
 auth.phone.sendOtp,candidate-app,P1,Send OTP,OTP పంపండి,,,,
-auth.phone.consent,candidate-app,P1,"By continuing, you agree to Samarth's terms and privacy notice.","కొనసాగడం ద్వారా, మీరు సమర్థ్ నిబంధనలు మరియు గోప్యతా ప్రకటనకు అంగీకరిస్తున్నారు.",,,,
+auth.phone.consent,candidate-app,P1,"By continuing, you agree to Samarth Hire's terms and privacy notice.","కొనసాగడం ద్వారా, మీరు సమర్థ్ హైర్ నిబంధనలు మరియు గోప్యతా ప్రకటనకు అంగీకరిస్తున్నారు.",,,,
 auth.otp.title,candidate-app,P1,Enter the code,కోడ్ నమోదు చేయండి,,,,
 auth.otp.subtitle,candidate-app,P1,We sent a 6-digit code to {phone}.,{phone} కి 6 అంకెల కోడ్ పంపాం.,phone,,,
 auth.otp.label,candidate-app,P1,6-digit code,6 అంకెల కోడ్,,,,

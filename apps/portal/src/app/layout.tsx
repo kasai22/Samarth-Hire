@@ -16,7 +16,7 @@ const notoTelugu = Noto_Sans_Telugu({
 });
 
 export const metadata: Metadata = {
-  title: { default: 'Samarth', template: '%s · Samarth' },
+  title: { default: 'Samarth Hire', template: '%s · Samarth Hire' },
   robots: { index: false, follow: false }, // authenticated portal: never indexed
 };
 

@@ -103,7 +103,7 @@ describe('per-variant config', () => {
 
   it('gives each variant its own package and scheme', () => {
     expect(resolve('production')).toMatchObject({
-      name: 'Samarth',
+      name: 'Samarth Hire',
       scheme: 'samarth',
       android: { package: 'samarth.hire.app' },
     });

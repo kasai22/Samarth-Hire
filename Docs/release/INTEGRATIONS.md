@@ -33,7 +33,7 @@ The decisions and approvals each switch needs are in `HUMAN_ACTIONS_REQUIRED.md`
 - **To switch on:**
   1. Choose the provider (Resend is implemented; Amazon SES in ap-south-1 and ZeptoMail are alternatives that need an adapter).
   2. Verify the sending domain and publish SPF, DKIM and DMARC (`p=quarantine` or stricter).
-  3. Set `EMAIL_PROVIDER=resend`, `RESEND_API_KEY` and `EMAIL_FROM="Samarth <no-reply@<domain>>"`. Optionally set `EMAIL_REPLY_TO` to the support mailbox.
+  3. Set `EMAIL_PROVIDER=resend`, `RESEND_API_KEY` and `EMAIL_FROM="Samarth Hire <no-reply@<domain>>"`. Optionally set `EMAIL_REPLY_TO` to the support mailbox.
   4. Send a team invitation to a test inbox. Confirm the link opens the invitation, and check that a `sent` row appears in `message_deliveries`.
 
 ### Supabase Auth email (custom SMTP)
@@ -43,7 +43,7 @@ sign-up confirmation and password reset must use custom SMTP:
 
 1. Supabase Dashboard → Authentication → Emails → SMTP Settings → enable custom SMTP.
 2. Host `smtp.resend.com`, port 465, user `resend`, password = an API key with sending access only.
-   Use sender `no-reply@<domain>` and sender name "Samarth".
+   Use sender `no-reply@<domain>` and sender name "Samarth Hire".
 3. Raise Authentication → Rate Limits → email sent per hour to the expected volume.
 4. Keep the templates' links pointing at the app host's `/auth/confirm` (PKCE). The admin host
    uses its own forgot-password page (D-108).
@@ -62,7 +62,7 @@ and a registered template for every SMS.
   - The route answers 503 unless `SMS_PROVIDER=msg91` and `SEND_SMS_HOOK_SECRET` are set.
   - Local and development projects keep the database hook `sms_disabled_hook`, which refuses to send, plus fixed test numbers (`supabase/config.jsonc`). `pnpm auth:check` fails a production remote that would send without a real provider.
 - **To switch on:**
-  1. Business registers the principal entity and the sender header on a DLT portal (Jio, Vodafone Idea, Airtel or BSNL). Register the OTP template, for example: "{#var#} is your Samarth sign-in code. Do not share it with anyone. - Samarth" (wording must match exactly).
+  1. Business registers the principal entity and the sender header on a DLT portal (Jio, Vodafone Idea, Airtel or BSNL). Register the OTP template, for example: "{#var#} is your Samarth Hire sign-in code. Do not share it with anyone. - Samarth Hire" (wording must match exactly).
   2. In MSG91, create the flow template linked to that DLT template id, with variable `##otp##`.
   3. Set `SMS_PROVIDER=msg91`, `MSG91_AUTH_KEY`, `MSG91_OTP_TEMPLATE_ID`, `SMS_SENDER_ID`, `SMS_DLT_ENTITY_ID` and `SMS_DLT_OTP_TEMPLATE_ID`.
   4. Supabase Dashboard → Authentication → Hooks → Send SMS → HTTP → `https://<app host>/api/v1/auth/send-sms`. Copy the generated secret into `SEND_SMS_HOOK_SECRET`.

@@ -1,6 +1,6 @@
-# Samarth
+# Samarth Hire
 
-**Work. Opportunity. Progress.** A recruitment marketplace for blue-collar and entry-level jobs, launching in
+**Frontline and Bulk Hiring.** A recruitment marketplace for blue-collar and entry-level jobs, launching in
 Visakhapatnam, Andhra Pradesh.
 
 | Surface  | Who                | Technology                                | Code            |

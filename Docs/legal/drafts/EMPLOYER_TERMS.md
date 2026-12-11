@@ -1,4 +1,4 @@
-# Samarth: Terms of Service for Employers
+# Samarth Hire: Terms of Service for Employers
 
 > **DRAFT: NOT LEGALLY APPROVED. DO NOT PUBLISH.** Prepared by engineering from what the Samarth
 > software actually does, to give Legal a starting point (D-44). It has not been reviewed by a

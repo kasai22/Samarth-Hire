@@ -47,7 +47,7 @@ test('a dropped connection on submit shows a recoverable message, not a blank pa
   await context.setOffline(false);
   await page.getByRole('button', { name: 'Try again' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    'Sign in to Samarth for employers',
+    'Sign in to Samarth Hire for employers',
   );
   expect(errors).toEqual([]);
 });

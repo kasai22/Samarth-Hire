@@ -48,7 +48,7 @@ export async function enrollMfa(): Promise<FormState> {
   }
   const { data, error } = await supabase.auth.mfa.enroll({
     factorType: 'totp',
-    friendlyName: `Samarth admin ${new Date().toISOString().slice(0, 16)}`,
+    friendlyName: `Samarth Hire admin ${new Date().toISOString().slice(0, 16)}`,
   });
   if (error || !data) {
     logger.warn('admin.mfa_enroll_failed', { code: error?.code });

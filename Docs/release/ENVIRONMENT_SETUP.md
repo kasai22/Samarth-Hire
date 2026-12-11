@@ -57,7 +57,7 @@ Changing any of these needs a new build, not just a restart.
 | `RAZORPAY_KEY_SECRET` | `razorpay_test` | **Yes** | Razorpay test mode → API keys |
 | `RAZORPAY_WEBHOOK_SECRET` | `razorpay_test` | **Yes** | Set when creating the webhook in Razorpay |
 | `EMAIL_PROVIDER` | Always | No | `console` or `resend` |
-| `RESEND_API_KEY`, `EMAIL_FROM`, `EMAIL_REPLY_TO` | `resend` | Key **yes** | `EMAIL_FROM="Samarth <no-reply@<domain>>"` |
+| `RESEND_API_KEY`, `EMAIL_FROM`, `EMAIL_REPLY_TO` | `resend` | Key **yes** | `EMAIL_FROM="Samarth Hire <no-reply@<domain>>"` |
 | `SMS_PROVIDER` | Always | No | `console` or `msg91` |
 | `MSG91_AUTH_KEY` | `msg91` | **Yes** | |
 | `MSG91_OTP_TEMPLATE_ID`, `SMS_SENDER_ID`, `SMS_DLT_ENTITY_ID`, `SMS_DLT_OTP_TEMPLATE_ID` | `msg91` | No | From DLT registration and MSG91 (`INTEGRATIONS.md` §2) |
