@@ -4,6 +4,9 @@
  *  - Missing or extra keys → fail (always).
  *  - Keys whose Telugu value is null are "pending native review" (D-43): reported;
  *    with --strict (go-live gate) they fail too.
+ *  - With --strict, every user-facing string must also have a native review recorded by
+ *    `pnpm i18n:review import` (te-review-status.json). Machine drafts are non-null, so the null
+ *    check alone passes while nothing has been reviewed.
  * Telugu is machine-drafted for now (D-70, amends D-43); every string still needs native review before
  * release — tracked in packages/i18n/TELUGU_REVIEW.md.
  * The admin console is operated by Samarth staff in English (D-111): null Telugu under `admin.*` is
@@ -12,6 +15,8 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+import { reviewSummaryFromDisk, unreviewedUserFacing } from './telugu-review.mjs';
 
 const dir = join(resolve(dirname(fileURLToPath(import.meta.url)), '..'), 'packages', 'i18n', 'messages');
 const strict = process.argv.includes('--strict');
@@ -55,6 +60,13 @@ if (pending.length) {
     failed = true;
     console.error(`✗ ${line}`);
   } else console.warn(`! ${line} Run with --strict for the go-live gate.`);
+}
+if (strict) {
+  const unreviewed = unreviewedUserFacing(reviewSummaryFromDisk());
+  if (unreviewed > 0) {
+    failed = true;
+    console.error(`✗ ${unreviewed} user-facing Telugu strings have no native-speaker review (D-70). See \`pnpm i18n:review status\`.`);
+  }
 }
 if (adminEnglish) console.log(`  ${adminEnglish} admin console strings are English-only (D-111).`);
 if (failed) process.exit(1);

@@ -277,12 +277,22 @@ export function summarize(enFlat, teFlat, status) {
   return summary;
 }
 
+/** User-facing keys not (or no longer) approved by a native reviewer: the release gate fails above 0. */
+export function unreviewedUserFacing(summary) {
+  return USER_FACING.reduce((n, s) => n + (summary[s] ? summary[s].total - summary[s].reviewed : 0), 0);
+}
+
+/** The release gate's summary from the files on disk (this tool's status and i18n-check --strict). */
+export function reviewSummaryFromDisk() {
+  return summarize(flatten(readJson(EN_PATH)), flatten(readJson(TE_PATH)), loadStatus());
+}
+
 function cmdStatus(args) {
-  const summary = summarize(flatten(readJson(EN_PATH)), flatten(readJson(TE_PATH)), loadStatus());
+  const summary = reviewSummaryFromDisk();
   console.table(summary);
   console.log('Admin console strings are English-only (D-111) and need no Telugu review.');
   if (args.strict) {
-    const open = USER_FACING.reduce((n, s) => n + (summary[s] ? summary[s].total - summary[s].reviewed : 0), 0);
+    const open = unreviewedUserFacing(summary);
     if (open > 0) {
       console.error(`Telugu review incomplete: ${open} user-facing strings not reviewed by a native speaker.`);
       process.exitCode = 1;

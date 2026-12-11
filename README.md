@@ -54,16 +54,16 @@ Environment templates list names only. Never commit `.env*` files (ignored) and 
 
 ## Everyday commands
 
-| Command                    | What it does                                                                    |
-| -------------------------- | ------------------------------------------------------------------------------- |
-| `pnpm dev:portal`          | Employer app on `http://localhost:3000`, admin on `http://admin.localhost:3000` |
-| `pnpm dev:employee`        | Expo dev server for the development build                                       |
-| `pnpm check`               | Design tokens, i18n parity, auth config, secrets, typecheck, lint, all tests    |
-| `pnpm test:db`             | Database tests only (PGlite, no Docker or network)                              |
-| `pnpm build:portal`        | Production build of the portal                                                  |
-| `pnpm e2e:portal`          | Build, then Playwright smoke tests against `next start`                         |
-| `pnpm ds:sync`             | Regenerate design tokens from `Design System/`                                  |
-| `pnpm i18n:check --strict` | Go-live gate: fails while any Telugu string is unreviewed                       |
+| Command                    | What it does                                                                                                       |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `pnpm dev:portal`          | Employer app on `http://localhost:3000`, admin on `http://admin.localhost:3000`                                    |
+| `pnpm dev:employee`        | Expo dev server for the development build                                                                          |
+| `pnpm check`               | Design tokens, i18n parity, auth config, secrets, typecheck, lint, all tests                                       |
+| `pnpm test:db`             | Database tests only (PGlite, no Docker or network)                                                                 |
+| `pnpm build:portal`        | Production build of the portal                                                                                     |
+| `pnpm e2e:portal`          | Build, then Playwright smoke tests against `next start`                                                            |
+| `pnpm ds:sync`             | Regenerate design tokens from `Design System/`                                                                     |
+| `pnpm i18n:check --strict` | Go-live gate: fails until every user-facing Telugu string has a recorded native review (`pnpm i18n:review status`) |
 
 ## Database
 
