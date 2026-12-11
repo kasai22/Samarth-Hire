@@ -17,12 +17,12 @@ const LOGO = {
   lockup: {
     light: require('../../assets/images/samarth-logo-lockup.png'),
     dark: require('../../assets/images/samarth-logo-lockup-reversed.png'),
-    ratio: 1662 / 523,
+    ratio: 2006 / 573,
   },
   horizontal: {
     light: require('../../assets/images/samarth-logo-horizontal.png'),
     dark: require('../../assets/images/samarth-logo-horizontal-reversed.png'),
-    ratio: 659 / 192,
+    ratio: 1876 / 435,
   },
   mark: {
     light: require('../../assets/images/samarth-mark.png'),

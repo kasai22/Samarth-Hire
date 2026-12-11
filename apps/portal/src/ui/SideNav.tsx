@@ -41,7 +41,7 @@ export function SideNav({
         <Image
           src="/brand/samarth-logo-horizontal-reversed.png"
           alt={brand}
-          width={110}
+          width={138}
           height={32}
           className="shell-brand-logo"
           loading="eager"
