@@ -3,7 +3,7 @@
 import type { ConfigContext } from 'expo/config';
 
 import appJson from '../../app.json';
-import appConfig, { isPublishableKey, releaseConfigProblems } from '../../app.config';
+import appConfig, { isPublishableKey, releaseConfigProblems, sentryPlugin } from '../../app.config';
 import { isPublicSupabaseKey } from '@/lib/env';
 
 const prod = {
@@ -108,5 +108,55 @@ describe('per-variant config', () => {
       android: { package: 'samarth.hire.app' },
     });
     expect(resolve('preview').android?.package).toBe('samarth.hire.app.preview');
+  });
+});
+
+describe('crash reporting configuration', () => {
+  it('accepts a missing or well-formed Sentry DSN and refuses anything else', () => {
+    const prod = {
+      EXPO_PUBLIC_SUPABASE_URL: 'https://prodref123.supabase.co',
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: 'sb_publishable_abc',
+      EXPO_PUBLIC_APP_ENV: 'production',
+    };
+    expect(releaseConfigProblems('production', prod)).toEqual([]);
+    expect(
+      releaseConfigProblems('production', {
+        ...prod,
+        EXPO_PUBLIC_SENTRY_DSN: 'https://abc123@o1.ingest.de.sentry.io/4508',
+      }),
+    ).toEqual([]);
+    expect(
+      releaseConfigProblems('production', {
+        ...prod,
+        EXPO_PUBLIC_SENTRY_DSN: 'sntrys_secret_token',
+      }),
+    ).toEqual([expect.stringContaining('EXPO_PUBLIC_SENTRY_DSN')]);
+  });
+
+  it('adds the Sentry build plugin only when the organization and project are named', () => {
+    expect(sentryPlugin({})).toEqual([]);
+    expect(sentryPlugin({ SENTRY_ORG: 'samarth' })).toEqual([]);
+    expect(sentryPlugin({ SENTRY_ORG: 'samarth', SENTRY_PROJECT: 'android' })).toEqual([
+      ['@sentry/react-native/expo', { organization: 'samarth', project: 'android' }],
+    ]);
+    expect(
+      sentryPlugin({
+        SENTRY_ORG: 'samarth',
+        SENTRY_PROJECT: 'android',
+        SENTRY_URL: 'https://de.sentry.io/',
+      }),
+    ).toEqual([
+      [
+        '@sentry/react-native/expo',
+        { organization: 'samarth', project: 'android', url: 'https://de.sentry.io/' },
+      ],
+    ]);
+  });
+
+  it('never puts the Sentry auth token into the app config', () => {
+    const plugins = JSON.stringify(
+      sentryPlugin({ SENTRY_ORG: 'o', SENTRY_PROJECT: 'p', SENTRY_AUTH_TOKEN: 'sntrys_secret' }),
+    );
+    expect(plugins).not.toContain('sntrys_secret');
   });
 });

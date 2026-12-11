@@ -3,12 +3,18 @@
 // tree (src/app) with one real screen per group made to throw, against the in-memory API.
 import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 
+import { reportRenderError } from '@/lib/crash-reporting';
+
 import * as fake from './fake-api';
 import { __resetPush } from './fake-push';
 
 jest.setTimeout(30_000);
 
 jest.mock('@/lib/api', () => jest.requireActual('./fake-api'));
+jest.mock('@/lib/crash-reporting', () => ({
+  initCrashReporting: jest.fn(),
+  reportRenderError: jest.fn(),
+}));
 jest.mock('@/lib/push', () => jest.requireActual('./fake-push'));
 jest.mock('expo-sqlite/kv-store', () => {
   const map = new Map<string, string>();
@@ -66,6 +72,7 @@ const APP_DIR = './src/app';
 let quiet: jest.SpyInstance[] = [];
 
 beforeEach(() => {
+  jest.mocked(reportRenderError).mockClear();
   broken.clear();
   fake.__reset();
   __resetPush();
@@ -81,6 +88,8 @@ afterEach(() => quiet.forEach((spy) => spy.mockRestore()));
 async function expectErrorScreen() {
   expect(await screen.findByText('Something went wrong')).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
+  // Caught errors never reach the global crash handler, so the boundary reports them.
+  expect(reportRenderError).toHaveBeenCalledWith(expect.any(Error));
 }
 
 it('a signed-out screen that throws shows the error screen with Try again', async () => {

@@ -69,8 +69,8 @@ These are deliberate and documented, not defects:
   Employers have the in-app notifications inbox (EMPLOYER-018, Partial).
 - **Employers cannot report an applicant** in the app; they use support (EMPLOYER-021, Partial).
 - **Admin taxonomy editor, metric filters and CSV exports** are deferred (D-112).
-- **Android crash reporting** and **Expo push receipts** are not built (`SECURITY_REVIEW.md` R-4,
-  R-5).
+- **Expo push receipts** are not built (`SECURITY_REVIEW.md` R-5). **Android crash reporting** is
+  built but off until its DSN is set (R-4, H-39).
 - **Bounce and complaint webhooks** for email are not connected.
 
 ## 5. Risks

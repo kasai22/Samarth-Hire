@@ -73,12 +73,35 @@ export function releaseConfigProblems(
     }
   }
 
+  const dsn = env.EXPO_PUBLIC_SENTRY_DSN?.trim();
+  if (dsn && !/^https:\/\/[0-9a-f]+@[a-z0-9.-]+(:\d+)?\/\d+$/i.test(dsn)) {
+    problems.push(
+      'EXPO_PUBLIC_SENTRY_DSN must be a Sentry DSN (https://<key>@<host>/<project-id>), or unset.',
+    );
+  }
+
   if (env.EXPO_PUBLIC_APP_ENV !== variant) {
     problems.push(
       `EXPO_PUBLIC_APP_ENV is "${env.EXPO_PUBLIC_APP_ENV ?? ''}" but this is a ${variant} build; set it to "${variant}".`,
     );
   }
   return problems;
+}
+
+/**
+ * The Sentry build plugin uploads source maps and native symbols so crash reports show real file
+ * names and lines. It is added only when the EAS environment names the Sentry organization and
+ * project; the upload also needs SENTRY_AUTH_TOKEN as an EAS secret. Without them builds are
+ * unchanged and reports still arrive, just without readable stack traces.
+ */
+export function sentryPlugin(
+  env: Record<string, string | undefined>,
+): NonNullable<ExpoConfig['plugins']> {
+  const organization = env.SENTRY_ORG?.trim();
+  const project = env.SENTRY_PROJECT?.trim();
+  if (!organization || !project) return [];
+  const url = env.SENTRY_URL?.trim();
+  return [['@sentry/react-native/expo', { organization, project, ...(url ? { url } : {}) }]];
 }
 
 export default ({ config }: ConfigContext): ExpoConfig => {
@@ -108,16 +131,18 @@ export default ({ config }: ConfigContext): ExpoConfig => {
         ? { googleServicesFile: process.env.GOOGLE_SERVICES_JSON }
         : {}),
     },
-    // expo-dev-client adds an "exp+employee" deep-link scheme for opening development servers.
-    // Preview and production builds have no dev client, so they do not register that scheme.
-    plugins:
-      variant === 'development'
+    plugins: [
+      // expo-dev-client adds an "exp+employee" deep-link scheme for opening development servers.
+      // Preview and production builds have no dev client, so they do not register that scheme.
+      ...((variant === 'development'
         ? config.plugins
         : config.plugins?.map((plugin) =>
             plugin === 'expo-dev-client'
-              ? ['expo-dev-client', { addGeneratedScheme: false }]
+              ? (['expo-dev-client', { addGeneratedScheme: false }] as [string, unknown])
               : plugin,
-          ),
+          )) ?? []),
+      ...sentryPlugin(process.env),
+    ],
     extra: { ...config.extra, appVariant: variant },
   };
 };

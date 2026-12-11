@@ -83,6 +83,9 @@ Only public values exist in the app. EAS cloud builds read them from **EAS envir
 | `EXPO_PUBLIC_APP_ENV` | `development`, `preview` or `production` | Must equal the build profile in the `preview` and `production` EAS environments |
 | `GOOGLE_SERVICES_JSON` (EAS **file** variable) | `google-services.json` from Firebase | Needed for push. Not a secret in the Firebase sense, but kept out of Git. |
 | `APP_VARIANT` | Set by `eas.json` per profile | Do not set by hand |
+| `EXPO_PUBLIC_SENTRY_DSN` | The app's Sentry DSN (`preview`, `production`) | Optional. Crash reporting is off without it. Public by design. Builds fail if it is set but malformed |
+| `SENTRY_ORG`, `SENTRY_PROJECT` (`SENTRY_URL` outside the US region) | Sentry organization and project slugs | Optional. Turns on the build plugin that uploads source maps (`app.config.ts`, `sentryPlugin`) |
+| `SENTRY_AUTH_TOKEN` | Sentry organization auth token | EAS **secret** visibility. Only used by the upload at build time; never bundled |
 
 **Preview and production builds fail on EAS** (`app.config.ts`, `releaseConfigProblems`) unless:
 - the URL is a hosted `https://<ref>.supabase.co` project, not localhost;

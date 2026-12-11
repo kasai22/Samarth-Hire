@@ -72,7 +72,7 @@ Owner: the engineer setting up each environment. Each is also listed in
 | R-1 | Commission an external penetration test of the portal, admin console and API. | Medium | No, but strongly advised before scaling beyond the pilot | Product owner |
 | R-2 | **CAPTCHA before switching SMS on.** Candidate OTP sign-in can be abused to send SMS at Samarth's cost ("SMS pumping"). Mitigations in place: Indian numbers only (`indianMobile`), a 30-second resend cooldown, per-IP limits on sign-in and verification. Supabase supports Cloudflare Turnstile or hCaptcha for OTP requests. This needs an app change (the widget) and a provider choice. | Medium | Recommended before real SMS is on | Product, Engineering |
 | R-3 | A daily SMS spend alert at the SMS provider (MSG91 balance alert), as a backstop to R-2. | Low | No | Operations |
-| R-4 | Android crash reporting is not built (see `INTEGRATIONS.md` §5). Use Play Console vitals until it is. | Low | No | Engineering |
+| R-4 | Android crash reporting is built (Sentry, redacted) but **off until the DSN is set** (H-39, `INTEGRATIONS.md` §5). Use Play Console vitals until then. | Low | No | Engineering |
 | R-5 | Expo push receipts are not read yet, so tokens of uninstalled apps are retired only on the next send attempt. Privacy impact: none. | Low | No | Engineering |
 | R-6 | Bounce and complaint webhooks for email are not connected. | Low | No | Engineering |
 | R-7 | Rotate the development service-role key before launch if it has ever been shared outside the hosting environment. | Medium | Yes, if it was shared | Product owner |

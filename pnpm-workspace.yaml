@@ -42,5 +42,9 @@ minimumReleaseAgeExclude:
 permissions:
   "@parcel/watcher":
     build: false
+  # Its postinstall only downloads the CLI binary when the platform package (@sentry/cli-<os>-<arch>,
+  # an optional dependency) is missing; with that package installed nothing needs to run.
+  "@sentry/cli":
+    build: false
   expo-sqlite:
     skills: false

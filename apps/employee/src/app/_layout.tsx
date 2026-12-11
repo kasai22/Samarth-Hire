@@ -11,12 +11,14 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useTranslations } from 'use-intl';
 
 import { usePushLifecycle } from '@/features/notifications/hooks';
+import { initCrashReporting } from '@/lib/crash-reporting';
 import { clearPendingJob, pendingJob } from '@/lib/pending-job';
 import { DataProviders, useSession, type Gate } from '@/lib/session';
 import { AppProviders, useTheme } from '@/providers/AppProviders';
 import { BrandSplash } from '@/ui/chrome';
 import { Button, EmptyState } from '@/ui/primitives';
 
+initCrashReporting(); // before the first render; does nothing without EXPO_PUBLIC_SENTRY_DSN
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 function GateError({ code, retry }: { code: string; retry: () => void }) {

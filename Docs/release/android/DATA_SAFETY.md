@@ -20,7 +20,7 @@ expects. This draft answers "shared" to be safe.
 ## Data types
 
 "Collected" means it leaves the phone to Samarth's servers. "Shared" means it goes to a third party.
-Processors acting for Samarth, such as Supabase, Expo and Google FCM, are not "sharing" in Google's
+Processors acting for Samarth, such as Supabase, Expo, Google FCM and Sentry, are not "sharing" in Google's
 terms.
 
 | Play data type | What exactly | Collected | Shared | Required or optional | Purposes |
@@ -34,6 +34,8 @@ terms.
 | App activity → App interactions | Events such as job viewed, job saved, search performed (whether there was a query and its length, **not** the words), filter used | Yes | No | Required (cannot be switched off in the MVP) | Analytics |
 | App activity → Other user-generated content | Text of a report about a job (up to 1,000 characters) | Yes | No | Optional | App functionality (safety, moderation) |
 | Device or other IDs | Expo push token (used to deliver notifications) | Yes | No | Optional (only if notifications are on) | App functionality |
+| App info and performance → Crash logs | Crash and error reports: stack trace, app version, phone model and Android version. No user, name, number, IP address or screenshots; personal data is removed from messages (`lib/crash-reporting.ts`) | Yes, **once `EXPO_PUBLIC_SENTRY_DSN` is set** (H-39) | No (Sentry is a processor) | Required (cannot be switched off in the MVP) | App functionality (fixing faults) |
+| App info and performance → Diagnostics | App start and session counts used for the crash-free rate | Yes, **once `EXPO_PUBLIC_SENTRY_DSN` is set** | No | Required | App functionality (fixing faults) |
 
 **Not collected:**
 - precise or approximate device location (no location permission);
@@ -44,8 +46,6 @@ terms.
 - SMS or call logs;
 - health;
 - web browsing;
-- crash logs (no crash reporting in the app yet; if added, "App info and performance → Crash logs"
-  must be added to this form);
 - advertising ID (no ads or ad SDKs).
 
 **Analytics note:** analytics events are stored by Samarth with a salted hash instead of the user id

@@ -113,7 +113,25 @@ and a registered template for every SMS.
   - Request headers, cookies, bodies and query strings are never attached.
   - At most 30 events a minute are sent; reporting never throws.
 - **To switch on:** create the project (check where the provider stores data; prefer an EU or India region if offered). Then set `ERROR_REPORTER=sentry`, `SENTRY_DSN` and `SENTRY_ENVIRONMENT` (`preview` / `production`).
-- **Not yet done:** crash reporting in the Android app. Until it exists, use the Play Console's Android vitals.
+- **Android app** (`apps/employee/src/lib/crash-reporting.ts`, Sentry React Native SDK):
+  - **Off** until the build has `EXPO_PUBLIC_SENTRY_DSN`, and never in a Metro development session.
+    Use the Play Console's Android vitals until then.
+  - **Reports:** JavaScript errors and native (Java/NDK) crashes, plus render errors caught by the
+    "Something went wrong" screens.
+  - **Never sent:** user, IP address, request data, screenshots, view hierarchy, touch breadcrumbs,
+    tracing and console logs.
+  - **Redacted** with the same rules as the portal plus UPI IDs and 6-digit numbers (`lib/redact.ts`):
+    messages, exception values and breadcrumbs. Network breadcrumbs keep only the path; Storage
+    object paths (user id, CV file name) are cut. The phone's name is removed.
+  - **To switch on:**
+    1. Create a **separate** Sentry project for the app (React Native). Choose the data region first.
+    2. In the EAS `preview` and `production` environments, set `EXPO_PUBLIC_SENTRY_DSN`.
+    3. For readable stack traces, also set `SENTRY_ORG` and `SENTRY_PROJECT` (and `SENTRY_URL` for a
+       non-US region), plus `SENTRY_AUTH_TOKEN` as a **secret**. This enables the build plugin, which
+       uploads source maps and native symbols.
+    4. Make a new build: the DSN is read at build time.
+    5. Check a test crash arrives with no personal data in it.
+  - **Data safety form:** add "Crash logs" and "Diagnostics" (`android/DATA_SAFETY.md`).
 
 ## 6. Scheduler
 
