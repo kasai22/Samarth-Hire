@@ -64,7 +64,7 @@ Details for each are in `BUSINESS_AND_LEGAL_INPUTS_REQUIRED.md`.
 
 | # | Action | Owner | Why | Where | Evidence it is done | Depends on | Blocks launch |
 |---|---|---|---|---|---|---|---|
-| H-50 | Confirm the application ID `com.samarthapp.employee` (permanent once uploaded) (D-62) | PO | Cannot change later | `ANDROID_RELEASE.md` §1 | Written confirmation | — | **Yes** |
+| H-50 | **Done 2026-12-11:** application ID `samarth.hire.app` confirmed (permanent once uploaded) (D-62) | PO | Cannot change later | `ANDROID_RELEASE.md` §1 | Confirmed in the release session | — | Done |
 | H-51 | Google Play developer account (organisation), developer name, contact email | PO | Publishing | Play Console | Account verified | Legal entity | **Yes** |
 | H-52 | **Approve creating the production signing credentials** (EAS upload key and Play App Signing) | PO | Not created without approval | `ANDROID_RELEASE.md` §5 | First production build signed | H-50, H-51 | **Yes** |
 | H-53 | Store listing approval (English and Telugu), screenshots, feature graphic | PO; TE for Telugu | Draft only | `android/STORE_LISTING.md` | Listing saved in the Play Console | H-20 | **Yes** |

@@ -75,7 +75,7 @@ and a registered template for every SMS.
   - The scheduler's `push` task sends them through the Expo Push API (`server/adapters/expo-push.ts`), which forwards them to FCM with the credentials stored in the EAS project.
   - **No Firebase service-account key is in the app or the portal.**
 - **To switch on:**
-  1. Create the Firebase project and the Android app `com.samarthapp.employee`.
+  1. Create the Firebase project and the Android app `samarth.hire.app`.
   2. Upload the FCM v1 service-account key to EAS (`eas credentials`, Android, push). It is stored by Expo, not in the repository.
   3. Store `google-services.json` as the EAS file variable `GOOGLE_SERVICES_JSON` for the preview and production environments.
   4. Set `PUSH_PROVIDER=expo` (and `EXPO_ACCESS_TOKEN` if enhanced push security is on) and the scheduler (§6).

@@ -11,7 +11,7 @@
     "backgroundColor": "#fcf7ef",
     "platforms": ["android"],
     "android": {
-      "package": "com.samarthapp.employee",
+      "package": "samarth.hire.app",
       "adaptiveIcon": {
         "backgroundColor": "#fcf7ef",
         "foregroundImage": "./assets/images/android-icon-foreground.png",

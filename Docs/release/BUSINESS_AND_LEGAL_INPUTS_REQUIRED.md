@@ -19,7 +19,7 @@ the place the answer is entered once given.
 | D-36 | Launch localities and PIN codes (Visakhapatnam) | Operations | **Yes** | Development list "requires Ops confirmation" |
 | D-44 | Legal documents | Legal | **Yes** | Drafts in `Docs/legal/drafts/` (not approved) |
 | D-45 | Data retention periods | Legal, Product | **Yes** | No automatic deletion; matrix proposed in `RETENTION_MATRIX.md` |
-| D-62 | Android application ID | Product | **Yes** (before first Play upload) | `com.samarthapp.employee` |
+| D-62 | Android application ID | Product | Done (2026-12-11) | `samarth.hire.app` (confirmed) |
 | D-67 / D-74 | Samarth Rewards: terms, budget, tax | Business, Finance, Legal | **Yes**, if the programme launches with the app | ₹20 per referral, ₹100 per 5 (settings) |
 | D-96 | Admin session idle timeout | Security | No (go-live setting) | Supabase default session settings |
 | D-70 | Telugu native-speaker review | Product (arrange reviewer) | **Yes** | Machine drafts; package in `Docs/release/telugu-review/` |
@@ -96,7 +96,7 @@ Guidelines.
 
 ## D-62: Android application ID
 
-- **Question:** confirm `com.samarthapp.employee`. It is **permanent** once the app is on Google Play.
+- **Decided 2026-12-11:** `samarth.hire.app`. It is **permanent** once the app is on Google Play.
 - **Also confirm:** the Play developer account owner, which organisation's name appears as the developer, and the contact email and privacy-policy URL for the listing.
 
 ## D-67 / D-74: Samarth Rewards (referral programme)

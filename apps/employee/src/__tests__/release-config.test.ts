@@ -105,8 +105,8 @@ describe('per-variant config', () => {
     expect(resolve('production')).toMatchObject({
       name: 'Samarth',
       scheme: 'samarth',
-      android: { package: 'com.samarthapp.employee' },
+      android: { package: 'samarth.hire.app' },
     });
-    expect(resolve('preview').android?.package).toBe('com.samarthapp.employee.preview');
+    expect(resolve('preview').android?.package).toBe('samarth.hire.app.preview');
   });
 });

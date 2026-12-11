@@ -14,7 +14,7 @@ Each of those needs the owner's approval. This document prepares everything up t
 
 | Item | Value | Where | State |
 |---|---|---|---|
-| Application ID | `com.samarthapp.employee` | `app.json` `android.package` | **Owner to confirm (D-62). Permanent once uploaded.** |
+| Application ID | `samarth.hire.app` | `app.json` `android.package` | Confirmed 2026-12-11 (D-62). **Permanent once uploaded.** |
 | Internal builds | `…employee.dev`, `…employee.preview` | `app.config.ts` | Installable side by side with production |
 | App name | "Samarth" (production), "Samarth (Dev)", "Samarth (Preview)" | `app.config.ts` | Done |
 | Version name | `1.0.0` | `app.json` `version` | Set for the release candidate in Phase 7 |
@@ -55,7 +55,7 @@ After the first production build, list the final permissions from the build (EAS
 ## 4. Firebase (push)
 
 1. The owner creates the Firebase project (Google account owned by Samarth, not a personal one).
-2. Add the Android app `com.samarthapp.employee`. Add the `.preview` package too, to test push on
+2. Add the Android app `samarth.hire.app`. Add the `.preview` package too, to test push on
    preview builds.
 3. Download `google-services.json`. Store it as the EAS **file** environment variable
    `GOOGLE_SERVICES_JSON` for `preview` and `production`. Do not commit it.

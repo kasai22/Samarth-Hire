@@ -9,7 +9,7 @@ person with a phone and is listed in `HUMAN_ACTIONS_REQUIRED.md`.
 | Item | Finding |
 |---|---|
 | App name | "Samarth" in production; "Samarth (Dev)" and "Samarth (Preview)" for internal builds (`app.config.ts`), so all three can be installed side by side. |
-| Package ID | `com.samarthapp.employee` (`.dev` / `.preview` suffixes for internal builds). |
+| Package ID | `samarth.hire.app` (`.dev` / `.preview` suffixes for internal builds). |
 | Launcher icon | Samarth "S" mark on cream (`icon.png`); adaptive icon with foreground, background and **monochrome** layers (Android 13 themed icons). |
 | Splash | Samarth mark on cream (light) and on dark green-black (dark), via `expo-splash-screen`. |
 | Notification icon | White silhouette (`notification-icon.png`), tinted brand green `#013a22`. Android requires a single-colour icon here. |

@@ -30,9 +30,9 @@ secret/service-role key is refused at runtime (`src/lib/env.ts`) and by lint.
 
 | Profile       | Output           | App name          | Android package                   | Use                                      |
 | ------------- | ---------------- | ----------------- | --------------------------------- | ---------------------------------------- |
-| `development` | APK, internal    | Samarth (Dev)     | `com.samarthapp.employee.dev`     | Dev client: loads JS from your computer. |
-| `preview`     | APK, internal    | Samarth (Preview) | `com.samarthapp.employee.preview` | Testers; standalone.                     |
-| `production`  | AAB (Play Store) | Samarth           | `com.samarthapp.employee`         | Release; version code auto-increments.   |
+| `development` | APK, internal    | Samarth (Dev)     | `samarth.hire.app.dev`            | Dev client: loads JS from your computer. |
+| `preview`     | APK, internal    | Samarth (Preview) | `samarth.hire.app.preview`        | Testers; standalone.                     |
+| `production`  | AAB (Play Store) | Samarth           | `samarth.hire.app`                | Release; version code auto-increments.   |
 
 All three install side by side.
 
