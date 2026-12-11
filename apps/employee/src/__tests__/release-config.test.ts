@@ -1,6 +1,9 @@
-// The build-time check in app.config.ts that stops a preview or production build with a missing or
-// wrong public configuration (it runs on EAS build machines only).
-import { isPublishableKey, releaseConfigProblems } from '../../app.config';
+// app.config.ts: the build-time check that stops a preview or production build with a missing or
+// wrong public configuration (it runs on EAS build machines only), and the per-variant config.
+import type { ConfigContext } from 'expo/config';
+
+import appJson from '../../app.json';
+import appConfig, { isPublishableKey, releaseConfigProblems } from '../../app.config';
 import { isPublicSupabaseKey } from '@/lib/env';
 
 const prod = {
@@ -75,5 +78,35 @@ describe('release build configuration', () => {
     ]) {
       expect(isPublishableKey(key)).toBe(isPublicSupabaseKey(key));
     }
+  });
+});
+
+describe('per-variant config', () => {
+  const resolve = (variant: string) => {
+    const before = process.env.APP_VARIANT;
+    process.env.APP_VARIANT = variant;
+    try {
+      return appConfig({ config: appJson.expo } as unknown as ConfigContext);
+    } finally {
+      if (before === undefined) delete process.env.APP_VARIANT;
+      else process.env.APP_VARIANT = before;
+    }
+  };
+  const devClient = (variant: string) =>
+    resolve(variant).plugins?.find((p) => (Array.isArray(p) ? p[0] : p) === 'expo-dev-client');
+
+  it('keeps the dev-client scheme only in development builds', () => {
+    expect(devClient('development')).toBe('expo-dev-client');
+    expect(devClient('preview')).toEqual(['expo-dev-client', { addGeneratedScheme: false }]);
+    expect(devClient('production')).toEqual(['expo-dev-client', { addGeneratedScheme: false }]);
+  });
+
+  it('gives each variant its own package and scheme', () => {
+    expect(resolve('production')).toMatchObject({
+      name: 'Samarth',
+      scheme: 'samarth',
+      android: { package: 'com.samarthapp.employee' },
+    });
+    expect(resolve('preview').android?.package).toBe('com.samarthapp.employee.preview');
   });
 });

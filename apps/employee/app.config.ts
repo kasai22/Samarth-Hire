@@ -108,6 +108,16 @@ export default ({ config }: ConfigContext): ExpoConfig => {
         ? { googleServicesFile: process.env.GOOGLE_SERVICES_JSON }
         : {}),
     },
+    // expo-dev-client adds an "exp+employee" deep-link scheme for opening development servers.
+    // Preview and production builds have no dev client, so they do not register that scheme.
+    plugins:
+      variant === 'development'
+        ? config.plugins
+        : config.plugins?.map((plugin) =>
+            plugin === 'expo-dev-client'
+              ? ['expo-dev-client', { addGeneratedScheme: false }]
+              : plugin,
+          ),
     extra: { ...config.extra, appVariant: variant },
   };
 };
