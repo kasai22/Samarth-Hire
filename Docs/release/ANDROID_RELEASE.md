@@ -71,6 +71,12 @@ After the first production build, list the final permissions from the build (EAS
 | `preview` | APK | Internal (EAS link), for testers | `preview` |
 | `production` | AAB, version code auto-incremented | Google Play | `production` |
 
+**Build image:** every profile builds on `ubuntu-26.04-jdk-17-ndk-r27b-sdk-58`, the EAS image made
+for Expo SDK 58 (`build.base.android.image`). It is pinned by its full name because the `latest`
+and `sdk-XX` aliases move: on 2026-12-11 `latest` still pointed at the SDK 57 image. Change it
+together with each Expo SDK upgrade, using the image list at
+https://docs.expo.dev/build-reference/infrastructure/.
+
 `submit.production` is pinned to the **internal testing track as a draft**. A mistaken
 `eas submit` therefore cannot publish to the public; promoting a release is always a deliberate
 step in the Play Console.
