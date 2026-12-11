@@ -117,6 +117,9 @@ function RootStack() {
   );
 }
 
+/** Errors outside the route groups (session providers, root routes) show Try again, not a crash. */
+export { RootErrorBoundary as ErrorBoundary } from '@/ui/ErrorScreen';
+
 export default function RootLayout() {
   return (
     <SafeAreaProvider>
