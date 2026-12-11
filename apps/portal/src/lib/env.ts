@@ -166,6 +166,9 @@ export const serverSchema = z
     // OTP SMS reaches it only through the Supabase Send SMS hook (/api/v1/auth/send-sms).
     SMS_PROVIDER: z.enum(['console', 'msg91']).default('console'),
     MSG91_AUTH_KEY: optionalSecret,
+    // MSG91 authkey for the OTP widget's server-side token check (candidate sign-in, D-119). The
+    // same account authkey as MSG91_AUTH_KEY, which is used when this one is unset.
+    MSG91_AUTHKEY: optionalSecret,
     MSG91_OTP_TEMPLATE_ID: z.string().regex(/^[A-Za-z0-9]{8,40}$/, 'MSG91_OTP_TEMPLATE_ID looks wrong').optional(),
     SMS_SENDER_ID: z.string().regex(/^[A-Z]{6}$/, 'SMS_SENDER_ID must be the 6-letter DLT header').optional(),
     SMS_DLT_ENTITY_ID: z.string().regex(/^\d{10,25}$/, 'SMS_DLT_ENTITY_ID must be the numeric DLT principal entity id').optional(),

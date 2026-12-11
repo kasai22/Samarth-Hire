@@ -1,6 +1,7 @@
-// Screen 5 — OTP: six cells, auto-submit, resend countdown, change number (EMP-003/004).
-// Verification is Supabase phone auth only; there is no bypass in app code. On success the session
-// changes and the root gate moves the user to onboarding (or straight to the app if complete).
+// Screen 5 — OTP: one cell per digit, auto-submit, resend countdown, change number (EMP-003/004).
+// The code is checked by Supabase phone auth, or by MSG91 when the widget is configured (D-119, the
+// length and resend time then come from the widget). There is no bypass in app code. On success the
+// session changes and the root gate moves the user to onboarding (or straight to the app).
 import { useMutation } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -15,15 +16,16 @@ import { FormScreen } from '@/ui/chrome';
 import { OtpInput } from '@/ui/forms';
 import { Banner, Button, Text } from '@/ui/primitives';
 
-const RESEND_SECONDS = 30;
-
 export default function OtpScreen() {
   const t = useTranslations();
   const { space } = useTheme();
   const message = useErrorMessage();
-  const { phone = '' } = useLocalSearchParams<{ phone: string }>();
+  const params = useLocalSearchParams<{ phone: string; length?: string; resend?: string }>();
+  const phone = params.phone ?? '';
+  const length = Number(params.length) || 6;
+  const resendSeconds = Number(params.resend) || 30;
   const [code, setCode] = useState('');
-  const [left, setLeft] = useState(RESEND_SECONDS);
+  const [left, setLeft] = useState(resendSeconds);
   const [resent, setResent] = useState(false);
 
   useEffect(() => {
@@ -35,11 +37,16 @@ export default function OtpScreen() {
   const verify = useMutation({
     mutationFn: (token: string) => api.verifyOtp(phone, token),
     onSuccess: () => api.track('otp_verified'),
+    onError: (e) => {
+      // The code can no longer be used: offer a new one straight away.
+      const c = (e as api.ApiError).code;
+      if (c === 'otp_expired' || c === 'otp_attempts') setLeft(0);
+    },
   });
   const resend = useMutation({
-    mutationFn: () => api.sendOtp(phone),
+    mutationFn: () => api.resendOtp(phone),
     onSuccess: () => {
-      setLeft(RESEND_SECONDS);
+      setLeft(resendSeconds);
       setCode('');
       setResent(true);
       verify.reset();
@@ -49,7 +56,7 @@ export default function OtpScreen() {
   const onChange = (v: string) => {
     setCode(v);
     if (verify.isError) verify.reset();
-    if (v.length === 6 && !verify.isPending) verify.mutate(v);
+    if (v.length === length && !verify.isPending) verify.mutate(v);
   };
 
   const wrongCode = (verify.error as api.ApiError | null)?.code === 'otp_invalid';
@@ -57,13 +64,13 @@ export default function OtpScreen() {
   return (
     <FormScreen
       title={t('auth.otp.title')}
-      subtitle={t('auth.otp.subtitle', { phone: formatPhone(phone) })}
+      subtitle={t('auth.otp.subtitle', { phone: formatPhone(phone), length })}
       onBack={() => router.back()}
       footer={
         <Button
           label={t('auth.otp.verify')}
           loading={verify.isPending}
-          disabled={code.length !== 6}
+          disabled={code.length !== length}
           testID="verify-otp"
           onPress={() => verify.mutate(code)}
         />
@@ -84,7 +91,13 @@ export default function OtpScreen() {
       {resent && !resend.error ? (
         <Banner tone="success" icon="check" title={t('auth.otp.resent')} />
       ) : null}
-      <OtpInput value={code} onChange={onChange} error={wrongCode} label={t('auth.otp.label')} />
+      <OtpInput
+        value={code}
+        onChange={onChange}
+        error={wrongCode}
+        length={length}
+        label={t('auth.otp.label', { length })}
+      />
       {wrongCode ? (
         <Text
           variant="bodySm"

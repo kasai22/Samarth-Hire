@@ -57,9 +57,9 @@ and a registered template for every SMS.
 - **Code:**
   - `server/adapters/sms.ts` sends through the MSG91 Flow API with a MSG91 template id per message template. Only Indian mobile numbers are accepted.
   - `app/api/v1/auth/send-sms/route.ts` is the Supabase **Send SMS hook**. Supabase generates the OTP and posts it here, signed with Standard Webhooks; the route verifies the signature and sends the DLT OTP template.
-  - The OTP is never logged or stored. Each attempt is recorded in `message_deliveries` without the number.
+  - The OTP is never logged or stored, except for MSG91 widget sign-in (§2a), where it is kept server-side for at most 2 minutes and handed out once. Each SMS attempt is recorded in `message_deliveries` without the number.
 - **Off by default:**
-  - The route answers 503 unless `SMS_PROVIDER=msg91` and `SEND_SMS_HOOK_SECRET` are set.
+  - The route answers 503 unless `SEND_SMS_HOOK_SECRET` is set, and sends an SMS only with `SMS_PROVIDER=msg91`.
   - Local and development projects keep the database hook `sms_disabled_hook`, which refuses to send, plus fixed test numbers (`supabase/config.jsonc`). `pnpm auth:check` fails a production remote that would send without a real provider.
 - **To switch on:**
   1. Business registers the principal entity and the sender header on a DLT portal (Jio, Vodafone Idea, Airtel or BSNL). Register the OTP template, for example: "{#var#} is your Samarth Hire sign-in code. Do not share it with anyone. - Samarth Hire" (wording must match exactly).
@@ -67,6 +67,48 @@ and a registered template for every SMS.
   3. Set `SMS_PROVIDER=msg91`, `MSG91_AUTH_KEY`, `MSG91_OTP_TEMPLATE_ID`, `SMS_SENDER_ID`, `SMS_DLT_ENTITY_ID` and `SMS_DLT_OTP_TEMPLATE_ID`.
   4. Supabase Dashboard → Authentication → Hooks → Send SMS → HTTP → `https://<app host>/api/v1/auth/send-sms`. Copy the generated secret into `SEND_SMS_HOOK_SECRET`.
   5. Test with one real number on the **development** project. Then remove test numbers from production.
+
+## 2a. Candidate sign-in with the MSG91 OTP widget (D-119)
+
+The Android app can let MSG91 send and check the sign-in code instead of Supabase. The app uses our
+own phone and code screens with the widget SDK's custom-UI methods (`OTPWidget.sendOTP`,
+`retryOTP`, `verifyOTP` from `@msg91comm/sendotp-react-native`; its native code is not linked).
+Supabase still owns the account and issues the session.
+
+- **Flow:**
+  1. The app sends the code with MSG91 and checks it with MSG91, which returns an access token. When
+     MSG91 verifies the number without a code (invisible verification), the app skips the code screen.
+  2. `POST /api/v1/auth/msg91/arm` with `{ phone, accessToken }`. The portal checks the token with
+     MSG91 (`POST https://control.msg91.com/api/v5/widget/verifyAccessToken`, `{ authkey, "access-token" }`).
+     It continues only when MSG91 answers `type: "success"` **and** names the same number; otherwise it
+     refuses (fail closed). It then arms a bridge for the number for 2 minutes. A token can arm once.
+  3. The app calls Supabase `signInWithOtp` for the number. The Send SMS hook sees the armed bridge,
+     keeps Supabase's OTP and sends no SMS.
+  4. `POST /api/v1/auth/msg91/claim` with the same body returns that OTP once; the app signs in with
+     Supabase `verifyOtp`. Sessions, refresh tokens and Supabase rate limits work as for SMS codes.
+- **Code:** `apps/employee/src/lib/msg91.ts`, `apps/employee/src/lib/api.ts` (`sendOtp`, `resendOtp`,
+  `verifyOtp`), `apps/portal/src/server/otp-bridge.ts`, `apps/portal/src/app/api/v1/auth/msg91/*`,
+  migration `20261211000100_msg91_otp_bridge.sql` (`app.otp_bridge`, service role only).
+- **Off by default:** the app uses Supabase SMS codes unless `EXPO_PUBLIC_MSG91_WIDGET_ID`,
+  `EXPO_PUBLIC_MSG91_TOKEN_AUTH` and `EXPO_PUBLIC_API_URL` are all set (a release build fails if only
+  some are). The portal routes answer 503 until `MSG91_AUTHKEY` and `SUPABASE_SERVICE_ROLE_KEY` are set.
+- **To switch on:**
+  1. MSG91 › OTP › Widgets: in the widget, turn **Mobile integration on** and **captcha off** (captcha
+     is for websites). Keep the OTP length and resend time you want; the app reads them from the widget.
+     Check the SMS template and sender the widget uses are DLT-registered as "Samarth Hire".
+  2. MSG91 › OTP › Tokens: create or pick the widget token (`tokenAuth`).
+  3. Portal: set `MSG91_AUTHKEY` (the account authkey; never in the app) and `SUPABASE_SERVICE_ROLE_KEY`.
+     The Supabase HTTP Send SMS hook must point at `/api/v1/auth/send-sms` with `SEND_SMS_HOOK_SECRET`
+     set; it needs no SMS provider for widget sign-ins.
+  4. EAS environment (preview, production): `EXPO_PUBLIC_MSG91_WIDGET_ID`, `EXPO_PUBLIC_MSG91_TOKEN_AUTH`,
+     `EXPO_PUBLIC_API_URL` (the portal's `https://` origin). Then build.
+  5. Supabase › Authentication › Rate Limits: SMS sent per hour counts widget sign-ins too (no SMS is
+     sent, but Supabase issues an OTP each time). Raise it above expected sign-ins per hour.
+  6. Test (below), then let the Play reviewer in with MSG91's demo credentials (widget settings), which
+     bypass the code for one number.
+- **Test:** on the development project (its database hook supports the bridge), with a real number
+  you own: enter it, receive MSG91's SMS, enter the code. The MSG91 panel › Logs shows every OTP. Wrong
+  code → red cells; expired code or too many tries → banner and "Resend OTP" offered at once.
 
 ## 3. Push notifications (FCM via Expo)
 

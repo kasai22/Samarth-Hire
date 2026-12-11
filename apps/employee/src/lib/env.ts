@@ -51,3 +51,39 @@ export const publicConfig: PublicConfig = parsePublicConfig({
   key: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY,
   appEnv: process.env.EXPO_PUBLIC_APP_ENV,
 });
+
+/**
+ * Candidate sign-in through the MSG91 OTP widget (D-119). The widget id and widget token are public
+ * by MSG91's design (they ship in every client); the MSG91 authkey never does: the token check runs
+ * on the portal at `apiUrl`. All three must be set, or sign-in keeps using Supabase SMS codes.
+ */
+export type Msg91Config =
+  | { enabled: true; widgetId: string; tokenAuth: string; apiUrl: string }
+  | { enabled: false };
+
+export function parseMsg91Config(raw: {
+  widgetId?: string;
+  tokenAuth?: string;
+  apiUrl?: string;
+}): Msg91Config {
+  const widgetId = raw.widgetId?.trim();
+  const tokenAuth = raw.tokenAuth?.trim();
+  const apiUrl = raw.apiUrl?.trim().replace(/\/$/, '');
+  if (!widgetId || !tokenAuth || !apiUrl) return { enabled: false };
+  if (!/^[A-Za-z0-9]{8,64}$/.test(widgetId) || !/^[A-Za-z0-9]{8,64}$/.test(tokenAuth)) {
+    return { enabled: false };
+  }
+  if (
+    !/^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(apiUrl) &&
+    !/^http:\/\/(localhost|10\.0\.2\.2|127\.0\.0\.1)(:\d+)?$/.test(apiUrl)
+  ) {
+    return { enabled: false };
+  }
+  return { enabled: true, widgetId, tokenAuth, apiUrl };
+}
+
+export const msg91Config: Msg91Config = parseMsg91Config({
+  widgetId: process.env.EXPO_PUBLIC_MSG91_WIDGET_ID,
+  tokenAuth: process.env.EXPO_PUBLIC_MSG91_TOKEN_AUTH,
+  apiUrl: process.env.EXPO_PUBLIC_API_URL,
+});

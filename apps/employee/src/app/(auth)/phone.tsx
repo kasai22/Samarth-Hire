@@ -21,7 +21,18 @@ export default function PhoneScreen() {
   const e164 = normalizeIndianMobile(digits);
   const send = useMutation({
     mutationFn: (phone: string) => api.sendOtp(phone),
-    onSuccess: (_d, phone) => router.push({ pathname: '/otp', params: { phone } }),
+    onSuccess: (challenge, phone) => {
+      // Signed in without a code (MSG91 verified the number): the root gate moves on by itself.
+      if (challenge.signedIn) return;
+      router.push({
+        pathname: '/otp',
+        params: {
+          phone,
+          length: String(challenge.length),
+          resend: String(challenge.resendSeconds),
+        },
+      });
+    },
   });
   const fieldError = touched && !e164 ? t('validation.invalidMobile') : null;
 

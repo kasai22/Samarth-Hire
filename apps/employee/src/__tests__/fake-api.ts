@@ -129,8 +129,12 @@ export function onSessionChange(cb: Listener) {
   db.listeners.add(cb);
   return () => db.listeners.delete(cb);
 }
-export async function sendOtp(phone: string) {
+export async function sendOtp(phone: string): Promise<Real.OtpChallenge> {
   db.calls.push(`sendOtp:${phone}`);
+  return { length: 6, resendSeconds: 30, signedIn: false };
+}
+export async function resendOtp(phone: string) {
+  db.calls.push(`resendOtp:${phone}`);
 }
 export async function verifyOtp(phone: string, token: string) {
   db.calls.push(`verifyOtp:${phone}`);

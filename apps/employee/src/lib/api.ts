@@ -7,7 +7,8 @@ import { randomUUID } from 'expo-crypto';
 import { File, UploadType } from 'expo-file-system';
 import * as WebBrowser from 'expo-web-browser';
 
-import { publicConfig } from './env';
+import { msg91Config, publicConfig } from './env';
+import * as msg91 from './msg91';
 import { supabase } from './supabase';
 
 // ---------------- types ----------------
@@ -189,15 +190,118 @@ export function onSessionChange(cb: (session: Session | null) => void): () => vo
   return () => data.subscription.unsubscribe();
 }
 
-/** Sends a 6-digit OTP by SMS. `phone` is E.164 (+91XXXXXXXXXX). */
-export async function sendOtp(phone: string): Promise<void> {
-  const { error } = await db().auth.signInWithOtp({ phone, options: { channel: 'sms' } });
+/** What the code screen needs after a code was sent. */
+export interface OtpChallenge {
+  /** Digits in the code. */
+  length: number;
+  /** Seconds before "Resend OTP" is offered. */
+  resendSeconds: number;
+  /** True when MSG91 verified the number without a code: the user is already signed in. */
+  signedIn: boolean;
+}
+
+const SUPABASE_OTP: OtpChallenge = { length: 6, resendSeconds: 30, signedIn: false };
+
+// MSG91 widget sign-in state, in memory only: the request id of the code on screen, and the access
+// token of a code MSG91 accepted whose Supabase sign-in has not finished (so a retry can reuse it).
+const msg91Requests = new Map<string, string>();
+const msg91Tokens = new Map<string, string>();
+
+async function viaMsg91<T>(fn: (cfg: Extract<typeof msg91Config, { enabled: true }>) => Promise<T>): Promise<T> {
+  if (!msg91Config.enabled) throw new ApiError('not_configured');
+  try {
+    return await fn(msg91Config);
+  } catch (e) {
+    if (e instanceof msg91.Msg91Error) throw new ApiError(e.code, e.message);
+    throw e;
+  }
+}
+
+/**
+ * Turns an MSG91 access token into a Supabase session (D-119): the portal checks the token with
+ * MSG91 and arms a bridge for the number; Supabase Auth's OTP for that number is then kept by the
+ * Send SMS hook instead of being texted, claimed here once, and used to sign in as usual.
+ */
+async function finishMsg91SignIn(
+  cfg: Extract<typeof msg91Config, { enabled: true }>,
+  phone: string,
+  accessToken: string,
+): Promise<void> {
+  await msg91.bridge(cfg, 'arm', phone, accessToken);
+  const sent = await db().auth.signInWithOtp({ phone, options: { channel: 'sms' } });
+  if (sent.error) raise(sent.error);
+  let claimed = await msg91.bridge(cfg, 'claim', phone, accessToken);
+  for (let i = 0; claimed.notReady && i < 2; i++) {
+    await new Promise((r) => setTimeout(r, 500));
+    claimed = await msg91.bridge(cfg, 'claim', phone, accessToken);
+  }
+  if (!claimed.otp) throw new ApiError('unknown', 'bridge_claim_empty');
+  const { error } = await db().auth.verifyOtp({ phone, token: claimed.otp, type: 'sms' });
   if (error) raise(error);
 }
 
+/**
+ * Sends a sign-in code by SMS. `phone` is E.164 (+91XXXXXXXXXX). With the MSG91 widget configured
+ * MSG91 sends and checks the code; otherwise Supabase Auth does (6 digits).
+ */
+export async function sendOtp(phone: string): Promise<OtpChallenge> {
+  if (!msg91Config.enabled) {
+    const { error } = await db().auth.signInWithOtp({ phone, options: { channel: 'sms' } });
+    if (error) raise(error);
+    return SUPABASE_OTP;
+  }
+  return viaMsg91(async (cfg) => {
+    db(); // fail early when Supabase itself is not configured
+    const [settings, sent] = await Promise.all([msg91.widgetSettings(cfg), msg91.sendCode(cfg, phone)]);
+    msg91Tokens.delete(phone);
+    if ('accessToken' in sent) {
+      msg91Requests.delete(phone);
+      await finishMsg91SignIn(cfg, phone, sent.accessToken);
+      return { ...settings, signedIn: true };
+    }
+    msg91Requests.set(phone, sent.reqId);
+    return { ...settings, signedIn: false };
+  });
+}
+
+/** Sends a new code to the same number ("Resend OTP"). */
+export async function resendOtp(phone: string): Promise<void> {
+  if (!msg91Config.enabled) {
+    await sendOtp(phone);
+    return;
+  }
+  await viaMsg91(async (cfg) => {
+    const reqId = msg91Requests.get(phone);
+    if (!reqId) throw new ApiError('otp_expired');
+    msg91Tokens.delete(phone);
+    msg91Requests.set(phone, await msg91.resendCode(cfg, reqId));
+  });
+}
+
 export async function verifyOtp(phone: string, token: string): Promise<void> {
-  const { error } = await db().auth.verifyOtp({ phone, token, type: 'sms' });
-  if (error) raise(error);
+  if (!msg91Config.enabled) {
+    const { error } = await db().auth.verifyOtp({ phone, token, type: 'sms' });
+    if (error) raise(error);
+    return;
+  }
+  await viaMsg91(async (cfg) => {
+    let accessToken = msg91Tokens.get(phone);
+    if (!accessToken) {
+      const reqId = msg91Requests.get(phone);
+      if (!reqId) throw new ApiError('otp_expired');
+      accessToken = await msg91.verifyCode(cfg, reqId, token);
+      msg91Tokens.set(phone, accessToken);
+    }
+    try {
+      await finishMsg91SignIn(cfg, phone, accessToken);
+    } catch (e) {
+      // A used token cannot be bridged again: the next try needs a new code.
+      if (e instanceof msg91.Msg91Error && e.code === 'otp_expired') msg91Tokens.delete(phone);
+      throw e;
+    }
+    msg91Requests.delete(phone);
+    msg91Tokens.delete(phone);
+  });
 }
 
 export async function signOut(): Promise<void> {

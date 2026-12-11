@@ -13,14 +13,14 @@ expects. This draft answers "shared" to be safe.
 | Question | Answer | Basis |
 |---|---|---|
 | Does the app collect or share any of the required user data types? | Yes | Below |
-| Is all user data encrypted in transit? | Yes | All traffic is https to Supabase; there are no http endpoints |
+| Is all user data encrypted in transit? | Yes | All traffic is https (Supabase; with MSG91 widget sign-in also MSG91 and the portal, D-119); there are no http endpoints |
 | Do you provide a way for users to request that their data is deleted? | Yes | In-app: Profile → Delete account (goes to the Admin's data-request queue, D-113). Plus the web deletion page Google requires (`ANDROID_RELEASE.md` §6). |
 | Has the app been independently security reviewed (MASA)? | No | Optional |
 
 ## Data types
 
 "Collected" means it leaves the phone to Samarth's servers. "Shared" means it goes to a third party.
-Processors acting for Samarth, such as Supabase, Expo, Google FCM and Sentry, are not "sharing" in Google's
+Processors acting for Samarth, such as Supabase, Expo, Google FCM, Sentry and MSG91 (sign-in codes), are not "sharing" in Google's
 terms.
 
 | Play data type | What exactly | Collected | Shared | Required or optional | Purposes |

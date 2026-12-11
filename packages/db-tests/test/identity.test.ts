@@ -177,6 +177,64 @@ describe('development send-SMS hook', () => {
   });
 });
 
+describe('MSG91 widget sign-in bridge (D-119)', () => {
+  const hash = (c: string) => c.repeat(64);
+  const service = async <T,>(sql: string, params: unknown[]) =>
+    as(db, { role: 'service_role' }, async (tx) => (await tx.query<{ r: T }>(sql, params)).rows[0]!.r, {
+      commit: true,
+    });
+  const arm = (phone: string, h: string) => service<string>(`select public.otp_bridge_arm($1, $2) r`, [phone, h]);
+  const claim = (phone: string, h: string) =>
+    service<string | null>(`select public.otp_bridge_claim($1, $2) r`, [phone, h]);
+  const hook = async (phone: string, otp: string) =>
+    (
+      await db.query<{ r: Record<string, unknown> }>(`select public.sms_disabled_hook($1::jsonb) r`, [
+        JSON.stringify({ user: { phone }, sms: { otp } }),
+      ])
+    ).rows[0]!.r;
+
+  it('captures the OTP of an armed number instead of sending it, and hands it out once', async () => {
+    expect(await arm('919876500001', hash('a'))).toBe('armed');
+    expect(await claim('919876500001', hash('a'))).toBeNull(); // nothing captured yet
+    expect(await hook('919876500001', '482913')).toEqual({});
+    expect(await hook('919876500001', '771234')).toEqual({}); // a newer OTP replaces the older one
+    expect(await claim('919876500002', hash('a'))).toBeNull(); // another number
+    expect(await claim('919876500001', hash('b'))).toBeNull(); // another token
+    expect(await claim('919876500001', hash('a'))).toBe('771234');
+    expect(await claim('919876500001', hash('a'))).toBeNull(); // once only
+    const left = await db.query(`select otp from app.otp_bridge where token_hash = $1`, [hash('a')]);
+    expect(left.rows).toEqual([{ otp: null }]);
+    // Claimed: the next OTP for that number is not captured, so the hook refuses as before.
+    expect(((await hook('919876500001', '123456')).error as { http_code: number }).http_code).toBe(503);
+  });
+
+  it('refuses a replayed token and ignores expired or unarmed numbers', async () => {
+    expect(await arm('919876500003', hash('c'))).toBe('armed');
+    expect(await arm('919876500003', hash('c'))).toBe('token_used');
+    await db.query(`update app.otp_bridge set expires_at = now() - interval '1 second' where token_hash = $1`, [
+      hash('c'),
+    ]);
+    expect((await hook('919876500003', '482913')).error).toBeTruthy();
+    expect((await hook('919876500004', '482913')).error).toBeTruthy();
+    expect(await claim('919876500003', hash('c'))).toBeNull();
+    await rejects(arm('9876500003', hash('d')), /invalid_request/);
+    await rejects(arm('919876500003', 'not-a-hash'), /invalid_request/);
+  });
+
+  it('is closed to client roles', async () => {
+    const id = await makeCandidate(db);
+    for (const sql of [
+      `select public.otp_bridge_arm('919876500005', '${hash('e')}')`,
+      `select public.otp_bridge_capture('919876500005', '123456')`,
+      `select public.otp_bridge_claim('919876500005', '${hash('e')}')`,
+      `select * from app.otp_bridge`,
+    ]) {
+      await as(db, claims.user(id), (tx) => rejects(tx.query(sql), /permission denied/));
+      await as(db, claims.anon, (tx) => rejects(tx.query(sql), /permission denied/));
+    }
+  });
+});
+
 describe('admin permissions', () => {
   const has = (sub: string, aal: 'aal1' | 'aal2', perm: string) =>
     as(db, claims.user(sub, aal), async (tx) => {

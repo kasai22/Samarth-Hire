@@ -43,6 +43,16 @@ test.describe('integration endpoints', () => {
     expect(admin.status()).toBe(404);
   });
 
+  test('the MSG91 widget sign-in bridge is off until MSG91 is configured, and app-host only', async ({ request }) => {
+    for (const step of ['arm', 'claim']) {
+      const res = await request.post(`${APP}/api/v1/auth/msg91/${step}`, { data: { phone: '+919999900001', accessToken: 'a'.repeat(32) } });
+      expect(res.status()).toBe(503);
+      expect(await res.json()).toEqual({ error: 'not_configured' });
+      const admin = await request.post(`${APP}/api/v1/auth/msg91/${step}`, { headers: { host: new URL(ADMIN).host }, data: {} });
+      expect(admin.status()).toBe(404);
+    }
+  });
+
   test('the job runner is invisible without the scheduler secret', async ({ request }) => {
     for (const auth of [undefined, 'Bearer wrong-secret-wrong-secret-wrong-secret']) {
       const res = await request.post(`${APP}/api/v1/internal/run-jobs`, { headers: auth ? { authorization: auth } : {} });

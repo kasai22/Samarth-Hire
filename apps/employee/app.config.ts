@@ -80,6 +80,28 @@ export function releaseConfigProblems(
     );
   }
 
+  // MSG91 widget sign-in (D-119): all three or none. Half a configuration would silently fall back
+  // to Supabase SMS codes in a build that was meant to use MSG91.
+  const msg91 = [
+    'EXPO_PUBLIC_MSG91_WIDGET_ID',
+    'EXPO_PUBLIC_MSG91_TOKEN_AUTH',
+    'EXPO_PUBLIC_API_URL',
+  ].filter((name) => env[name]?.trim());
+  if (msg91.length > 0 && msg91.length < 3) {
+    problems.push(
+      'EXPO_PUBLIC_MSG91_WIDGET_ID, EXPO_PUBLIC_MSG91_TOKEN_AUTH and EXPO_PUBLIC_API_URL must be set together, or all left unset.',
+    );
+  } else if (msg91.length === 3) {
+    if (!/^https:\/\/[a-z0-9.-]+(:\d+)?\/?$/i.test(env.EXPO_PUBLIC_API_URL!.trim())) {
+      problems.push(`EXPO_PUBLIC_API_URL must be the portal's https:// origin for a ${variant} build.`);
+    }
+    for (const name of ['EXPO_PUBLIC_MSG91_WIDGET_ID', 'EXPO_PUBLIC_MSG91_TOKEN_AUTH']) {
+      if (!/^[A-Za-z0-9]{8,64}$/.test(env[name]!.trim())) {
+        problems.push(`${name} does not look like an MSG91 widget value (MSG91 › OTP › Widgets / Tokens).`);
+      }
+    }
+  }
+
   if (env.EXPO_PUBLIC_APP_ENV !== variant) {
     problems.push(
       `EXPO_PUBLIC_APP_ENV is "${env.EXPO_PUBLIC_APP_ENV ?? ''}" but this is a ${variant} build; set it to "${variant}".`,

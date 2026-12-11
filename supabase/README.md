@@ -85,7 +85,9 @@ code**. Switching SMS providers (for example to Twilio Verify) is therefore a co
 - Supabase will not enable phone sign-in without something to send SMS. In development that is the
   **Send SMS hook `public.sms_disabled_hook`** (migration `20261203001200`), which **refuses every
   send**: any non-test number gets the error "SMS sending is disabled in this environment". No SMS
-  account or subscription is needed.
+  account or subscription is needed. The one exception is MSG91 widget sign-in (D-119, migration
+  `20261211000100`): for a number the portal has armed after checking MSG91's token, the hook keeps
+  the OTP for the app to claim instead of refusing, so the widget can be tested here too.
 - The numbers are fictional (`9199999000xx`). `pnpm auth:check` refuses any test OTP outside that
   range, so a real person's phone can never get a fixed code.
 - **Hosted dev project:** `pnpm exec supabase config push` applies the hooks, test numbers and the

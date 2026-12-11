@@ -19,6 +19,33 @@ describe('release build configuration', () => {
     expect(releaseConfigProblems('production', prod)).toEqual([]);
   });
 
+  it('needs all three MSG91 widget values or none, with an https portal', () => {
+    const msg91 = {
+      EXPO_PUBLIC_MSG91_WIDGET_ID: '366c6b6c4e4d363635373437',
+      EXPO_PUBLIC_MSG91_TOKEN_AUTH: 'publicWidgetToken01',
+      EXPO_PUBLIC_API_URL: 'https://app.example.in',
+    };
+    expect(releaseConfigProblems('production', { ...prod, ...msg91 })).toEqual([]);
+    expect(
+      releaseConfigProblems('production', { ...prod, ...msg91, EXPO_PUBLIC_API_URL: '' }),
+    ).toEqual([expect.stringContaining('must be set together')]);
+    expect(
+      releaseConfigProblems('production', {
+        ...prod,
+        ...msg91,
+        EXPO_PUBLIC_API_URL: 'http://10.0.2.2:3000',
+      }),
+    ).toEqual([expect.stringContaining('https://')]);
+    expect(
+      releaseConfigProblems('preview', {
+        ...prod,
+        ...msg91,
+        EXPO_PUBLIC_APP_ENV: 'preview',
+        EXPO_PUBLIC_MSG91_TOKEN_AUTH: 'not a token',
+      }),
+    ).toEqual([expect.stringContaining('EXPO_PUBLIC_MSG91_TOKEN_AUTH')]);
+  });
+
   it('never blocks development builds', () => {
     expect(releaseConfigProblems('development', {})).toEqual([]);
   });
