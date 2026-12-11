@@ -80,9 +80,17 @@ Only public values exist in the app. EAS cloud builds read them from **EAS envir
 |---|---|---|
 | `EXPO_PUBLIC_SUPABASE_URL` | `https://<ref>.supabase.co` | Must be a `*.supabase.co` URL (or localhost for local work) |
 | `EXPO_PUBLIC_SUPABASE_ANON_KEY` | Publishable key | A secret key makes the app refuse to configure itself |
-| `EXPO_PUBLIC_APP_ENV` | `development`, `preview` or `production` | |
+| `EXPO_PUBLIC_APP_ENV` | `development`, `preview` or `production` | Must equal the build profile in the `preview` and `production` EAS environments |
 | `GOOGLE_SERVICES_JSON` (EAS **file** variable) | `google-services.json` from Firebase | Needed for push. Not a secret in the Firebase sense, but kept out of Git. |
 | `APP_VARIANT` | Set by `eas.json` per profile | Do not set by hand |
+
+**Preview and production builds fail on EAS** (`app.config.ts`, `releaseConfigProblems`) unless:
+- the URL is a hosted `https://<ref>.supabase.co` project, not localhost;
+- the key is a publishable key;
+- `EXPO_PUBLIC_APP_ENV` matches the profile;
+- for production only, the URL is not the development project.
+
+The error lists what to fix and never prints the key.
 
 The FCM service-account key is uploaded to EAS credentials (`eas credentials`), **never** to the app
 or the repository.
